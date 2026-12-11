@@ -17,8 +17,11 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
     rq('m8','p3',wk(2),wk(2),'pending','Contractor at home'),
     rq('m2','p1',wk(-14),wk(-12),'approved','Appointment'),
     rq('m5','p1',wk(22),wk(24),'approved','Winter break'),
-    rq('m3','p3',wk(6),wk(6),'approved','Working from home')
+    rq('m3','p3',wk(6),wk(6),'approved','Working from home'),
+    rq('m1','p1',wk(30),wk(32),'approved','Winter trip'),
+    rq('m1','p2',wk(-20),wk(-20),'approved','Sick day',{auto:true})
   ];
+  window.__SBX_REQS=reqs;
   var names={}; S.forEach(function(m){names[m.id]=m.name;});
   var timeoff={v:12,requests:reqs,names:names,approverIds:['m1'],memberIds:S.map(function(m){return m.id;}),avatars:{}};
   var roles={m1:'Representative',m2:'Chief of Staff',m3:'Legislative Aide',m4:'Communications Director',m5:'Scheduler',m6:'Constituent Services',m7:'Policy Analyst',m8:'Intern'};

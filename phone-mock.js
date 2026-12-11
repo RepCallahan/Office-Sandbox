@@ -23,10 +23,30 @@
       L.setItem(P+'sk',JSON.stringify({s:'sbx-session',exp:Date.now()+30*86400000,keep:true}));
     }
   }catch(e){}
+
+  function dayCount(a,b){ var n=0,x=new Date(a+'T12:00:00'),y=new Date(b+'T12:00:00'); while(x<=y){var w=x.getDay(); if(w&&w<6)n++; x.setDate(x.getDate()+1);} return n||1; }
+  var POL={p1:{n:'Vacation',k:'vac'},p2:{n:'Sick Day',k:'sick'},p3:{n:'Work From Home Request',k:'wfh'},p4:{n:'Comp Time',k:'comp'}};
+  function nameOf(id){ var m=STAFF.filter(function(x){return x.id===id;})[0]; return m?m.name:'Staff'; }
+  function toView(){
+    var R=window.__SBX_REQS||[], mine=[], pending=[], off=[];
+    R.forEach(function(r){
+      var days=dayCount(r.start,r.end), p=POL[r.pol]||{n:'Time off',k:'other'};
+      if(r.emp==='m1') mine.push({id:r.id,polName:p.n,mode:'full',start:r.start,end:r.end,days:days,mh:days*8000,status:r.status,reason:r.reason,auto:r.auto,decidedBy:r.status==='approved'&&!r.auto?'Calvin Callahan':'',canCancel:r.status!=='cancelled'&&r.end>=new Date().toISOString().slice(0,10)});
+      if(r.status==='pending') pending.push({id:r.id,emp:r.emp,name:nameOf(r.emp),polName:p.n,mode:'full',start:r.start,end:r.end,days:days,mh:days*8000,reason:r.reason,canDecide:true,mine:false,leftMh:(80-days*8)*1000});
+      if(r.status==='approved') off.push({id:r.id,emp:r.emp,name:nameOf(r.emp),polName:p.n,key:p.k,start:r.start,end:r.end,mode:'full'});
+    });
+    var hol=[{name:'Christmas Day',date:'2026-12-25',closed:true},{name:"New Year's Day",date:'2027-01-01',closed:true},{name:'Martin Luther King Jr. Day',date:'2027-01-18',closed:false}];
+    function bal(allow,used,none){ return none?{mh:{none:true,used:used,mode:'limit'}}:{mh:{mode:'limit',hasLimit:true,allow:allow,used:used,remaining:allow-used,accr:'year'}}; }
+    return {ok:true,ready:true,approvers:['Calvin Callahan'],canDecide:true,canOverride:true,isApprover:true,
+      policies:[{id:'p1',name:'Vacation',balance:bal(120000,24000)},{id:'p2',name:'Sick Day',balance:bal(0,8000,true)},{id:'p3',name:'Work From Home Request',balance:bal(40000,8000)},{id:'p4',name:'Comp Time',balance:bal(0,0,true)}],
+      pending:pending,requests:mine,holidays:hol,comp:{canSend:true,mine:[],pending:[],polName:'Comp Time'},
+      calendar:{holidays:hol,districtDays:[],off:off,staff:[]}};
+  }
   function reply(p){
     switch(p.a){
       case 'pair': case 'unlock': return {ok:true,token:'sbx-token',s:'sbx-session',exp:Date.now()+8*3600000,keep:true,me:me};
-      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,week:[],me:me,whoToday:whoToday()},to:{ok:true,requests:[],balances:{}},feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
+      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,week:[],me:me,whoToday:whoToday()},to:toView(),feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
+      case 'to.view': return toView();
       case 'hub': return {ok:true,announcements:anns,week:[],whoToday:whoToday(),me:me};
       case 'ann.ack': anns.forEach(function(a){if(a.id===p.id){a.acked=true;a.read=true;}}); return {ok:true};
       case 'ann.read': anns.forEach(function(a){if(p.ids.indexOf(a.id)>-1)a.read=true;}); return {ok:true};
