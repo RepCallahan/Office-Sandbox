@@ -20,6 +20,12 @@ main{flex:1;min-height:0;position:relative}
 .pane.on.phonepane .phonewrap{display:flex}
 .phone{width:min(390px,92vw);height:min(800px,100%);border:10px solid #1c2430;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.18)}
 .phone iframe{width:100%;height:100%}
+.doc{height:100%;overflow:auto;padding:20px 16px 60px}
+.doc .in{max-width:900px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px 24px}
+.doc h1{font-size:24px;color:var(--navy);margin:0 0 8px}.doc h2{font-size:18px;color:var(--navy);margin:26px 0 8px}
+.doc p{line-height:1.5;margin:8px 0}.doc ul{padding-left:22px;line-height:1.5}
+.doc .tw{overflow-x:auto}.doc table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+.doc th,.doc td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.doc th{background:#eef2f8;color:var(--navy)}
 </style></head><body>
 <div class="bar">
   <span class="tag">SANDBOX</span>
@@ -29,15 +35,30 @@ main{flex:1;min-height:0;position:relative}
 </div>
 <main id="main"></main>
 <script>
-var APPS=[['Budget','apps/budget/budget.html'],['Office Hub','apps/hub/documents.html'],['Passwords','apps/passwords/logins.html'],['District Day','apps/planner/planner.html'],['Phone app','apps/phone/index.html',1]];
+var APPS=[['Budget','apps/budget/budget.html'],['Office Hub','apps/hub/documents.html'],['Passwords','apps/passwords/logins.html'],['District Day','apps/planner/planner.html'],['Phone app','apps/phone/index.html',1],['Read me: update list',null,0,1]];
 var tabs=document.getElementById('tabs'),main=document.getElementById('main');
 APPS.forEach(function(a,i){
   var b=document.createElement('button');b.textContent=a[0];b.onclick=function(){show(i)};tabs.appendChild(b);
   var p=document.createElement('div');p.className='pane'+(a[2]?' phonepane':'');
+  if(a[3]){p.innerHTML='<div class="doc"><div class="in" id="docin">Loading the list…</div></div>';main.appendChild(p);return;}
   p.innerHTML=a[2]?'<div class="phonewrap"><div class="phone"></div></div>':'';
   main.appendChild(p);
 });
-function load(i){var p=main.children[i];if(p.dataset.l)return;p.dataset.l=1;var f=document.createElement('iframe');f.src=APPS[i][1];f.title=APPS[i][0];(APPS[i][2]?p.querySelector('.phone'):p).appendChild(f);}
+function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function inl(t){return esc(t).replace(/`([^`]+)`/g,'<code>$1</code>');}
+function md(src){var L=src.split('\n'),h='',i=0,ul=false;
+  function cl(){if(ul){h+='</ul>';ul=false;}}
+  while(i<L.length){var l=L[i];
+    if(/^\|/.test(l)&&/^\|[\s|:-]+\|?\s*$/.test(L[i+1]||'')){cl();var hd=l.split('|').slice(1,-1),rows=[];i+=2;while(i<L.length&&/^\|/.test(L[i])){rows.push(L[i].split('|').slice(1,-1));i++;}
+      h+='<div class="tw"><table><thead><tr>'+hd.map(function(c){return'<th>'+inl(c.trim())+'</th>'}).join('')+'</tr></thead><tbody>'+rows.map(function(r){return'<tr>'+r.map(function(c){return'<td>'+inl(c.trim())+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';continue;}
+    if(/^# /.test(l)){cl();h+='<h1>'+inl(l.slice(2))+'</h1>';}
+    else if(/^## /.test(l)){cl();h+='<h2>'+inl(l.slice(3))+'</h2>';}
+    else if(/^- /.test(l)){if(!ul){h+='<ul>';ul=true;}h+='<li>'+inl(l.slice(2))+'</li>';}
+    else if(l.trim()){cl();h+='<p>'+inl(l)+'</p>';}
+    i++;}
+  cl();return h;}
+function loadDoc(){var el=document.getElementById('docin');if(!el||el.dataset.l)return;el.dataset.l=1;fetch('SANDBOX-LIST.md?'+Date.now()).then(function(r){return r.text();}).then(function(t){el.innerHTML=md(t);}).catch(function(){el.textContent='Could not load the list.';});}
+function load(i){if(APPS[i][3]){loadDoc();return;}var p=main.children[i];if(p.dataset.l)return;p.dataset.l=1;var f=document.createElement('iframe');f.src=APPS[i][1];f.title=APPS[i][0];(APPS[i][2]?p.querySelector('.phone'):p).appendChild(f);}
 function show(i){for(var k=0;k<APPS.length;k++){tabs.children[k].className=k===i?'on':'';main.children[k].className='pane'+(APPS[k][2]?' phonepane':'')+(k===i?' on':'');}load(i);try{localStorage.setItem('sbx.tab',i)}catch(e){}}
 document.getElementById('reset').onclick=function(){if(confirm('Reset the sandbox to its starting fake data?')){try{localStorage.clear();sessionStorage.clear()}catch(e){}location.reload();}};
 var t=0;try{t=+localStorage.getItem('sbx.tab')||0}catch(e){}show(t);
