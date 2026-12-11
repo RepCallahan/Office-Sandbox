@@ -427,8 +427,8 @@ function renderSettings() {
   if (window.OfficeCloud && OfficeCloud.showInfo) OfficeCloud.showInfo('Version 42 (' + Docs.ASSET_VERSION + ')');   // v42: App information box
   if ($('about-text')) {
     text($('about-text'), google
-      ? 'Documents open from their shared Drive links. Titles, links, signatures, and announcements are kept in office storage, and only people with access to this board can open them. Team members see only their own signature and acknowledgements. That is hidden from view, not encrypted.'
-      : 'Documents open from their shared Drive links. This app only keeps the titles, links, signatures, and announcements, and stores them on this Trello board. Team members see only their own signature and acknowledgements. That is hidden from view, not encrypted: someone technical with board access could read the raw Trello data.');
+      ? 'Documents open from their shared Drive links. Titles, links, signatures, and announcements are kept in office storage, and only people with access to this board can open them. Staff see only their own signature and acknowledgements. That is hidden from view, not encrypted.'
+      : 'Documents open from their shared Drive links. This app only keeps the titles, links, signatures, and announcements, and stores them on this Trello board. Staff see only their own signature and acknowledgements. That is hidden from view, not encrypted: someone technical with board access could read the raw Trello data.');
   }
 
   var actions = $('admin-actions');
@@ -1971,7 +1971,7 @@ openBullForm = function (id) {
   var live = !!(b && Docs.isLive(b)), a = id ? v5Ann(id) : null;
   var on = V5.ok;
   $('b5-push-wrap').hidden = !on; $('b5-opts').hidden = !on;
-  text($('b5-notify-label'), on ? (live ? 'Let team members know about this change' : 'Let team members know') : '');
+  text($('b5-notify-label'), on ? (live ? 'Let staff know about this change' : 'Let staff know') : '');
   $('b5-notify-head').hidden = !on;
   text($('b-notify-office-text'), on ? 'Email' : 'Notify office');
   if (on) {
@@ -2006,7 +2006,7 @@ function v5AfterBulletinSave(s) {   // called by refresh() once the save landed
   if (!id) return;
   var isNew = !p.editId || p.wasSched;
   hv5('ann.save', { id: id, isNew: isNew, email: p.choice.email, push: p.choice.push, ack: p.choice.ack, pin: p.choice.pin, urgent: !!p.choice.urgent }).then(function (r) {
-    if (r && r.ok) { if (p.wasLive && (p.choice.email || p.choice.push)) toast('Saved. Team members were told about the change.'); v5Load(true); }
+    if (r && r.ok) { if (p.wasLive && (p.choice.email || p.choice.push)) toast('Saved. Staff were told about the change.'); v5Load(true); }
     else if (r) toast('Saved, but the notification step reported a problem (' + (r.code || 'ERROR') + ').');
   });
 }
@@ -2029,7 +2029,7 @@ function v5OpenDetail(id) {
     text($('ann5-title'), d.title);
     text($('ann5-sub'), (d.ack ? 'Confirmed ' + done + ' of ' + d.rows.length + ' · ' : '') + 'Opened by ' + opened + ' of ' + d.rows.length + (d.v > 1 ? ' · version ' + d.v : '') + ' · times are US Central');
     var tbl = el('table', 'v5-tbl'), thead = el('thead'), hr = el('tr');
-    // v27: Acknowledged = the card's "Acknowledged by" data (Docs.acksOf), shown even when "Ask team members to confirm" is off.
+    // v27: Acknowledged = the card's "Acknowledged by" data (Docs.acksOf), shown even when "Ask staff to confirm" is off.
     var kAck = {}, kList = [];
     try { Docs.acksOf(state.records || [], id).forEach(function (k) { var m = String(k.memberId || ''); if (m && !kAck[m]) { kAck[m] = k; kList.push(k); } }); } catch (eK) { kAck = {}; kList = []; }
     var listed = {}; d.rows.forEach(function (x) { listed[String(x.emp)] = 1; });
@@ -2055,7 +2055,7 @@ function v5OpenDetail(id) {
       var tr = el('tr', 'v27-extra');
       var td = el('td', 'who', k.memberName || 'Someone'); td.appendChild(document.createTextNode(' '));
       var exAdm = false; try { exAdm = !!(OfficeTimeOff && OfficeTimeOff.isAdminMember && OfficeTimeOff.isAdminMember({ id: k.memberId })); } catch (eB) {}
-      var bg = el('span', 'badge', exAdm ? 'Admin · not in the count' : 'Not in the count'); bg.title = 'Posted this announcement or isn’t on the team member list, so not part of the opened and confirmed counts'; td.appendChild(bg);
+      var bg = el('span', 'badge', exAdm ? 'Admin · not in the count' : 'Not in the count'); bg.title = 'Posted this announcement or isn’t on the staff list, so not part of the opened and confirmed counts'; td.appendChild(bg);
       tr.appendChild(td);
       tr.appendChild(el('td', 'v5-none', '—'));
       tr.appendChild(el('td', 'v5-yes', k.at ? fmtStampTime(k.at) : 'Acknowledged'));
@@ -2367,7 +2367,7 @@ function annSend() {
       ANNQ.timer = setTimeout(annSend, [1000, 2000, 5000, 15000][ANNQ.tries++] || 30000); return;
     }
     ANNQ.tries = 0; ANNQ.list = ANNQ.list.filter(function (y) { return y !== x; }); v21Set('officehub.v21.annsave', ANNQ.list);
-    if (r.ok) { if (x.wasLive && (x.email || x.push)) toast('Saved. Team members were told about the change.'); v5Load(true); }
+    if (r.ok) { if (x.wasLive && (x.email || x.push)) toast('Saved. Staff were told about the change.'); v5Load(true); }
     else if (r.code !== 'NOT_FOUND') toast('Saved, but the notification step reported a problem (' + (r.code || 'ERROR') + ').');
     if (ANNQ.list.length) annSend();
   });

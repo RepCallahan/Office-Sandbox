@@ -72,7 +72,7 @@
     }
     function footer() {
       doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor.apply(doc, muted);
-      doc.text('Rep. Callahan \u00b7 AD35 \u00b7 Team member itinerary for ' + opts.dateShort + ' \u00b7 Office use only \u2014 not for the Chief Clerk', M, H - 30);
+      doc.text('Rep. Callahan \u00b7 AD35 \u00b7 Staff itinerary for ' + opts.dateShort + ' \u00b7 Office use only \u2014 not for the Chief Clerk', M, H - 30);
       doc.text('Page ' + page, W - M, H - 30, { align: 'right' });
     }
     function newPage() { footer(); doc.addPage(); page++; header(); }
@@ -80,7 +80,7 @@
     function wrap(text, width, size) { doc.setFontSize(size || 10.5); return doc.splitTextToSize(String(text || ''), width); }
     header();
     doc.setTextColor.apply(doc, navy); doc.setFont('helvetica', 'bold'); doc.setFontSize(14);
-    doc.text('District Day \u2014 Team member itinerary', M, y); y += 16;
+    doc.text('District Day \u2014 Staff itinerary', M, y); y += 16;
     doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor.apply(doc, muted);
     doc.text('Office use only. This sheet has the full travel plan, including notes, attire and charging stops.', M, y); y += 18;
     doc.setFontSize(11); doc.setTextColor.apply(doc, ink);
