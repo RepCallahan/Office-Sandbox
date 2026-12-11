@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office Sandbox</title>
+<style>
+:root{--navy:#1b365d;--line:#d9dee6;--bg:#f4f6f9}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:#1c2430;height:100vh;display:flex;flex-direction:column}
+.bar{background:#fff;border-bottom:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tag{background:var(--navy);color:#fff;font-weight:700;font-size:12px;letter-spacing:.04em;padding:4px 9px;border-radius:6px}
+.note{font-size:13px;color:#5b6675;flex:1;min-width:200px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button,.reset{font:inherit;font-size:14px;padding:8px 14px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:#1c2430}
+.tabs button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.reset{color:#5b6675}
+main{flex:1;min-height:0;position:relative}
+.pane{position:absolute;inset:0;display:none}
+.pane.on{display:block}
+.pane iframe{width:100%;height:100%;border:0;background:#fff}
+.phonewrap{display:none;height:100%;align-items:center;justify-content:center;padding:12px}
+.pane.on.phonepane .phonewrap{display:flex}
+.phone{width:min(390px,92vw);height:min(800px,100%);border:10px solid #1c2430;border-radius:44px;overflow:hidden;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.phone iframe{width:100%;height:100%}
+</style></head><body>
+<div class="bar">
+  <span class="tag">SANDBOX</span>
+  <div class="tabs" id="tabs"></div>
+  <span class="note">Practice copy on made-up data. Nothing here reaches the real apps, staff, email or notifications.</span>
+  <button class="reset" id="reset">Reset sandbox</button>
+</div>
+<main id="main"></main>
+<script>
+var APPS=[['Budget','apps/budget/budget.html'],['Office Hub','apps/hub/documents.html'],['Passwords','apps/passwords/logins.html'],['District Day','apps/planner/planner.html'],['Phone app','apps/phone/index.html',1]];
+var tabs=document.getElementById('tabs'),main=document.getElementById('main');
+APPS.forEach(function(a,i){
+  var b=document.createElement('button');b.textContent=a[0];b.onclick=function(){show(i)};tabs.appendChild(b);
+  var p=document.createElement('div');p.className='pane'+(a[2]?' phonepane':'');
+  p.innerHTML=a[2]?'<div class="phonewrap"><div class="phone"></div></div>':'';
+  main.appendChild(p);
+});
+function load(i){var p=main.children[i];if(p.dataset.l)return;p.dataset.l=1;var f=document.createElement('iframe');f.src=APPS[i][1];f.title=APPS[i][0];(APPS[i][2]?p.querySelector('.phone'):p).appendChild(f);}
+function show(i){for(var k=0;k<APPS.length;k++){tabs.children[k].className=k===i?'on':'';main.children[k].className='pane'+(APPS[k][2]?' phonepane':'')+(k===i?' on':'');}load(i);try{localStorage.setItem('sbx.tab',i)}catch(e){}}
+document.getElementById('reset').onclick=function(){if(confirm('Reset the sandbox to its starting fake data?')){try{localStorage.clear();sessionStorage.clear()}catch(e){}location.reload();}};
+var t=0;try{t=+localStorage.getItem('sbx.tab')||0}catch(e){}show(t);
+</script></body></html>
