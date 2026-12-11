@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 11 | Phone app (sandbox) | Today screen now lists the 8 fake staff with pictures and who is in or out (Jordan out sick), matching the Hub | No (sandbox only) | Done |
 | Dec 11 | Sandbox | Added a "Read me: update list" tab that shows this list inside the sandbox | No (sandbox only) | Done |
 | Dec 11 | Sandbox | Fake office added: 8 staff with illustrated pictures, 4 announcements with read confirmations, time off on the Hub calendar | No (sandbox only) | Done |
 | Dec 11 | Budget (sandbox) | Treats storage as Cloudflare, so the "add a Trello storage card" warning does not show | No (sandbox only; the live app already behaves this way) | Done |
@@ -27,7 +28,7 @@ These are small, wording-level fixes found while using the sandbox. Check them o
 | 4 | All apps | Sweep visible wording for "Trello card", "pluginData" and storage-card language | To do |
 
 ## Still to build in the sandbox
-- Phone app: fake staff list on Today, fake calendar and time off, to match the Hub
+- Phone app: fake calendar and time off tabs, to match the Hub
 - Refresh step: copy the newest live code into the sandbox before each round of changes
 - Fake pictures anywhere else staff show (District Day)
 
