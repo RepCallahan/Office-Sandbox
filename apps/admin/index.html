@@ -65,8 +65,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 <script>
 /* SANDBOX: the Admin site, on fake data. Nothing here reaches the real office server, phones, email or boards. */
 var STAFF=window.__SBX_STAFF||[];
-var OWNER='m1';   // Calvin: final say. Only he changes who is an admin, and he cannot be revoked or removed by anyone.
-var ADMINS={m1:'Admin',m2:'Admin'};   // who may sign in to this site (everyone else is just staff)
+var ADMINS={m1:'Admin'};   // only Calvin can sign in to this site
 var KEY='sbx.admin.v1';
 function now(){return Date.now();} function ago(h){return now()-h*3600000;}
 function seed(){
@@ -82,7 +81,7 @@ function seed(){
   var st={};
   STAFF.forEach(function(m){st[m.id]={email:m.username+'@legis.wisconsin.gov',access:'active',phone:p[m.id],pair:m.id==='m8'?{code:'—',exp:now()+20*3600000}:null};});
   return {staff:st,log:[
-    {t:ago(30),who:'Avery Brooks',what:'Created a pairing code for Priya Nair'},
+    {t:ago(30),who:'Calvin Callahan',what:'Created a pairing code for Priya Nair'},
     {t:ago(120),who:'Calvin Callahan',what:'Changed the email for Ethan Novak'}],
     outbox:[{id:'o1',app:'Office Hub',note:'1 item waiting since the Google switch'},{id:'o2',app:'Budget / Passwords',note:'1 item waiting since the Google switch'}]};
 }
@@ -102,18 +101,18 @@ function pcode(){var a='';for(var i=0;i<6;i++)a+=Math.floor(Math.random()*10);re
 /* ---------- login ---------- */
 function renderLogin(msg,stage,email){
   var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login"><div class="lcard"><span class="seal">OFFICE ADMIN</span><h1>Office admin sign in</h1><p>Only office administrators can use this site. It is for behind-the-scenes work like phone access and team members accounts, not for approving time off.</p>';
-  if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: try calvin@ or avery@ (admins), or jordan@ to see what a non-admin sees.</div>';}
-  else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to the admin and expires in 10 minutes.</div>';}
+  if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: calvin@ signs in. Any other address, like jordan@, is turned away.</div>';}
+  else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
   h+='</div></div>';$('#root').innerHTML=h;
   if(stage!=='code'){$('#go').onclick=function(){var v=$('#em').value.trim().toLowerCase();var m=STAFF.filter(function(x){return(x.username+'@legis.wisconsin.gov')===v||(x.username+'@')===v;})[0];
     if(!m)return renderLogin('That email is not on the office list.',0,v);
-    if(!ADMINS[m.id])return renderLogin('This email does not have admin access.',0,v);
+    if(!ADMINS[m.id])return renderLogin('This email does not have access to this site.',0,v);
     renderLogin('', 'code', v);window.__who=m.id;};}
   else{$('#vf').onclick=function(){if($('#cd').value.trim()!=='482913')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');render();};}
 }
 
 /* ---------- shell ---------- */
-var NAV=[['staff','Team'],['phones','Phones'],['health','System health'],['audit','Activity log'],['admins','Admin team']];
+var NAV=[['staff','People'],['phones','Phones'],['health','System health'],['audit','Activity log']];
 function render(){
   if(!me||!ADMINS[me])return renderLogin();
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
@@ -123,22 +122,22 @@ function render(){
   $('#root').innerHTML=h;
   document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
-  ({staff:pgStaff,phones:pgPhones,health:pgHealth,audit:pgAudit,admins:pgAdmins})[view]();
+  ({staff:pgStaff,phones:pgPhones,health:pgHealth,audit:pgAudit})[view]();
 }
 
 /* ---------- staff ---------- */
 function status(k){var s=S.staff[k];if(s.access==='revoked')return'<span class="pill bad">Access revoked</span>';if(s.pair)return'<span class="pill warn">Waiting to pair</span>';if(s.phone&&s.phone.signed)return'<span class="pill ok">Signed in on phone</span>';return'<span class="pill">Signed out</span>';}
 function pgStaff(){
-  var h='<h1 class="pt">Team members</h1><p class="sub">Manage who can get into the office tools. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search team" value="'+esc(q)+'">';
+  var h='<h1 class="pt">Team members</h1><p class="sub">Manage who can get into the office tools. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search people" value="'+esc(q)+'">';
   h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Office email</th><th>Status</th><th></th></tr></thead><tbody>';
   STAFF.forEach(function(m){var s=S.staff[m.id];if(q&&(m.name+s.email).toLowerCase().indexOf(q.toLowerCase())<0)return;var rv=s.access==='revoked';
-    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+''+(ADMINS[m.id]?'<small>Admin</small>':'')+'</div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
+    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+'</div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
     if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
     else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
       if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
       if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
     h+='</div></td></tr>';});
-  h+='</tbody></table></div><p class="sub">Admins cannot be revoked here. Only Calvin changes admin access, on the Admin team page.</p>';
+  h+='</tbody></table></div><p class="sub">Only you can sign in to this site, so you cannot be revoked here.</p>';
   $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};bindActs();
 }
 function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
@@ -150,7 +149,7 @@ function act(a,id){var m=mem(id),s=S.staff[id];
     o2.querySelector('#cp').onclick=function(){try{navigator.clipboard.writeText(c);}catch(e){}toast('Code copied');};o2.querySelector('#d').onclick=function(){o2.remove();render();};}
   if(a==='signout'){var o3=dlg('<h3>Sign '+esc(m.name)+' out of their phone?</h3><p>The Office Hub app on their phone will ask for their PIN again. Nothing is deleted and their access stays on.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Sign out phone</button></div>');
     o3.querySelector('#c').onclick=function(){o3.remove();};o3.querySelector('#ok').onclick=function(){s.phone.signed=false;logit('Signed '+m.name+' out of their phone');o3.remove();toast('Signed out');render();};}
-  if(a==='revoke'){var o4=dlg('<h3>Revoke access for '+esc(m.name)+'?</h3><p>This takes effect immediately and stays in place until you restore it:</p><ul><li>Their phone is signed out and cannot be paired again</li><li>Pairing codes for them stop working</li><li>No more notifications or emails go to them</li><li>They can no longer open the office tools</li></ul><p>Their data stays on the boards. You can remove it later, separately.</p><label for="rs">Reason (only the admins see this)</label><select id="rs"><option>Left the office</option><option>Ended employment</option><option>Lost or stolen phone</option><option>Other</option></select><label for="tn">Type '+esc(m.name)+' to confirm</label><input id="tn" type="text" autocomplete="off"><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn dangerfill" id="ok" disabled>Revoke access</button></div>');
+  if(a==='revoke'){var o4=dlg('<h3>Revoke access for '+esc(m.name)+'?</h3><p>This takes effect immediately and stays in place until you restore it:</p><ul><li>Their phone is signed out and cannot be paired again</li><li>Pairing codes for them stop working</li><li>No more notifications or emails go to them</li><li>They can no longer open the office tools</li></ul><p>Their data stays on the boards. You can remove it later, separately.</p><label for="rs">Reason (only you see this)</label><select id="rs"><option>Left the office</option><option>Ended employment</option><option>Lost or stolen phone</option><option>Other</option></select><label for="tn">Type '+esc(m.name)+' to confirm</label><input id="tn" type="text" autocomplete="off"><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn dangerfill" id="ok" disabled>Revoke access</button></div>');
     var tn=o4.querySelector('#tn'),ok=o4.querySelector('#ok');tn.oninput=function(){ok.disabled=tn.value.trim().toLowerCase()!==m.name.toLowerCase();};o4.querySelector('#c').onclick=function(){o4.remove();};
     ok.onclick=function(){s.access='revoked';s.revokedAt=now();s.revokedBy=mem(me).name;s.reason=o4.querySelector('#rs').value;s.pair=null;if(s.phone){s.phone.signed=false;s.phone.push=false;}logit('Revoked access for '+m.name+' ('+s.reason+')');o4.remove();toast('Access revoked for '+m.name);render();};}
   if(a==='restore'){var o5=dlg('<h3>Restore access for '+esc(m.name)+'?</h3><p>They will need a new pairing code to use the phone app again. Make a code for them after this.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Restore access</button></div>');
@@ -198,12 +197,5 @@ function pgAudit(){
   $('#pg').innerHTML='<h1 class="pt">Activity log</h1><p class="sub">Every admin action is recorded here: who did it, what, and when. It cannot be edited.</p><div class="card"><ul class="list">'+S.log.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul></div>';
 }
 
-/* ---------- admin team ---------- */
-function pgAdmins(){
-    var h='<h1 class="pt">Admin team</h1><p class="sub">Who can sign in to this site. Admins can do everything on the Team, Phones and System health pages. Only Calvin adds or removes admins, and he has the final say on everything here.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
-  Object.keys(ADMINS).forEach(function(id){var m=mem(id);h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td><td><span class="pill navy">Admin</span></td><td>'+(id===me?'Now':rel(ago(id==='m1'?26:5)))+'</td><td><div class="tools">'+(me===OWNER&&id!==OWNER?'<button class="btn sm danger" data-rm="'+id+'">Remove admin access</button>':'')+'</div></td></tr>';});
-  h+='</tbody></table></div>'+(me===OWNER?'<button class="btn primary" id="addad">Add an admin</button>':'<p class="sub">Only Calvin can change who is an admin.</p>');
-  $('#pg').innerHTML=h;var ad=$('#addad');if(ad)ad.onclick=function(){toast('Sandbox: not changed. In the real site you would pick a team member to make an admin.');};document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){toast('Sandbox: not changed. In the real site this would remove admin access.');};});
-}
 render();
 </script></body></html>
