@@ -143,7 +143,7 @@ function pgStaff(){
 function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
 function act(a,id){var m=mem(id),s=S.staff[id];
   if(a==='email'){var o=dlg('<h3>Change office email</h3><p>'+esc(m.name)+' gets Office Hub and time off emails at this address. Their phone stays signed in.</p><label for="ne">New email</label><input id="ne" type="email" value="'+esc(s.email)+'"><div class="err" id="ee"></div><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Save email</button></div>');
-    o.querySelector('#c').onclick=function(){o.remove();};o.querySelector('#ok').onclick=function(){var v=o.querySelector('#ne').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){o.querySelector('#ee').textContent='Enter a valid email address.';return;}var old=s.email;s.email=v;logit('Changed the email for '+m.name+' from '+old+' to '+v);o.remove();toast('Email changed for '+m.name);render();};}
+    o.querySelector('#c').onclick=function(){o.remove();};o.querySelector('#ok').onclick=function(){var v=o.querySelector('#ne').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){o.querySelector('#ee').textContent='Enter a valid email address.';return;}var old=s.email;s.email=v;s.ver=null;logit('Changed the email for '+m.name+' from '+old+' to '+v);o.remove();toast('Email changed for '+m.name);render();};}
   if(a==='pair'){var c=pcode();var o2=dlg('<h3>New pairing code</h3><p>Give this code to '+esc(m.name)+'. It works once, on one phone, and expires in 24 hours. Any older code for them stops working.</p><div class="code">'+c+'</div><p>They open the Office Hub app, choose a PIN, and type the code.</p><div class="acts"><button class="btn" id="cp">Copy code</button><button class="btn primary" id="d">Done</button></div>');
     s.pair={code:c,exp:now()+24*3600000};logit('Created a pairing code for '+m.name);save();
     o2.querySelector('#cp').onclick=function(){try{navigator.clipboard.writeText(c);}catch(e){}toast('Code copied');};o2.querySelector('#d').onclick=function(){o2.remove();render();};}
@@ -193,8 +193,49 @@ function pgHealth(){
 }
 
 /* ---------- activity log ---------- */
+var logTab='actions', mailFilter='all';
+function verAt(id){var s=S.staff[id];if(s.ver!==undefined)return s.ver;return id==='m8'?null:ago(id==='m1'?20:id==='m3'?60:30);}
+function mailSent(){
+  var D=[
+    ['Office email test (sent from Cloudflare)','m1','delivered','',0.5],
+    ['New announcement: Office closed Friday','m2','delivered','',3],['New announcement: Office closed Friday','m3','delivered','',3],['New announcement: Office closed Friday','m4','delivered','',3],['New announcement: Office closed Friday','m5','delivered','',3],
+    ['Your time off request was approved','m2','delivered','',27],['Reminder: 2 time off requests are waiting','m1','delivered','',31],
+    ['Please verify this email address','m8','delivered','',49],
+    ['New announcement: Parking passes','m6','bounced','Mailbox full (552)',52]
+  ];
+  var out=D.map(function(r){var s=S.staff[r[1]];return{t:ago(r[4]),to:s?s.email:'unknown',subject:r[0],status:r[2],err:r[3]};});
+  (S.mailExtra||[]).forEach(function(x){out.push(x);});
+  return out.sort(function(a,b){return b.t-a.t;});
+}
+function mailIn(){return[
+  {t:ago(2),from:'Anthropic <no-reply@mail.anthropic.com>',alias:'office@',to:S.staff.m1.email,status:'delivered',note:'Passed spam checks'},
+  {t:ago(14),from:'Office Supply Co <orders@officesupplyco.example>',alias:'office@',to:S.staff.m1.email,status:'delivered',note:'Passed spam checks'},
+  {t:ago(22),from:'Constituent <pat.example@mailbox.example>',alias:'la@',to:S.staff.m3.email,status:'delivered',note:'Passed spam checks'},
+  {t:ago(40),from:'Unknown sender <promo@spam.example>',alias:'cof@',to:S.staff.m2.email,status:'rejected',note:'Marked as spam, not forwarded'}
+].sort(function(a,b){return b.t-a.t;});}
+function pst(s){var m={delivered:'ok',bounced:'bad',rejected:'bad',failed:'bad',waiting:'warn'};return'<span class="pill '+(m[s]||'')+'">'+({delivered:'Delivered',bounced:'Bounced',rejected:'Not delivered',failed:'Failed',waiting:'Waiting'}[s]||s)+'</span>';}
 function pgAudit(){
-  $('#pg').innerHTML='<h1 class="pt">Activity log</h1><p class="sub">Every admin action is recorded here: who did it, what, and when. It cannot be edited.</p><div class="card"><ul class="list">'+S.log.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul></div>';
+  var tabs=[['actions','Admin actions'],['addr','Email addresses'],['sent','Email sent'],['in','Email received']];
+  var h='<h1 class="pt">Activity log</h1><p class="sub">Everything that happens, in one place. Admin actions are recorded here. Email information is read live from Cloudflare. <button class="btn sm" id="rfm" style="margin-left:6px">Refresh</button></p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">'+tabs.map(function(t){return'<button class="btn sm'+(logTab===t[0]?' primary':'')+'" data-lt="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  if(logTab==='actions'){h+='<div class="card"><ul class="list">'+S.log.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul></div>';}
+  if(logTab==='addr'){
+    var rows=STAFF.map(function(m){var s=S.staff[m.id],v=verAt(m.id);return{m:m,s:s,v:v};});
+    var wait=rows.filter(function(r){return!r.v;}).length;
+    h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Email address</th><th>Status</th><th>Verified</th><th></th></tr></thead><tbody>'+rows.map(function(r){return'<tr><td><div class="pp"><img class="av" src="'+r.m.avatarUrl+'" alt="">'+esc(r.m.name)+'</div></td><td>'+esc(r.s.email)+'</td><td>'+(r.v?'<span class="pill ok">Verified</span>':'<span class="pill warn">Waiting for them to verify</span>')+'</td><td>'+(r.v?clock(r.v):'—')+'</td><td><div class="tools">'+(r.v?'':'<button class="btn sm" data-resend="'+r.m.id+'">Resend verification</button>')+'</div></td></tr>';}).join('')+'</tbody></table></div><p class="sub">'+(wait?wait+' address'+(wait>1?'es are':' is')+' waiting to be verified. Mail only goes to verified addresses.':'Every address is verified.')+'</p>';
+  }
+  if(logTab==='sent'){
+    var all=mailSent(),list=all.filter(function(x){return mailFilter==='all'||(mailFilter==='bad'?x.status!=='delivered':x.status===mailFilter);});
+    var bad=all.filter(function(x){return x.status!=='delivered';}).length;
+    h+='<div style="margin-bottom:10px"><select id="mf" style="width:auto"><option value="all">All sent mail</option><option value="delivered">Delivered</option><option value="bad">Problems only ('+bad+')</option></select></div><div class="card" style="padding:6px 14px"><table><thead><tr><th>When</th><th>To</th><th>Subject</th><th>Result</th></tr></thead><tbody>'+(list.length?list.map(function(x){return'<tr><td>'+clock(x.t)+'</td><td>'+esc(x.to)+'</td><td>'+esc(x.subject)+'</td><td>'+pst(x.status)+(x.err?'<div style="font-size:12.5px;color:#b3261e;margin-top:3px">'+esc(x.err)+'</div>':'')+'</td></tr>';}).join(''):'<tr><td colspan="4">Nothing to show.</td></tr>')+'</tbody></table></div>';
+  }
+  if(logTab==='in'){
+    h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>When</th><th>From</th><th>Sent to</th><th>Forwarded to</th><th>Result</th></tr></thead><tbody>'+mailIn().map(function(x){return'<tr><td>'+clock(x.t)+'</td><td>'+esc(x.from)+'</td><td>'+x.alias+'repcalvincallahan.com</td><td>'+esc(x.to)+'</td><td>'+pst(x.status)+'<div style="font-size:12.5px;color:#5b6675;margin-top:3px">'+esc(x.note)+'</div></td></tr>';}).join('')+'</tbody></table></div>';
+  }
+  $('#pg').innerHTML=h;
+  document.querySelectorAll('[data-lt]').forEach(function(b){b.onclick=function(){logTab=b.dataset.lt;pgAudit();};});
+  var mf=$('#mf');if(mf){mf.value=mailFilter;mf.onchange=function(){mailFilter=mf.value;pgAudit();};}
+  $('#rfm').onclick=function(){toast('Sandbox: this is made-up data. The real site reads Cloudflare live.');};
+  document.querySelectorAll('[data-resend]').forEach(function(b){b.onclick=function(){var id=b.dataset.resend,m=mem(id);S.mailExtra=S.mailExtra||[];S.mailExtra.push({t:now(),to:S.staff[id].email,subject:'Please verify this email address',status:'delivered',err:''});logit('Resent the verification email to '+m.name);toast('Verification email sent to '+m.name);pgAudit();};});
 }
 
 render();
