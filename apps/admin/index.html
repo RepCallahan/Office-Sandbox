@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Office Admin</title>
+<title>Callahan Office Administrator</title>
 <style>
 :root{--navy:#1b365d;--navy-d:#142846;--soft:#e8eef6;--line:#d9dee6;--bg:#f4f6f9;--ink:#1c2430;--mute:#5b6675;--red:#b3261e;--redbg:#fdecea;--green:#1d7a4d;--greenbg:#e6f4ec;--amber:#8a5a00;--amberbg:#fdf3dc}
 *{box-sizing:border-box}
@@ -100,7 +100,7 @@ function pcode(){var a='';for(var i=0;i<6;i++)a+=Math.floor(Math.random()*10);re
 
 /* ---------- login ---------- */
 function renderLogin(msg,stage,email){
-  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login"><div class="lcard"><span class="seal">OFFICE ADMIN</span><h1>Office admin sign in</h1><p>Only office administrators can use this site. It is for behind-the-scenes work like phone access and team members accounts, not for approving time off.</p>';
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login"><div class="lcard"><span class="seal">ADMINISTRATOR</span><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
   if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: calvin@ signs in. Any other address, like jordan@, is turned away.</div>';}
   else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
   h+='</div></div>';$('#root').innerHTML=h;
@@ -116,7 +116,7 @@ var NAV=[['staff','People'],['phones','Phones'],['health','System health'],['aud
 function render(){
   if(!me||!ADMINS[me])return renderLogin();
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
-  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMIN</span><b>Rep. Callahan</b><small>Office admin</small></div>';
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMINISTRATOR</span><b>Callahan Office Administrator</b><small>Rep. Calvin Callahan</small></div>';
   NAV.forEach(function(n){var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
   h+='<div class="who"><b>'+esc(mem(me).name)+'</b>Admin<br><button class="btn sm" id="out" style="margin-top:8px">Sign out</button></div></nav><main class="main"><div class="wrap" id="pg"></div></main></div>';
   $('#root').innerHTML=h;
