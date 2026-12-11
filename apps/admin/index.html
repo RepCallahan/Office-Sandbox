@@ -77,6 +77,11 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 .lbar{width:min(260px,70vw);height:4px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%;width:0;background:#fff;animation:fill 1.5s ease-out forwards}
 @keyframes fill{to{width:100%}}
 @media (prefers-reduced-motion:reduce){.loading .cap *,.lbar i{animation:none;stroke-dashoffset:0;width:100%}}
+
+.lcard{text-align:center}.lcard label,.lcard input,.lcard .err{text-align:left}.lcard h1{margin:10px 0 6px}
+.sealimg{display:block;height:96px;width:auto;margin:0 auto}.sealimg.sm{height:64px;margin:0 auto 12px;opacity:0;animation:fadein .8s .5s ease-out forwards}
+@keyframes fadein{to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.sealimg.sm{animation:none;opacity:1}}
 </style></head><body>
 <div id="root"></div>
 <script src="../../shim.js"></script>
@@ -139,7 +144,7 @@ function capSVG(cls,draw){
 }
 /* ---------- login ---------- */
 function renderLogin(msg,stage,email){
-  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login">'+capSVG('capbg')+'<div class="lcard"><span class="seal">ADMINISTRATOR</span><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login">'+capSVG('capbg')+'<div class="lcard"><img class="sealimg" src="img/seal.png" alt="Wisconsin coat of arms"><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
   if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: calvin@ signs in. Any other address, like jordan@, is turned away.</div>';}
   else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
   h+='<p class="small">Office of Rep. Calvin Callahan · Wisconsin State Assembly, District 35</p></div></div>';$('#root').innerHTML=h;
@@ -151,7 +156,7 @@ function renderLogin(msg,stage,email){
 }
 
 function renderLoading(next){
-  $('#root').innerHTML='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="loading" role="status" aria-live="polite">'+capSVG('',1)+'<h2>Callahan Office Administrator</h2><p>Signing you in…</p><div class="lbar"><i></i></div></div>';
+  $('#root').innerHTML='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="loading" role="status" aria-live="polite">'+capSVG('',1)+'<img class="sealimg sm" src="img/seal.png" alt=""><h2>Callahan Office Administrator</h2><p>Signing you in…</p><div class="lbar"><i></i></div></div>';
   setTimeout(next,1700);
 }
 /* ---------- shell ---------- */
