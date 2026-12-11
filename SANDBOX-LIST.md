@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 11 | Callahan Office Administrator (sandbox) | Activity log now has 4 views: Admin actions, Email addresses (verified or waiting, resend verification), Email sent (delivered, bounced, with reasons and a problems-only filter), Email received (forwarded or rejected). Changing someone's email makes it "waiting to verify" again. All made-up data in the sandbox | **Yes.** In the real site these read live from Cloudflare. See item 7 below | Mock-up done |
 | Dec 11 | Admin site (sandbox) | Renamed to "Callahan Office Administrator" (page title, sign-in heading, sidebar and sandbox tab) | Yes, use this name for the real site | Done |
 | Dec 11 | Admin site (sandbox) | Only Calvin can sign in. Removed the Admin team page and the second admin. Renamed the "Team" page to "People" | Yes, applies to the real Admin site build | Done |
 | Dec 11 | All apps and Admin site (sandbox) | Changed the visible word "staff" to "team member(s)" (about 115 places: Hub, planner, phone app, Admin site). Skipped real data and code names: budget category names such as "In-District Travel-Staff", "committee staff", and internal names | **Yes: same wording changes go into the real apps** (Office-Budget `documents/`, District-Day `app/` and planner). The Worker's emails still say "staff" and need the same pass | Done in sandbox |
@@ -41,6 +42,7 @@ The sandbox Admin site is a mock-up. A real one is a new build, not a small chan
 4. Revoke must also stop pairing codes, notifications and email for that person. Remove data must keep budget totals unchanged and keep authored announcements.
 5. A permanent activity log (who did what, when) kept in the Worker, not on the page.
 6. Only Calvin has access to this site. There is no list of admins and no "Admin team" page. There are no job titles. Calvin can do everything and nobody can revoke him.
+7. Live email information: the real Activity log reads Cloudflare directly, not a copy. Sources (all confirmed to work with our Cloudflare access on Dec 11): Email Routing addresses and rules (who is verified), Email Sending analytics (every message sent, with delivered or bounced and the error), Email Routing analytics (mail received and forwarded or rejected), the Email Sending suppression list, and sending limits and reputation. Cloudflare keeps only a limited history, so the site shows the last 7 days. The Cloudflare key this needs must live in Cloudflare secrets, never in a file or on the page.
 Rule for the build: nothing goes into the live Worker until Calvin says "go live".
 
 ## Still to build in the sandbox
