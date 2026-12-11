@@ -30,12 +30,12 @@ main{flex:1;min-height:0;position:relative}
 <div class="bar">
   <span class="tag">SANDBOX</span>
   <div class="tabs" id="tabs"></div>
-  <span class="note">Practice copy on made-up data. Nothing here reaches the real apps, staff, email or notifications.</span>
+  <span class="note">Practice copy on made-up data. Nothing here reaches the real apps, team members, email or notifications.</span>
   <button class="reset" id="reset">Reset sandbox</button>
 </div>
 <main id="main"></main>
 <script>
-var APPS=[['Budget','apps/budget/budget.html'],['Office Hub','apps/hub/documents.html'],['Passwords','apps/passwords/logins.html'],['District Day','apps/planner/planner.html'],['Phone app','apps/phone/index.html',1],['Admin site','apps/admin/index.html'],['Read me: update list',null,0,1]];
+var APPS=[['Budget','apps/budget/budget.html'],['Office Hub','apps/hub/documents.html'],['Passwords','apps/passwords/logins.html'],['District Day','apps/planner/planner.html'],['Phone app','apps/phone/index.html',1],['Callahan Office Administrator','apps/admin/index.html'],['Read me: update list',null,0,1]];
 var tabs=document.getElementById('tabs'),main=document.getElementById('main');
 APPS.forEach(function(a,i){
   var b=document.createElement('button');b.textContent=a[0];b.onclick=function(){show(i)};tabs.appendChild(b);
