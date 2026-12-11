@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 11 | Passwords, Hub, Budget | Old Trello storage-card wording: Passwords About text now says logins are kept in office storage; the Hub and Budget storage-card hints are hidden from the start | Yes, built in the real Office-Budget repo on local branch `update-live-bundle` with the Budget 96% change (not pushed, waiting for go live) | Done in sandbox |
 | Dec 11 | Budget | All usage bars (top summary, category list, overview groups) stay green and turn red at 96% used or more, or when over. Was 90%. The "nearly used" alert now says 96% | Yes, same number changes in the real Budget (app.js x4, budget.js x1) | Done in sandbox. Built on a local branch `update-budget-red-96` in the real Office-Budget repo (not pushed). Waiting for go live |
 | Dec 11 | Callahan Office Administrator (sandbox) | Added the Wisconsin coat of arms (image sent by Calvin) to the sign-in card and the loading screen, with the capitol line drawing kept behind it | Yes, use the same seal on the real site | Done |
 | Dec 11 | Callahan Office Administrator (sandbox) | New sign-in page: navy, a see-through line drawing of a domed capitol building behind a slightly see-through card. New loading screen after sign-in: the building draws itself with a progress bar. Works on phone | Yes, use this design for the real site | Done |
@@ -32,10 +33,10 @@ These are small, wording-level fixes found while using the sandbox. Check them o
 
 | # | App | Change | Status |
 |---|---|---|---|
-| 1 | Passwords | About text (logins.html, "about-text") still says logins are stored on Trello cards. Reword for Cloudflare | To do |
-| 2 | Office Hub | "Storage is full... add a card named Document Storage" and "A Document Storage card cannot be found" messages (docs.js) describe the old Trello storage. Reword or remove | To do |
-| 3 | Budget | Old Trello storage-card wording remains in budget.js (needCard and setup messages). Hidden when stored in Cloudflare, but clean it up | To do |
-| 4 | All apps | Sweep visible wording for "Trello card", "pluginData" and storage-card language | To do |
+| 1 | Passwords | About text (logins.html, "about-text") still says logins are stored on Trello cards. Reword for Cloudflare | Done in sandbox and built for the real update | |
+| 2 | Office Hub | "Storage is full... add a card named Document Storage" and "A Document Storage card cannot be found" messages (docs.js) describe the old Trello storage. Reword or remove | Visible hint hidden in sandbox and built for the real update. The old Trello-card error messages stay in the code but cannot show now that storage is in Cloudflare | |
+| 3 | Budget | Old Trello storage-card wording remains in budget.js (needCard and setup messages). Hidden when stored in Cloudflare, but clean it up | Visible hint hidden in sandbox and built for the real update. The old Trello-card messages stay in the code but cannot show now that storage is in Cloudflare | |
+| 4 | All apps | Sweep visible wording for "Trello card", "pluginData" and storage-card language | Checked. Everything people can see is fixed. Remaining mentions are code comments and unused fallback messages, left alone on purpose | |
 
 ## Admin site: what a real version needs
 The sandbox Admin site is a mock-up. A real one is a new build, not a small change. Needs:
