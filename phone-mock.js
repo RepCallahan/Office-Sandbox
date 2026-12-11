@@ -7,11 +7,11 @@
     {id:'a2',title:'New parking passes',message:'Parking passes for the new session are at the front desk.',by:'Amy Rose',at:iso(new Date(now-86400000*2)),read:true}
   ];
   var STAFF=window.__SBX_STAFF||[];
-  var me={name:'Calvin Callahan',first:'Calvin',admin:true,emp:'calvin',role:'Representative',avatar:STAFF[0]?STAFF[0].avatarUrl:'',initials:'CC'};
-  var roles={m1:'Representative',m2:'Chief of Staff',m3:'Legislative Aide',m4:'Communications Director',m5:'Scheduler',m6:'Constituent Services',m7:'Policy Analyst',m8:'Intern'};
+  var me={name:'Calvin Callahan',first:'Calvin',admin:true,emp:'calvin',role:'Admin',avatar:STAFF[0]?STAFF[0].avatarUrl:'',initials:'CC'};
+  var roles={m1:'Admin',m2:'Admin'};
   function whoToday(){ return STAFF.map(function(m){
     var out=(m.id==='m3');
-    return {id:m.id,name:m.name,avatar:m.avatarUrl,initials:m.initials,me:m.id==='m1',kind:out?'out':'in',label:out?'Out all day':'In the office',sub:out?'Sick Day':roles[m.id]};
+    return {id:m.id,name:m.name,avatar:m.avatarUrl,initials:m.initials,me:m.id==='m1',kind:out?'out':'in',label:out?'Out all day':'In the office',sub:out?'Sick Day':(roles[m.id]||'')};
   }); }
 
   try{

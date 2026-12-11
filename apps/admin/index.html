@@ -65,8 +65,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 <script>
 /* SANDBOX: the Admin site, on fake data. Nothing here reaches the real office server, phones, email or boards. */
 var STAFF=window.__SBX_STAFF||[];
-var ROLES={m1:'Representative',m2:'Chief of Staff',m3:'Legislative Aide',m4:'Communications Director',m5:'Scheduler',m6:'Constituent Services',m7:'Policy Analyst',m8:'Intern'};
-var ADMINS={m1:'Owner',m2:'Chief of Staff'};   // who may sign in to this site
+var ADMINS={m1:'Admin',m2:'Admin'};   // who may sign in to this site (everyone else is just staff)
 var KEY='sbx.admin.v1';
 function now(){return Date.now();} function ago(h){return now()-h*3600000;}
 function seed(){
@@ -119,7 +118,7 @@ function render(){
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
   var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMIN</span><b>Rep. Callahan</b><small>Office admin</small></div>';
   NAV.forEach(function(n){var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
-  h+='<div class="who"><b>'+esc(mem(me).name)+'</b>'+ADMINS[me]+'<br><button class="btn sm" id="out" style="margin-top:8px">Sign out</button></div></nav><main class="main"><div class="wrap" id="pg"></div></main></div>';
+  h+='<div class="who"><b>'+esc(mem(me).name)+'</b>Admin<br><button class="btn sm" id="out" style="margin-top:8px">Sign out</button></div></nav><main class="main"><div class="wrap" id="pg"></div></main></div>';
   $('#root').innerHTML=h;
   document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
@@ -132,13 +131,13 @@ function pgStaff(){
   var h='<h1 class="pt">Staff</h1><p class="sub">Manage who can get into the office tools. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search staff" value="'+esc(q)+'">';
   h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Office email</th><th>Status</th><th></th></tr></thead><tbody>';
   STAFF.forEach(function(m){var s=S.staff[m.id];if(q&&(m.name+s.email).toLowerCase().indexOf(q.toLowerCase())<0)return;var rv=s.access==='revoked';
-    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+'<small>'+ROLES[m.id]+'</small></div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
+    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+''+(ADMINS[m.id]?'<small>Admin</small>':'')+'</div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
     if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
     else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
       if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
       if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
     h+='</div></td></tr>';});
-  h+='</tbody></table></div><p class="sub">Admins (Calvin and the Chief of Staff) cannot be revoked here. The Owner changes admin roles on the Admin team page.</p>';
+  h+='</tbody></table></div><p class="sub">Admins cannot be revoked here. Admin access is changed on the Admin team page.</p>';
   $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};bindActs();
 }
 function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
@@ -200,12 +199,10 @@ function pgAudit(){
 
 /* ---------- admin team ---------- */
 function pgAdmins(){
-  var owner=ADMINS[me]==='Owner';
-  var h='<h1 class="pt">Admin team</h1><p class="sub">Who can sign in to this site. Admins can do everything on the Staff, Phones and System health pages. Only the Owner changes who is an admin.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
-  Object.keys(ADMINS).forEach(function(id){var m=mem(id);h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td><td><span class="pill navy">'+ADMINS[id]+'</span></td><td>'+(id===me?'Now':rel(ago(id==='m1'?26:5)))+'</td><td><div class="tools">'+(owner&&id!=='m1'?'<button class="btn sm danger" id="rm">Remove admin access</button>':'')+'</div></td></tr>';});
+    var h='<h1 class="pt">Admin team</h1><p class="sub">Who can sign in to this site. Admins can do everything on the Staff, Phones and System health pages. Admins can add or remove other admins.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
+  Object.keys(ADMINS).forEach(function(id){var m=mem(id);h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td><td><span class="pill navy">Admin</span></td><td>'+(id===me?'Now':rel(ago(id==='m1'?26:5)))+'</td><td><div class="tools">'+(id!==me?'<button class="btn sm danger" data-rm="'+id+'">Remove admin access</button>':'')+'</div></td></tr>';});
   h+='</tbody></table></div>';
-  if(!owner)h+='<p class="sub">You are signed in as Chief of Staff. Ask the Owner to change admin roles.</p>';
-  $('#pg').innerHTML=h;var rm=$('#rm');if(rm)rm.onclick=function(){toast('Sandbox: not changed. In the real site this would remove admin access.');};
+    $('#pg').innerHTML=h;document.querySelectorAll('[data-rm]').forEach(function(b){b.onclick=function(){toast('Sandbox: not changed. In the real site this would remove admin access.');};});
 }
 render();
 </script></body></html>

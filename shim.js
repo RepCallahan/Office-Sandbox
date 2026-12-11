@@ -24,7 +24,6 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
   window.__SBX_REQS=reqs;
   var names={}; S.forEach(function(m){names[m.id]=m.name;});
   var timeoff={v:12,requests:reqs,names:names,approverIds:['m1'],memberIds:S.map(function(m){return m.id;}),avatars:{}};
-  var roles={m1:'Representative',m2:'Chief of Staff',m3:'Legislative Aide',m4:'Communications Director',m5:'Scheduler',m6:'Constituent Services',m7:'Policy Analyst',m8:'Intern'};
   var recs=[
     ['b','sb1','Office closed Friday','The office is closed Friday for the holiday. Please finish time sheets by Thursday.','',d(0),1,'m1','Calvin Callahan',iso(0,8),'',0],
     ['b','sb2','New parking passes','Parking passes for the new session are at the front desk. See Avery to pick yours up.','',d(-2),1,'m2','Avery Brooks',iso(-2,10),'',0],
