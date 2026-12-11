@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Office Admin</title>
+<style>
+:root{--navy:#1b365d;--navy-d:#142846;--soft:#e8eef6;--line:#d9dee6;--bg:#f4f6f9;--ink:#1c2430;--mute:#5b6675;--red:#b3261e;--redbg:#fdecea;--green:#1d7a4d;--greenbg:#e6f4ec;--amber:#8a5a00;--amberbg:#fdf3dc}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 12px;font-size:14px}
+.btn:hover{background:#f5f7fa}.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}.btn.primary:hover{background:var(--navy-d)}
+.btn.danger{color:var(--red);border-color:#f0c2be;background:#fff}.btn.danger:hover{background:var(--redbg)}.btn.dangerfill{background:var(--red);border-color:var(--red);color:#fff}
+.btn.sm{padding:5px 9px;font-size:13px}.btn[disabled]{opacity:.5;cursor:not-allowed}
+/* login */
+.login{min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.lcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:28px;width:100%;max-width:400px}
+.lcard h1{margin:8px 0 4px;font-size:22px;color:var(--navy)}.lcard p{color:var(--mute);margin:4px 0 16px;line-height:1.45}
+.seal{font-size:12px;letter-spacing:.06em;font-weight:700;color:#fff;background:var(--navy);display:inline-block;padding:4px 9px;border-radius:6px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin:12px 0 5px}
+input[type=text],input[type=email],select,textarea{width:100%;font:inherit;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--soft);border-color:var(--navy)}
+.err{color:var(--red);font-size:13.5px;margin:8px 0 0;min-height:18px}
+.hintbox{background:var(--soft);color:var(--navy);border-radius:8px;padding:9px 11px;font-size:13px;margin-top:12px;line-height:1.4}
+/* app */
+.app{display:flex;height:100%}
+.side{width:230px;background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;flex:none}
+.brand{padding:4px 8px 14px}.brand b{display:block;color:var(--navy);font-size:16px;margin-top:6px}.brand small{color:var(--mute)}
+.nav{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:0;background:none;padding:9px 10px;border-radius:8px;color:var(--mute);font-size:14.5px}
+.nav:hover{background:#f3f5f8}.nav.on{background:var(--soft);color:var(--navy);font-weight:600}
+.nav .n{margin-left:auto;background:var(--navy);color:#fff;font-size:11.5px;border-radius:10px;padding:1px 7px}
+.who{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 4px;font-size:13px;color:var(--mute)}.who b{display:block;color:var(--ink);font-size:14px}
+.main{flex:1;overflow:auto;padding:22px 24px 60px}
+.wrap{max-width:1000px;margin:0 auto}
+h1.pt{margin:0 0 4px;font-size:24px;color:var(--navy)}.sub{color:var(--mute);margin:0 0 18px;line-height:1.45}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+.card h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}.tile .k{font-size:12.5px;color:var(--mute);font-weight:600;text-transform:uppercase;letter-spacing:.04em}.tile .v{font-size:19px;font-weight:700;margin:6px 0 2px}.tile .d{font-size:13px;color:var(--mute);line-height:1.4}
+.pill{display:inline-block;font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:#eef1f5;color:var(--mute);white-space:nowrap}
+.pill.ok{background:var(--greenbg);color:var(--green)}.pill.bad{background:var(--redbg);color:var(--red)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.navy{background:var(--soft);color:var(--navy)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #eceff3;vertical-align:middle;font-size:14px}th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.pp{display:flex;align-items:center;gap:10px}.av{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--soft);flex:none}.pp small{display:block;color:var(--mute);font-size:12.5px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.rev td{background:#fdf7f6}.rev .av{filter:grayscale(1);opacity:.6}
+.search{max-width:340px;margin-bottom:12px}
+.bar{height:8px;background:#e9edf2;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}.bar i.w{background:#c98a00}
+.list{list-style:none;margin:0;padding:0}.list li{padding:9px 0;border-bottom:1px solid #eceff3;display:flex;gap:10px;align-items:flex-start;font-size:14px}.list li:last-child{border:0}.list time{color:var(--mute);font-size:12.5px;min-width:96px;flex:none}
+/* dialog */
+.ov{position:fixed;inset:0;background:rgba(20,30,45,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.dlg{background:#fff;border-radius:14px;max-width:480px;width:100%;padding:20px 22px;max-height:92vh;overflow:auto}
+.dlg h3{margin:0 0 8px;font-size:18px;color:var(--navy)}.dlg p{line-height:1.5;margin:8px 0;color:#34404f}
+.dlg ul{padding-left:20px;margin:6px 0;line-height:1.5;color:#34404f}.dlg .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+.code{font-size:34px;letter-spacing:.12em;font-weight:700;color:var(--navy);text-align:center;background:var(--soft);border-radius:10px;padding:14px;margin:10px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;max-width:90vw}
+.sandbox{background:var(--amberbg);color:var(--amber);font-size:12.5px;padding:6px 12px;text-align:center}
+.mobtop{display:none}
+@media (max-width:760px){
+ .app{flex-direction:column}.side{width:100%;flex-direction:row;overflow-x:auto;padding:8px;border-right:0;border-bottom:1px solid var(--line);gap:4px}
+ .brand,.who{display:none}.nav{white-space:nowrap;width:auto}.main{padding:16px 14px 60px}
+ table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fff}td{border:0;padding:5px 0}.tools{justify-content:flex-start}
+}
+</style></head><body>
+<div id="root"></div>
+<script src="../../shim.js"></script>
+<script>
+/* SANDBOX: the Admin site, on fake data. Nothing here reaches the real office server, phones, email or boards. */
+var STAFF=window.__SBX_STAFF||[];
+var ROLES={m1:'Representative',m2:'Chief of Staff',m3:'Legislative Aide',m4:'Communications Director',m5:'Scheduler',m6:'Constituent Services',m7:'Policy Analyst',m8:'Intern'};
+var ADMINS={m1:'Owner',m2:'Chief of Staff'};   // who may sign in to this site
+var KEY='sbx.admin.v1';
+function now(){return Date.now();} function ago(h){return now()-h*3600000;}
+function seed(){
+  var p={
+    m1:{device:'iPhone 16 Pro',app:'28.0',push:true,seen:ago(0.1),signed:true},
+    m2:{device:'iPhone 15',app:'28.0',push:true,seen:ago(0.6),signed:true},
+    m3:{device:'iPhone 14',app:'28.0',push:true,seen:ago(2),signed:true},
+    m4:{device:'iPhone 15 Pro',app:'28.0',push:false,seen:ago(76),signed:false},
+    m5:{device:'iPhone 13',app:'27.2',push:true,seen:ago(26),signed:true},
+    m6:{device:'iPhone 15',app:'28.0',push:true,seen:ago(5),signed:true},
+    m7:{device:'iPhone 14',app:'28.0',push:true,seen:ago(1.2),signed:true},
+    m8:null};
+  var st={};
+  STAFF.forEach(function(m){st[m.id]={email:m.username+'@legis.wisconsin.gov',access:'active',phone:p[m.id],pair:m.id==='m8'?{code:'—',exp:now()+20*3600000}:null};});
+  return {staff:st,log:[
+    {t:ago(30),who:'Avery Brooks',what:'Created a pairing code for Priya Nair'},
+    {t:ago(120),who:'Calvin Callahan',what:'Changed the email for Ethan Novak'}],
+    outbox:[{id:'o1',app:'Office Hub',note:'1 item waiting since the Google switch'},{id:'o2',app:'Budget / Passwords',note:'1 item waiting since the Google switch'}]};
+}
+var S; try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null} if(!S||!S.staff)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var me=null; try{me=sessionStorage.getItem('sbx.admin.me');}catch(e){}
+var view='staff', q='';
+function $(s){return document.querySelector(s);} function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function mem(id){return STAFF.filter(function(m){return m.id===id;})[0];}
+function rel(t){var m=Math.round((now()-t)/60000);if(m<2)return'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+' hr ago';var d=Math.round(h/24);return d+(d===1?' day ago':' days ago');}
+function clock(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function logit(what){S.log.unshift({t:now(),who:mem(me).name,what:what});save();}
+function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove();},3200);}
+function dlg(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
+function pcode(){var a='';for(var i=0;i<6;i++)a+=Math.floor(Math.random()*10);return a.slice(0,3)+'-'+a.slice(3);}
+
+/* ---------- login ---------- */
+function renderLogin(msg,stage,email){
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login"><div class="lcard"><span class="seal">OFFICE ADMIN</span><h1>Office admin sign in</h1><p>Only office administrators can use this site. It is for behind-the-scenes work like phone access and staff accounts, not for approving time off.</p>';
+  if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: try calvin@ or avery@ (admins), or jordan@ to see what a non-admin sees.</div>';}
+  else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to the admin and expires in 10 minutes.</div>';}
+  h+='</div></div>';$('#root').innerHTML=h;
+  if(stage!=='code'){$('#go').onclick=function(){var v=$('#em').value.trim().toLowerCase();var m=STAFF.filter(function(x){return(x.username+'@legis.wisconsin.gov')===v||(x.username+'@')===v;})[0];
+    if(!m)return renderLogin('That email is not on the office list.',0,v);
+    if(!ADMINS[m.id])return renderLogin('This email does not have admin access.',0,v);
+    renderLogin('', 'code', v);window.__who=m.id;};}
+  else{$('#vf').onclick=function(){if($('#cd').value.trim()!=='482913')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');render();};}
+}
+
+/* ---------- shell ---------- */
+var NAV=[['staff','Staff'],['phones','Phones'],['health','System health'],['audit','Activity log'],['admins','Admin team']];
+function render(){
+  if(!me||!ADMINS[me])return renderLogin();
+  var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMIN</span><b>Rep. Callahan</b><small>Office admin</small></div>';
+  NAV.forEach(function(n){var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
+  h+='<div class="who"><b>'+esc(mem(me).name)+'</b>'+ADMINS[me]+'<br><button class="btn sm" id="out" style="margin-top:8px">Sign out</button></div></nav><main class="main"><div class="wrap" id="pg"></div></main></div>';
+  $('#root').innerHTML=h;
+  document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
+  $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
+  ({staff:pgStaff,phones:pgPhones,health:pgHealth,audit:pgAudit,admins:pgAdmins})[view]();
+}
+
+/* ---------- staff ---------- */
+function status(k){var s=S.staff[k];if(s.access==='revoked')return'<span class="pill bad">Access revoked</span>';if(s.pair)return'<span class="pill warn">Waiting to pair</span>';if(s.phone&&s.phone.signed)return'<span class="pill ok">Signed in on phone</span>';return'<span class="pill">Signed out</span>';}
+function pgStaff(){
+  var h='<h1 class="pt">Staff</h1><p class="sub">Manage who can get into the office tools. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search staff" value="'+esc(q)+'">';
+  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Office email</th><th>Status</th><th></th></tr></thead><tbody>';
+  STAFF.forEach(function(m){var s=S.staff[m.id];if(q&&(m.name+s.email).toLowerCase().indexOf(q.toLowerCase())<0)return;var rv=s.access==='revoked';
+    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+'<small>'+ROLES[m.id]+'</small></div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
+    if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
+    else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
+      if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
+      if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
+    h+='</div></td></tr>';});
+  h+='</tbody></table></div><p class="sub">Admins (Calvin and the Chief of Staff) cannot be revoked here. The Owner changes admin roles on the Admin team page.</p>';
+  $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};bindActs();
+}
+function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
+function act(a,id){var m=mem(id),s=S.staff[id];
+  if(a==='email'){var o=dlg('<h3>Change office email</h3><p>'+esc(m.name)+' gets Office Hub and time off emails at this address. Their phone stays signed in.</p><label for="ne">New email</label><input id="ne" type="email" value="'+esc(s.email)+'"><div class="err" id="ee"></div><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Save email</button></div>');
+    o.querySelector('#c').onclick=function(){o.remove();};o.querySelector('#ok').onclick=function(){var v=o.querySelector('#ne').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){o.querySelector('#ee').textContent='Enter a valid email address.';return;}var old=s.email;s.email=v;logit('Changed the email for '+m.name+' from '+old+' to '+v);o.remove();toast('Email changed for '+m.name);render();};}
+  if(a==='pair'){var c=pcode();var o2=dlg('<h3>New pairing code</h3><p>Give this code to '+esc(m.name)+'. It works once, on one phone, and expires in 24 hours. Any older code for them stops working.</p><div class="code">'+c+'</div><p>They open the Office Hub app, choose a PIN, and type the code.</p><div class="acts"><button class="btn" id="cp">Copy code</button><button class="btn primary" id="d">Done</button></div>');
+    s.pair={code:c,exp:now()+24*3600000};logit('Created a pairing code for '+m.name);save();
+    o2.querySelector('#cp').onclick=function(){try{navigator.clipboard.writeText(c);}catch(e){}toast('Code copied');};o2.querySelector('#d').onclick=function(){o2.remove();render();};}
+  if(a==='signout'){var o3=dlg('<h3>Sign '+esc(m.name)+' out of their phone?</h3><p>The Office Hub app on their phone will ask for their PIN again. Nothing is deleted and their access stays on.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Sign out phone</button></div>');
+    o3.querySelector('#c').onclick=function(){o3.remove();};o3.querySelector('#ok').onclick=function(){s.phone.signed=false;logit('Signed '+m.name+' out of their phone');o3.remove();toast('Signed out');render();};}
+  if(a==='revoke'){var o4=dlg('<h3>Revoke access for '+esc(m.name)+'?</h3><p>This takes effect immediately and stays in place until you restore it:</p><ul><li>Their phone is signed out and cannot be paired again</li><li>Pairing codes for them stop working</li><li>No more notifications or emails go to them</li><li>They can no longer open the office tools</li></ul><p>Their data stays on the boards. You can remove it later, separately.</p><label for="rs">Reason (only the admins see this)</label><select id="rs"><option>Left the office</option><option>Ended employment</option><option>Lost or stolen phone</option><option>Other</option></select><label for="tn">Type '+esc(m.name)+' to confirm</label><input id="tn" type="text" autocomplete="off"><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn dangerfill" id="ok" disabled>Revoke access</button></div>');
+    var tn=o4.querySelector('#tn'),ok=o4.querySelector('#ok');tn.oninput=function(){ok.disabled=tn.value.trim().toLowerCase()!==m.name.toLowerCase();};o4.querySelector('#c').onclick=function(){o4.remove();};
+    ok.onclick=function(){s.access='revoked';s.revokedAt=now();s.revokedBy=mem(me).name;s.reason=o4.querySelector('#rs').value;s.pair=null;if(s.phone){s.phone.signed=false;s.phone.push=false;}logit('Revoked access for '+m.name+' ('+s.reason+')');o4.remove();toast('Access revoked for '+m.name);render();};}
+  if(a==='restore'){var o5=dlg('<h3>Restore access for '+esc(m.name)+'?</h3><p>They will need a new pairing code to use the phone app again. Make a code for them after this.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Restore access</button></div>');
+    o5.querySelector('#c').onclick=function(){o5.remove();};o5.querySelector('#ok').onclick=function(){s.access='active';logit('Restored access for '+m.name);o5.remove();toast('Access restored');render();};}
+  if(a==='wipe'){var o6=dlg('<h3>Remove '+esc(m.name)+'’s data from the boards?</h3><p><b>This cannot be undone.</b> It removes:</p><ul><li>Their time off requests, balances and history</li><li>Their signatures and “I’ve read this” confirmations</li><li>Their phone pairing and notification settings</li><li>Their name from the Office Hub, calendar and staff lists</li></ul><p>Announcements and documents they wrote stay, with their name kept as the author. Budget entries they made stay too, so the budget totals do not change.</p><label for="tn">Type '+esc(m.name)+' to confirm</label><input id="tn" type="text" autocomplete="off"><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn dangerfill" id="ok" disabled>Remove data</button></div>');
+    var t2=o6.querySelector('#tn'),k2=o6.querySelector('#ok');t2.oninput=function(){k2.disabled=t2.value.trim().toLowerCase()!==m.name.toLowerCase();};o6.querySelector('#c').onclick=function(){o6.remove();};
+    k2.onclick=function(){s.wiped=now();s.phone=null;logit('Removed the data for '+m.name+' from the boards');o6.remove();toast('Data removed for '+m.name);render();};}
+}
+
+/* ---------- phones ---------- */
+function pgPhones(){
+  var h='<h1 class="pt">Phones</h1><p class="sub">Who has the Office Hub app set up, whether they are signed in, and whether notifications reach them.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Phone</th><th>Signed in</th><th>Last seen</th><th>Notifications</th><th></th></tr></thead><tbody>';
+  STAFF.forEach(function(m){var s=S.staff[m.id],p=s.phone;if(s.wiped)return;
+    h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td>';
+    if(s.access==='revoked')h+='<td colspan="4"><span class="pill bad">Access revoked</span></td><td></td></tr>';
+    else if(!p)h+='<td colspan="4"><span class="pill warn">Not paired yet</span> '+(s.pair?'<span style="color:#5b6675;font-size:13px">code waiting, expires '+clock(s.pair.exp)+'</span>':'')+'</td><td><div class="tools"><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button></div></td></tr>';
+    else h+='<td>'+esc(p.device)+'<br><small style="color:#5b6675">App '+p.app+(parseFloat(p.app)<28?' · update available':'')+'</small></td><td>'+(p.signed?'<span class="pill ok">Yes</span>':'<span class="pill">No</span>')+'</td><td>'+rel(p.seen)+'</td><td>'+(p.push?'<span class="pill ok">On</span>':'<span class="pill warn">Off</span>')+'</td><td><div class="tools">'+(p.signed?'<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out</button>':'')+'</div></td></tr>';});
+  h+='</tbody></table></div>';$('#pg').innerHTML=h;bindActs();
+}
+
+/* ---------- system health ---------- */
+var checked=now();
+function pgHealth(){
+  var h='<h1 class="pt">System health</h1><p class="sub">Is everything behind the apps running? Last checked '+rel(checked)+'. <button class="btn sm" id="rf" style="margin-left:6px">Check again</button></p><div class="grid">';
+  function tile(k,v,d,p){return'<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+' '+(p||'')+'</div><div class="d">'+d+'</div></div>';}
+  h+=tile('Office server','Running','Answered in 0.3 s. Background job ran '+Math.round((now()-checked)/1000+40)+' seconds ago. 0 errors in 24 hours.','<span class="pill ok">Healthy</span>');
+  h+=tile('Email','Ready','0 of 200 sent today. Sender reputation healthy. 4 of 4 staff addresses verified.','<span class="pill ok">Healthy</span>');
+  var on=0,tot=0;Object.keys(S.staff).forEach(function(k){var p=S.staff[k].phone;if(p){tot++;if(p.push&&S.staff[k].access==='active')on++;}});
+  h+=tile('Notifications',on+' of '+tot+' phones','Phones that can get a notification right now.',on===tot?'<span class="pill ok">Healthy</span>':'<span class="pill warn">Check</span>');
+  h+=tile('Google','Off','Switched off Dec 11 at 11:06 AM. Every part now runs on Cloudflare. 0 Google calls since.','<span class="pill ok">Done</span>');
+  h+='</div>';
+  h+='<div class="card"><h2>Waiting items</h2>';
+  h+=S.outbox.length?'<ul class="list">'+S.outbox.map(function(o){return'<li><div style="flex:1"><b>'+o.app+'</b><br><span style="color:#5b6675">'+o.note+'</span></div><button class="btn sm" data-clear="'+o.id+'">Clear</button></li>';}).join('')+'</ul><p class="sub" style="margin:8px 0 0">These were left waiting for Google. Clearing one drops it for good. In the real site this asks for the office admin password first.</p>':'<p class="sub" style="margin:0">Nothing is waiting.</p>';
+  h+='</div><div class="card"><h2>Storage</h2>';
+  [['Office Hub',18],['Office Budget',31],['Office Passwords',9],['Files (documents and photos)',12]].forEach(function(x){h+='<div style="margin:10px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>'+x[0]+'</span><span style="color:#5b6675">'+x[1]+'% used</span></div><div class="bar"><i style="width:'+x[1]+'%"></i></div></div>';});
+  h+='</div><div class="card"><h2>App versions</h2><table><tbody>';
+  [['Office Budget','20261212i'],['Office Hub','20261212c'],['Office Passwords','20261212c'],['District Day planner','current'],['Phone app','28.0']].forEach(function(v){h+='<tr><td>'+v[0]+'</td><td style="text-align:right"><span class="pill navy">'+v[1]+'</span></td></tr>';});
+  h+='</tbody></table></div><div class="card"><h2>Recent events</h2><ul class="list"><li><time>'+clock(ago(0.2))+'</time><span>Background job ran. Nothing to do.</span></li><li><time>'+clock(ago(1.5))+'</time><span>2 phones refreshed their data.</span></li><li><time>'+clock(ago(3))+'</time><span>Test email delivered to calvin@.</span></li><li><time>'+clock(ago(9))+'</time><span>Daily check finished. 0 errors.</span></li></ul></div>';
+  $('#pg').innerHTML=h;$('#rf').onclick=function(){checked=now();toast('Checked just now');pgHealth();};
+  document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=b.dataset.clear,o=S.outbox.filter(function(x){return x.id===id;})[0];var d=dlg('<h3>Clear this waiting item?</h3><p><b>'+o.app+'</b>: '+o.note+'.</p><p>It will be dropped and will not be sent. This cannot be undone.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Clear item</button></div>');d.querySelector('#c').onclick=function(){d.remove();};d.querySelector('#ok').onclick=function(){S.outbox=S.outbox.filter(function(x){return x.id!==id;});logit('Cleared a waiting item ('+o.app+')');d.remove();toast('Cleared');render();};};});
+}
+
+/* ---------- activity log ---------- */
+function pgAudit(){
+  $('#pg').innerHTML='<h1 class="pt">Activity log</h1><p class="sub">Every admin action is recorded here: who did it, what, and when. It cannot be edited.</p><div class="card"><ul class="list">'+S.log.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul></div>';
+}
+
+/* ---------- admin team ---------- */
+function pgAdmins(){
+  var owner=ADMINS[me]==='Owner';
+  var h='<h1 class="pt">Admin team</h1><p class="sub">Who can sign in to this site. Admins can do everything on the Staff, Phones and System health pages. Only the Owner changes who is an admin.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Role</th><th>Last sign-in</th><th></th></tr></thead><tbody>';
+  Object.keys(ADMINS).forEach(function(id){var m=mem(id);h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td><td><span class="pill navy">'+ADMINS[id]+'</span></td><td>'+(id===me?'Now':rel(ago(id==='m1'?26:5)))+'</td><td><div class="tools">'+(owner&&id!=='m1'?'<button class="btn sm danger" id="rm">Remove admin access</button>':'')+'</div></td></tr>';});
+  h+='</tbody></table></div>';
+  if(!owner)h+='<p class="sub">You are signed in as Chief of Staff. Ask the Owner to change admin roles.</p>';
+  $('#pg').innerHTML=h;var rm=$('#rm');if(rm)rm.onclick=function(){toast('Sandbox: not changed. In the real site this would remove admin access.');};
+}
+render();
+</script></body></html>
