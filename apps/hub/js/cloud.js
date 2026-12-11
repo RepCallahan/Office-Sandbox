@@ -1,0 +1,303 @@
+/**
+ * OfficeCloud v20261212c (CallahanOffice): office storage for the Office Power-Ups (Office Hub, Office Budget, Office Passwords).
+ *
+ * Every request goes straight to the Callahan Office server (callahan-office). There is no other address and no
+ * fallback. The board's saved setting (pluginData "g": {u, s, on}) is read as before and never changed: "s" is the
+ * board key, "on" means the board's data is in office storage, and "u" is kept only as a marker (it is not used to
+ * send anything). The key is never shown in the app.
+ *
+ * Requests are POSTed as text/plain (no CORS preflight) and start with "OFFICEDATA1:".
+ * v20261212c: every read records how long it took (OfficeCloud.lastRefresh) for the "Last refresh" line.
+ */
+(function (root) {
+  var PREFIX = 'OFFICEDATA1:';
+  var CONFIG_KEY = 'g';
+  var TIMEOUT_MS = 25000;
+  var CF_URL = 'https://callahan-office.calvin-callahan.workers.dev';   // the Callahan Office server (the only address)
+  var LINK_RE = /^https?:\/\/[^\s/?#]+/i;
+
+  function cleanUrl(u) {
+    return String(u || '').trim().split('#')[0].split('?')[0].replace(/\/+$/, '');
+  }
+  function isScriptUrl(u) { return LINK_RE.test(cleanUrl(u)); }   // a saved board marker (any link); requests never use it
+
+  /* Older names kept so every caller keeps working: they all answer the Callahan Office server. */
+  function route() { return 'live'; }
+  function noteRoute() {}
+  function bpRoute() { return 'cf'; }
+  function noteBpRoute() {}
+  function urlFor() { return CF_URL; }
+  function bpUrlFor() { return CF_URL; }
+  function bpWebhookUrl() { return CF_URL; }
+  function isReadPayload(p, kind) {
+    p = p || {};
+    if (kind === 'data') return p.a === 'get' || p.a === 'ping';
+    if (p.a === 'hub.v5') { var op = String(p.op || 'state'); return op === 'state' || op === 'stamp' || op === 'boot'; }
+    if (p.a === 'hub.prefs') return String(p.op || 'get') === 'get';
+    return p.a === 'sync' || p.a === 'hub' || p.a === 'to.view';
+  }
+
+  /* Last refresh: how long the last read took and when it finished (Settings: "Last refresh: 0.3s at 9:58 AM"). */
+  var lastRefresh = null;
+  function nowMs() { return (root.performance && root.performance.now) ? root.performance.now() : Date.now(); }
+  function clockText(at) {
+    var d = new Date(at), h = d.getHours(), m = d.getMinutes();
+    return (h % 12 || 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h < 12 ? 'AM' : 'PM');
+  }
+  function refreshText(r) {
+    r = r || lastRefresh;
+    if (!r || !r.at) return 'Last refresh: not yet';
+    return 'Last refresh: ' + (Math.max(0, r.ms) / 1000).toFixed(1) + 's at ' + clockText(r.at);
+  }
+  function noteRefresh(t0) {
+    lastRefresh = { ms: Math.round(nowMs() - t0), at: Date.now() };
+    if (root.OfficeCloud) root.OfficeCloud.lastRefresh = lastRefresh;
+    try { var el = root.document && root.document.getElementById('app-refresh'); if (el) el.textContent = refreshText(lastRefresh); } catch (e) {}
+  }
+  // Shows "Version ..." and the last refresh in the App information box.
+  function showInfo(versionText) {
+    try {
+      var d = root.document; if (!d) return;
+      var v = d.getElementById('app-version'); if (v && versionText) v.textContent = versionText;
+      var r = d.getElementById('app-refresh'); if (r) r.textContent = refreshText(lastRefresh);
+    } catch (e) {}
+  }
+  // fetch() for the Hub's own phone requests (same Response back)
+  function fetchFor(u, payload, init) {
+    var t0 = nowMs();
+    return root.fetch(CF_URL, init).then(function (res) {
+      if (res && res.ok && isReadPayload(payload, 'phone')) noteRefresh(t0);
+      return res;
+    });
+  }
+
+  function makeErr(code, extra) {
+    var err = new Error(code);
+    err.code = code;
+    if (extra) Object.keys(extra).forEach(function (k) { err[k] = extra[k]; });
+    return err;
+  }
+
+  function hash(str) {
+    str = String(str == null ? '' : str);
+    var h = 0x811c9dc5;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul ? Math.imul(h, 0x01000193) : (h * 0x01000193) | 0;
+      h >>>= 0;
+    }
+    return ('00000000' + h.toString(16)).slice(-8) + ':' + str.length;
+  }
+
+  function newSecret() {
+    var c = root.crypto || (typeof crypto !== 'undefined' ? crypto : null);
+    if (!c || typeof c.getRandomValues !== 'function') throw makeErr('NO_CRYPTO');
+    var bytes = new Uint8Array(48);
+    c.getRandomValues(bytes);
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var out = '';
+    for (var i = 0; i < bytes.length; i++) out += chars.charAt(bytes[i] & 63);
+    return out; // 48 chars, 288 random bits
+  }
+
+  function request(url, payload, opts) {
+    opts = opts || {};
+    var fetchImpl = opts.fetch || (typeof root.fetch === 'function' ? root.fetch.bind(root) : null);
+    if (!fetchImpl) return Promise.reject(makeErr('NETWORK'));
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = null;
+    var init = {
+      method: 'POST',
+      redirect: 'follow',
+      credentials: 'omit',
+      cache: 'no-store',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: PREFIX + JSON.stringify(payload)
+    };
+    if (ctrl) {
+      init.signal = ctrl.signal;
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, opts.timeout || TIMEOUT_MS);
+    }
+    var target = CF_URL, t0 = nowMs();   // v20261212c: always the Callahan Office server (the saved board marker is not used)
+    return Promise.resolve().then(function () {
+      return fetchImpl(target, init);
+    }).then(function (res) {
+      return res.text();
+    }, function () {
+      throw makeErr('NETWORK');
+    }).then(function (txt) {
+      if (timer) clearTimeout(timer);
+      var data;
+      try { data = JSON.parse(txt); } catch (e) { throw makeErr('NOT_UPDATED'); }
+      if (!data || typeof data !== 'object') throw makeErr('NOT_UPDATED');
+      if (!data.ok) throw makeErr(String(data.code || 'ERROR'), { rev: data.rev });
+      if (isReadPayload(payload, 'data')) noteRefresh(t0);
+      return data;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  function ping(url, app, opts) { return request(url, { a: 'ping', app: app }, opts); }
+  function claim(url, app, secret, opts) { return request(url, { a: 'claim', app: app, k: secret }, opts); }
+  function get(url, app, secret, opts) {
+    return request(url, { a: 'get', app: app, k: secret }, opts).then(function (r) {
+      return { has: !!r.has, staged: !!r.staged, rev: Number(r.rev) || 0, body: r.has ? String(r.body || '') : '', hash: r.hash || '' };
+    });
+  }
+  function put(url, app, secret, body, base, staged, opts) {
+    return request(url, { a: 'put', app: app, k: secret, body: String(body), base: Number(base) || 0, staged: staged ? 1 : 0, h: hash(body) }, opts)
+      .then(function (r) { return { rev: Number(r.rev) || 0, hash: r.hash || '' }; });
+  }
+  function commit(url, app, secret, rev, opts) { return request(url, { a: 'commit', app: app, k: secret, base: Number(rev) || 0 }, opts); }
+  function clear(url, app, secret, base, opts) {
+    return request(url, { a: 'clear', app: app, k: secret, base: Number(base) || 0 }, opts)
+      .then(function (r) { return { rev: Number(r.rev) || 0 }; });
+  }
+
+  function parseConfig(raw) {
+    if (typeof raw === 'string') { try { raw = JSON.parse(raw); } catch (e) { raw = null; } }
+    if (!raw || typeof raw !== 'object') return null;
+    var cfg = { u: cleanUrl(raw.u), s: String(raw.s || '') };
+    if (raw.on) cfg.on = 1;
+    return cfg;
+  }
+  function isOn(cfg) { return !!(cfg && cfg.on && cfg.s && isScriptUrl(cfg.u)); }
+  // Errors are passed on (not treated as "no config"), so a Trello hiccup can
+  // never make the app create a new key and lose the old one.
+  function getConfig(t) {
+    return Promise.resolve().then(function () { return t.get('board', 'shared', CONFIG_KEY); })
+      .then(parseConfig);
+  }
+  function setConfig(t, cfg) {
+    var packed = { u: cleanUrl(cfg.u), s: String(cfg.s) };
+    if (cfg.on) packed.on = 1;
+    return Promise.resolve().then(function () { return t.set('board', 'shared', CONFIG_KEY, packed); })
+      .then(function () { return parseConfig(packed); }, function () { throw makeErr('CONFIG_SAVE'); });
+  }
+
+  // Read with the board key. If the script lost its key (resetDataAccess was run),
+  // claim it again with this board's key and retry once.
+  function getWithClaim(cfg, app, opts) {
+    return get(cfg.u, app, cfg.s, opts).catch(function (err) {
+      if (err && err.code === 'NOT_CLAIMED') {
+        return claim(cfg.u, app, cfg.s, opts).then(function () { return get(cfg.u, app, cfg.s, opts); });
+      }
+      throw err;
+    });
+  }
+
+  /**
+   * One-time move. opts: { app, url, fetch, readLocal: () => Promise<{body,count}|null>, countOf: body => number }
+   * Resolves with the saved config ({u,s,on:1}). Rejects with err.code on any problem;
+   * in that case office storage is NOT turned on and Trello data is untouched.
+   */
+  function connect(t, opts) {
+    var app = opts.app;
+    var url = CF_URL;   // v20261212c: a new board is set up on the Callahan Office server (a link passed in is not used)
+    var ro = { fetch: opts.fetch, timeout: opts.timeout };
+    var cfg;
+    return getConfig(t).then(function (existing) {
+      if (isOn(existing)) return existing;
+      if (existing && existing.s && existing.u === url) return existing;
+      // Never replace a key this board already has; only the link may change.
+      var key = existing && existing.s ? existing.s : newSecret();
+      return setConfig(t, { u: url, s: key }).then(function () {
+        return getConfig(t); // if two people raced, use whichever key Trello kept
+      }).then(function (saved) {
+        if (!saved || !saved.s) throw makeErr('CONFIG_SAVE');
+        return saved;
+      });
+    }).then(function (c) {
+      cfg = c;
+      if (isOn(cfg)) return { done: true };
+      return ping(cfg.u, app, ro).then(function (p) {
+        if (!(Number(p.v) >= 1)) throw makeErr('NOT_UPDATED');
+        return claim(cfg.u, app, cfg.s, ro);
+      }).then(function () {
+        return get(cfg.u, app, cfg.s, ro);
+      });
+    }).then(function (remote) {
+      if (remote.done) return cfg;
+      if (remote.has && !remote.staged) {
+        // Someone already moved this board's data to office storage. Use it.
+        return setConfig(t, { u: cfg.u, s: cfg.s, on: 1 });
+      }
+      return Promise.resolve(opts.readLocal()).then(function (local) {
+        if (!local) {
+          return setConfig(t, { u: cfg.u, s: cfg.s, on: 1 });
+        }
+        var body = String(local.body);
+        var want = hash(body);
+        var stagedRev;
+        return put(cfg.u, app, cfg.s, body, remote.rev, true, ro).then(function (w) {
+          stagedRev = w.rev;
+          return get(cfg.u, app, cfg.s, ro);
+        }).then(function (back) {
+          var count = -1;
+          try { count = opts.countOf ? opts.countOf(back.body) : local.count; } catch (e) { count = -1; }
+          var ok = back.has && back.rev === stagedRev && back.body === body && back.hash === want && hash(back.body) === want && count === local.count;
+          if (!ok) {
+            return clear(cfg.u, app, cfg.s, back.rev, ro).catch(function () { return null; }).then(function () {
+              throw makeErr('VERIFY');
+            });
+          }
+          return commit(cfg.u, app, cfg.s, stagedRev, ro);
+        }).then(function () {
+          return setConfig(t, { u: cfg.u, s: cfg.s, on: 1 });
+        });
+      });
+    });
+  }
+
+  // Point an already-moved board at a new script link (e.g. a new deployment of
+  // the same script). Only switches if the new link already has this board's data.
+  function changeUrl(t, cfg, newUrl, app, opts) {
+    newUrl = cleanUrl(newUrl);
+    if (!isOn(cfg) || !isScriptUrl(newUrl) || newUrl === cfg.u) return Promise.resolve(cfg);
+    var next = { u: newUrl, s: cfg.s, on: 1 };
+    return getWithClaim(next, app, opts).then(function (r) {
+      if (!r.has) throw makeErr('NO_DATA');
+      return setConfig(t, next);
+    });
+  }
+
+  function errorMessage(err, appName) {
+    var code = err && err.code;
+    appName = appName || 'this app';
+    if (code === 'NETWORK') return 'Could not reach office storage. Check the internet connection and reopen ' + appName + '. Nothing was lost.';
+    if (code === 'NOT_UPDATED') return 'Office storage did not answer as expected. Reopen ' + appName + ' in a minute. Nothing was lost.';
+    if (code === 'BAD_SECRET') return 'Office storage did not accept this board’s key. Nothing was lost.';
+    if (code === 'CONFIG_SAVE') return 'Trello would not save the office storage setting on this board. Reopen ' + appName + ' and try again. Nothing was lost.';
+    if (code === 'VERIFY') return 'The copy in office storage did not match the Trello data, so ' + appName + ' kept using Trello. Reopen to try again. Nothing was lost.';
+    if (code === 'CONFLICT') return 'Someone else just saved a change. Close and reopen ' + appName + ', then try again.';
+    if (code === 'TOO_BIG') return 'Office storage is full for ' + appName + '. Nothing was saved.';
+    if (code === 'NO_DATA') return 'Office storage does not have this board’s data, so nothing was changed.';
+    if (code === 'NOT_AVAILABLE') return 'This is not available. Nothing was changed.';
+    if (code === 'URL') return 'Office storage is set up automatically. Reopen ' + appName + '.';
+    return 'Office storage had a problem. Reopen ' + appName + ' and try again. Nothing was lost.';
+  }
+
+  // Older Office Passwords copies ask for the link Office Budget uses: it is the Callahan Office server. Only the link, never the key.
+  var LS_KEY = 'officeScriptUrl';
+  function rememberUrl(u) {
+    try { if (isScriptUrl(u) && root.localStorage) root.localStorage.setItem(LS_KEY, cleanUrl(u)); } catch (e) {}
+  }
+  function rememberedUrl() {
+    return CF_URL;
+  }
+
+  root.OfficeCloud = {
+    PREFIX: PREFIX, CONFIG_KEY: CONFIG_KEY,
+    cleanUrl: cleanUrl, isScriptUrl: isScriptUrl, hash: hash, newSecret: newSecret, makeErr: makeErr,
+    request: request, ping: ping, claim: claim, get: get, put: put, commit: commit, clear: clear,
+    parseConfig: parseConfig, isOn: isOn, getConfig: getConfig, setConfig: setConfig,
+    getWithClaim: getWithClaim, connect: connect, changeUrl: changeUrl, errorMessage: errorMessage,
+    rememberUrl: rememberUrl, rememberedUrl: rememberedUrl,
+    urlFor: urlFor, fetchFor: fetchFor, route: route, noteRoute: noteRoute,
+    bpUrlFor: bpUrlFor, bpRoute: bpRoute, noteBpRoute: noteBpRoute, bpWebhookUrl: bpWebhookUrl,
+    CF_URL: CF_URL, VERSION: '20261212c', lastRefresh: null, refreshText: refreshText, showInfo: showInfo, clockText: clockText
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.OfficeCloud;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
