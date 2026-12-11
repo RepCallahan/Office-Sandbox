@@ -10,7 +10,8 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
-| Dec 11 | Admin site and phone app (sandbox) | Removed job titles (Owner, Chief of Staff and the rest). Everyone is either "Admin" or staff. Any admin can add or remove other admins | Yes, applies to the real Admin site build | Done |
+| Dec 11 | All apps and Admin site (sandbox) | Changed the visible word "staff" to "team member(s)" (about 115 places: Hub, planner, phone app, Admin site). Skipped real data and code names: budget category names such as "In-District Travel-Staff", "committee staff", and internal names | **Yes: same wording changes go into the real apps** (Office-Budget `documents/`, District-Day `app/` and planner). The Worker's emails still say "staff" and need the same pass | Done in sandbox |
+| Dec 11 | Admin site and phone app (sandbox) | Removed job titles. Everyone is "Admin" or a team member. Calvin has the final say: only he adds or removes admins and he cannot be revoked | Yes, applies to the real Admin site build | Done |
 | Dec 11 | Admin site (new, sandbox) | New "Admin site" tab: admin-only sign-in, Staff page (change email, new pairing code, sign out phone, revoke access, restore, remove data), Phones page, System health page (server, email, notifications, Google off, waiting items, storage, versions), Activity log, Admin team page (all admins equal) | **Yes, a big new build.** See the "Admin site: what a real version needs" section | Mock-up done |
 | Dec 11 | Phone app (sandbox) | Time off tab (balances, 2 requests waiting for approval, upcoming and past time off, holidays) and Calendar tab (who is off, holidays) now show fake data that matches the Hub | No (sandbox only) | Done |
 | Dec 11 | Phone app (sandbox) | Today screen now lists the 8 fake staff with pictures and who is in or out (Jordan out sick), matching the Hub | No (sandbox only) | Done |
@@ -37,7 +38,7 @@ The sandbox Admin site is a mock-up. A real one is a new build, not a small chan
 3. New admin actions in the Worker `callahan-office`: change a staff email, create a pairing code, sign a phone out, revoke or restore access, remove a person's data from the boards, clear waiting items, read system health. The Worker source is not in GitHub, so back it up there first (see open items).
 4. Revoke must also stop pairing codes, notifications and email for that person. Remove data must keep budget totals unchanged and keep authored announcements.
 5. A permanent activity log (who did what, when) kept in the Worker, not on the page.
-6. Decide who counts as an admin (Calvin and Avery in the sandbox). There are no other titles: everyone is either an admin or staff, and any admin can add or remove admins.
+6. Decide who counts as an admin (Calvin and Avery in the sandbox). There are no job titles: everyone is either an admin or a team member. Calvin has the final say: only he adds or removes admins, and nobody can revoke or remove him.
 Rule for the build: nothing goes into the live Worker until Calvin says "go live".
 
 ## Still to build in the sandbox

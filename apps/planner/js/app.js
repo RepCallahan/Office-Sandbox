@@ -680,7 +680,7 @@
         '<div class="grid2"><div class="field"><label>Meeting title</label><input type="text" data-f="title" value="' + h(x.title) + '" placeholder="e.g. Chamber lunch"></div>' +
         '<div class="field"><label>Meeting address</label><input type="text" data-f="addr" value="' + h(x.addr) + '" placeholder="Street, city, WI"></div></div>' +
         '<div class="field"><label>Description</label><textarea class="sm" data-f="desc" placeholder="What is the meeting about?">' + h(x.desc) + '</textarea></div>' +
-        '<div class="field"><label>Notes <span class="opt">staff only — on the staff sheet, not the clerk PDF</span></label><textarea class="sm" data-f="notes" placeholder="What staff should remember for this stop">' + h(x.notes) + '</textarea></div>' +
+        '<div class="field"><label>Notes <span class="opt">team members only — on the team member sheet, not the clerk PDF</span></label><textarea class="sm" data-f="notes" placeholder="What staff should remember for this stop">' + h(x.notes) + '</textarea></div>' +
         '<div class="grid3"><div class="field"><label>What to wear</label><input type="text" data-f="wear" value="' + h(x.wear) + '" placeholder="e.g. Business casual"></div>' +
         '<div class="field"><label>Arrive by</label><input type="time" data-f="time" value="' + h(x.time) + '"></div>' +
         '<div class="field"><label>Length (min) <span class="opt">optional</span></label><input type="number" min="5" step="5" data-f="dur" value="' + h(x.dur) + '" placeholder="' + settings().defaultDur + ' assumed"></div></div>';
@@ -688,14 +688,14 @@
       body = slPickerHtml('charger', x) +   // v9 SavedLists
         '<div class="grid2"><div class="field"><label>Length (min)</label><input type="number" min="5" step="5" data-cf="dur" value="' + h(x.dur) + '" placeholder="30"></div>' +
         '<div class="field"><label>Location <span class="opt">optional — blank stays at the previous stop</span></label><input type="text" data-cf="addr" value="' + h(x.addr) + '" placeholder="Charger name or address"></div></div>' +
-        '<div class="field"><label>Note <span class="opt">optional — staff sheet and calendar only</span></label><input type="text" data-cf="notes" value="' + h(x.notes) + '" placeholder="e.g. Supercharger behind the Kwik Trip"></div>';
+        '<div class="field"><label>Note <span class="opt">optional — team member sheet and calendar only</span></label><input type="text" data-cf="notes" value="' + h(x.notes) + '" placeholder="e.g. Supercharger behind the Kwik Trip"></div>';
     } else {
       var tval = x.startMode === 'time' ? (x.time || '') : '';
       body = '<div class="grid3"><div class="field"><label>Type</label><select data-bf="type"><option value="lunch"' + (x.type === 'lunch' ? ' selected' : '') + '>Lunch</option><option value="break"' + (x.type !== 'lunch' ? ' selected' : '') + '>Break</option></select></div>' +
         '<div class="field"><label>Length (min)</label><input type="number" min="5" step="5" data-bf="dur" value="' + h(x.dur) + '" placeholder="' + (x.type === 'lunch' ? '60' : '30') + '"></div>' +
         '<div class="field"><label>Start time <span class="opt">optional</span></label><input type="time" data-bf="time" value="' + h(tval) + '"></div></div>' +
         '<div class="field"><label>Location <span class="opt">optional — blank stays at the previous stop</span></label><input type="text" data-bf="addr" value="' + h(x.addr) + '" placeholder="Leave blank to stay at the previous stop"></div>' +
-        '<div class="field"><label>Note <span class="opt">optional — staff sheet and calendar only</span></label><input type="text" data-bf="notes" value="' + h(x.notes) + '" placeholder="e.g. Reservation under Callahan"></div>';
+        '<div class="field"><label>Note <span class="opt">optional — team member sheet and calendar only</span></label><input type="text" data-bf="notes" value="' + h(x.notes) + '" placeholder="e.g. Reservation under Callahan"></div>';
     }
     var foot = '<div class="card-foot"><span class="e-sub">Save folds this into one line. Tap the line later to edit.</span><button type="button" class="primary sm-btn" data-fold="' + it.id + '">Save</button></div>';
     return '<div class="stop item" data-id="' + it.id + '" data-kind="' + it.kind + '">' + grip + '<div class="entry ' + kindCls + '"' + idAttr + '>' + top + body + foot + '</div></div>';
@@ -711,7 +711,7 @@
     var note = $('#tesla-legacy');
     if (note) {
       note.hidden = !autoTesla(d);
-      note.innerHTML = autoTesla(d) ? '<p class="muted small-note" style="margin:0">This day was planned with automatic Tesla charging (older setting). Those stops still show in the schedule and on the staff sheet. <button type="button" class="ghost sm-btn" id="btn-manual-charge">Use my own charging stops</button></p>' : '';
+      note.innerHTML = autoTesla(d) ? '<p class="muted small-note" style="margin:0">This day was planned with automatic Tesla charging (older setting). Those stops still show in the schedule and on the team member sheet. <button type="button" class="ghost sm-btn" id="btn-manual-charge">Use my own charging stops</button></p>' : '';
     }
     updateDayPlanTimes();
   }
@@ -1246,11 +1246,11 @@
     var warn = p.warnings.map(function (w) { return '<p class="red-note">' + h(w.text) + '</p>'; }).join('');
     var act = '<div class="itin-actions card"><div class="row-actions" style="margin:0">' +
       '<button class="primary" id="btn-fin"' + (fin.ok ? '' : ' disabled') + '>' + (d.finalized ? 'Finalize again' : 'Finalize District Day') + '</button>' +
-      '<button class="ghost" id="btn-pdf">Download clerk PDF</button><button class="ghost" id="btn-staff-pdf">Download staff sheet PDF</button><button class="ghost" id="btn-print-clerk">Print clerk sheet</button><button class="ghost" id="btn-print-full">Print full itinerary</button>' +
+      '<button class="ghost" id="btn-pdf">Download clerk PDF</button><button class="ghost" id="btn-staff-pdf">Download team member sheet PDF</button><button class="ghost" id="btn-print-clerk">Print clerk sheet</button><button class="ghost" id="btn-print-full">Print full itinerary</button>' +
       '<a class="ghost linkbtn" target="_blank" rel="noopener" href="' + h(ml.a) + '">Apple Maps route</a></div>' +
-      '<p class="muted small-note">Finalize is available any time. One click publishes the day for staff phones (when office storage is connected). The clerk PDF and the staff itinerary PDF are not made automatically: use the Download clerk PDF and Download staff sheet PDF buttons when you want them. Meetings, drives and stops go to the office\u2019s subscribed calendar on their own; there is no calendar file to download.</p>' +
+      '<p class="muted small-note">Finalize is available any time. One click publishes the day for team member phones (when office storage is connected). The clerk PDF and the team member itinerary PDF are not made automatically: use the Download clerk PDF and Download team member sheet PDF buttons when you want them. Meetings, drives and stops go to the office\u2019s subscribed calendar on their own; there is no calendar file to download.</p>' +
       (d.finalized ? '<p class="signed-note">Finalized ' + new Date(d.finalized.at).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) + ' CT \u00b7 Calendar check: ' + h(d.finalized.check) + '</p>' +
-        '<div class="fin-panel" id="fin-panel"><p class="muted small-note" style="margin:0 0 8px">Download the clerk PDF or the staff sheet PDF when you want them.</p><div class="row-actions" style="margin:0"><button class="primary" id="dl-clerk">Download clerk PDF</button><button class="primary" id="dl-staff">Download staff sheet PDF</button></div></div>' : '') + '<div id="itin-status"></div></div>';
+        '<div class="fin-panel" id="fin-panel"><p class="muted small-note" style="margin:0 0 8px">Download the clerk PDF or the team member sheet PDF when you want them.</p><div class="row-actions" style="margin:0"><button class="primary" id="dl-clerk">Download clerk PDF</button><button class="primary" id="dl-staff">Download team member sheet PDF</button></div></div>' : '') + '<div id="itin-status"></div></div>';
     if (actions) actions.innerHTML = act;
     html += warn + '<div class="tl card">';
     p.timeline.forEach(function (t) {
@@ -1425,9 +1425,9 @@
     var btn = $('#btn-fin-plan'); if (btn) btn.disabled = !(fin.ok && hasMeet);
     var html = '';
     if (!hasMeet) html += '<p class="muted small-note">Add at least one meeting with an address and arrive-by time before you finalize.</p>';
-    else html += '<p class="muted small-note">Finalize is available any time. One click publishes the day for staff phones (when office storage is connected). The clerk PDF and the staff itinerary PDF are not made automatically: use the Download clerk PDF and Download staff sheet PDF buttons when you want them. Meetings, drives and stops go to the office\u2019s subscribed calendar on their own; there is no calendar file to download.</p>';
+    else html += '<p class="muted small-note">Finalize is available any time. One click publishes the day for team member phones (when office storage is connected). The clerk PDF and the team member itinerary PDF are not made automatically: use the Download clerk PDF and Download team member sheet PDF buttons when you want them. Meetings, drives and stops go to the office\u2019s subscribed calendar on their own; there is no calendar file to download.</p>';
     if (d.finalized) html += '<p class="signed-note">Finalized ' + new Date(d.finalized.at).toLocaleString('en-US', { timeZone: 'America/Chicago', dateStyle: 'medium', timeStyle: 'short' }) + ' CT · Calendar check: ' + h(d.finalized.check) + '</p>' +
-      '<div class="fin-panel"><p class="muted small-note" style="margin:0 0 8px">Download the clerk PDF or the staff sheet PDF when you want them.</p><div class="row-actions" style="margin:0"><button class="primary" id="dl-clerk">Download clerk PDF</button><button class="primary" id="dl-staff">Download staff sheet PDF</button></div></div>';
+      '<div class="fin-panel"><p class="muted small-note" style="margin:0 0 8px">Download the clerk PDF or the team member sheet PDF when you want them.</p><div class="row-actions" style="margin:0"><button class="primary" id="dl-clerk">Download clerk PDF</button><button class="primary" id="dl-staff">Download team member sheet PDF</button></div></div>';
     box.innerHTML = html;
   }
   function finalize() {
@@ -1440,14 +1440,14 @@
     if (itinPlanCache[d.id]) delete itinPlanCache[d.id];
     renderItin(); renderPlan(); renderEditorFinalize(); renderDaysList();
     publishFinalized(d, p, null, summary);   // v11: no PDF files sent (no Drive save)
-    toast('Finalized. The day is published for staff phones and the calendar. Download the PDFs with the buttons when you want them.');
+    toast('Finalized. The day is published for team member phones and the calendar. Download the PDFs with the buttons when you want them.');
     return true;
   }
   function renderClerkSheet() {   // v6 ClerkFormat: same layout as the clerk PDF
     var info = clerkInfo(), rows = clerkRows(), A6 = window.DDPClerkAssets;
     $('#clerk-sheet').innerHTML = '<div class="cs-header">Around the 35<sup>th</sup> District Day Agenda</div>' +
       (A6 && A6.logo ? '<img class="cs-logo" src="' + A6.logo + '" alt="Around the 35th District Days">' : '') +
-      '<h1 class="cs-title">Representative Calvin Callahan District Day Agenda</h1><div class="cs-date">' + csOrd(info.dateLong) + '</div>' + (info.staffAlong ? '<div class="cs-date cs-along">Staff along: ' + h(info.staffAlong) + '</div>' : '') +   // v12
+      '<h1 class="cs-title">Representative Calvin Callahan District Day Agenda</h1><div class="cs-date">' + csOrd(info.dateLong) + '</div>' + (info.staffAlong ? '<div class="cs-date cs-along">Team members along: ' + h(info.staffAlong) + '</div>' : '') +   // v12
       (rows.length ? rows.map(function (r) {
         var tr = csTime(r.time) + (r.endTime ? ' \u2013 ' + csTime(r.endTime) : ''), body = h(r.title) + (r.addr ? ' - ' + h(r.addr) : '');
         var bl = r.desc ? String(r.desc).split(/\n+/).filter(Boolean) : [];
@@ -1800,13 +1800,13 @@
       var hit = function (x) { return (!!mid && x.meetingId === mid) || (!mids[x.meetingId] && !!title && npNorm(x.meetingTitle) === title); };   // by id; older notes by title
       var notes = (j.notes || []).filter(hit).sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? -1 : 1; });
       var photos = (j.photos || []).filter(hit).sort(function (a, b) { return String(a.addedAt) < String(b.addedAt) ? -1 : 1; });
-      var head = '<div class="np-panel-head"><span class="np-h">Staff notes &amp; photos</span><span class="np-meta">' + (notes.length + photos.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' \u00b7 ' + photos.length + ' photo' + (photos.length === 1 ? '' : 's') : '') + (j.completed ? ' <span class="badge off">Locked</span>' : '') + '</span></div>';
+      var head = '<div class="np-panel-head"><span class="np-h">Team member notes &amp; photos</span><span class="np-meta">' + (notes.length + photos.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' \u00b7 ' + photos.length + ' photo' + (photos.length === 1 ? '' : 's') : '') + (j.completed ? ' <span class="badge off">Locked</span>' : '') + '</span></div>';
       var body = notes.map(function (n) { return '<div class="np-other-note"><div class="np-other-head"><b>' + h(n.staffName || n.name || 'Staff') + '</b><span>' + h(npWhen(n.savedAt)) + '</span></div><div class="np-other-text">' + h(n.text) + '</div></div>'; }).join('');
       if (photos.length) body += '<div class="np-thumbs">' + photos.map(function (p) {
         var cap = (p.staffName || p.name || 'Staff') + ' \u00b7 ' + npWhen(p.addedAt);
-        return '<button type="button" class="np-thumb" data-np-photo="' + h(p.photoId) + '" data-np-cap="' + h(cap) + '" title="' + h(cap) + '">' + (p.thumb ? '<img src="data:image/jpeg;base64,' + h(p.thumb) + '" alt="Staff photo">' : '<span class="np-none">Photo</span>') + '<span class="np-by">' + h(cap) + '</span></button>';
+        return '<button type="button" class="np-thumb" data-np-photo="' + h(p.photoId) + '" data-np-cap="' + h(cap) + '" title="' + h(cap) + '">' + (p.thumb ? '<img src="data:image/jpeg;base64,' + h(p.thumb) + '" alt="Team member photo">' : '<span class="np-none">Photo</span>') + '<span class="np-by">' + h(cap) + '</span></button>';
       }).join('') + '</div>';
-      if (!notes.length && !photos.length) body = '<div class="np-none">No staff notes or photos yet. Staff add them in the Office Hub phone app.</div>';
+      if (!notes.length && !photos.length) body = '<div class="np-none">No team member notes or photos yet. Team members add them in the Office Hub phone app.</div>';
       el.innerHTML = head + body; el.hidden = false;
     });
   }
@@ -1826,9 +1826,9 @@
   }
   function reopenDay() {
     var d = S.days[itinId], backend = Store.backend && Store.backend(); if (!d || !backend || !backend.reopen) return;
-    confirmDlg('Reopen this District Day? Staff can add and change notes and photos again, and the day returns to the phone list. The reopen is logged.', function () {
+    confirmDlg('Reopen this District Day? Team members can add and change notes and photos again, and the day returns to the phone list. The reopen is logged.', function () {
       plannerUserName().then(function (who) { return backend.reopen({ dayId: d.id, staffName: who }); }).then(function () {
-        toast('Day reopened. It is back on staff phones.'); fillStaff(d, true);
+        toast('Day reopened. It is back on team member phones.'); fillStaff(d, true);
       }, function (e) { toast('Couldn\u2019t reopen (' + ((e && e.code) || 'error') + ').'); });
     }, 'Reopen day');
   }
@@ -1892,13 +1892,13 @@
     var on = {}; picked.forEach(function (p) { on[p.id] = 1; });
     var msg = '';
     if (!list.length) {
-      if (!backendHas('staffList')) msg = 'Connect office storage in Settings to load the office staff list.';
-      else if (!R && (ROSTER.busy || !ROSTER.at)) msg = 'Loading the office staff list\u2026';
-      else if (ROSTER.err && !R) msg = 'Couldn\u2019t load the office staff list. It will try again in a few minutes.';
-      else msg = 'The office staff list isn\u2019t here yet. The Office Hub sends it within a few minutes.';
+      if (!backendHas('staffList')) msg = 'Connect office storage in Settings to load the office team list.';
+      else if (!R && (ROSTER.busy || !ROSTER.at)) msg = 'Loading the office team list\u2026';
+      else if (ROSTER.err && !R) msg = 'Couldn\u2019t load the office team list. It will try again in a few minutes.';
+      else msg = 'The office team list isn\u2019t here yet. The Office Hub sends it within a few minutes.';
     }
     box.innerHTML = msg ? '<p class="muted small-note" style="margin:0">' + h(msg) + '</p>' : list.map(function (p) {
-      return '<label class="check"><input type="checkbox" data-whos="' + h(p.id) + '" data-whos-name="' + h(p.name || '') + '"' + (on[p.id] ? ' checked' : '') + '> <span>' + h(p.name || 'Staff member') + '</span></label>';
+      return '<label class="check"><input type="checkbox" data-whos="' + h(p.id) + '" data-whos-name="' + h(p.name || '') + '"' + (on[p.id] ? ' checked' : '') + '> <span>' + h(p.name || 'Team member') + '</span></label>';
     }).join('');
     if (warn) warn.innerHTML = picked.map(function (p) {
       var o = timeOffOn(p.id, d.date); if (!o) return '';
@@ -2000,7 +2000,7 @@
     if (st) {
       var cp = j && j.completed;
       st.innerHTML = cp ? '<div class="np-status"><span class="badge ok">Completed</span> <span class="signed-note" style="margin:0">Completed by ' + h(cp.by || 'staff') + (cp.at ? ' \u00b7 ' + h(npWhen(cp.at)) : '') + '. Notes and photos are locked.</span> <button class="ghost" id="btn-reopen">Reopen day</button></div>'
-        : (j && backendHas('complete') ? '<div class="np-status"><button type="button" class="primary" id="btn-complete">Complete day</button><span class="signed-note" style="margin:0;background:none;color:var(--muted);padding:0">Marks the day completed, locks notes and photos, and hides the day on staff phones. An admin can reopen it.</span></div>' : '');
+        : (j && backendHas('complete') ? '<div class="np-status"><button type="button" class="primary" id="btn-complete">Complete day</button><span class="signed-note" style="margin:0;background:none;color:var(--muted);padding:0">Marks the day completed, locks notes and photos, and hides the day on team member phones. An admin can reopen it.</span></div>' : '');
     }
     var mids = {}; $$('.np-panel[data-np-mid]').forEach(function (el) { var x = el.getAttribute('data-np-mid'); if (x) mids[x] = 1; });
     $$('.np-panel[data-np-mid]').forEach(function (el) {
@@ -2009,10 +2009,10 @@
       var hit = function (x) { return (!!mid && x.meetingId === mid) || (!mids[x.meetingId] && !!title && npNorm(x.meetingTitle) === title); };   // by id; older notes by title
       var notes = (j.notes || []).filter(hit).sort(function (a, b) { return String(a.savedAt) < String(b.savedAt) ? -1 : 1; });
       var photos = (j.photos || []).filter(hit).sort(function (a, b) { return String(a.addedAt) < String(b.addedAt) ? -1 : 1; });
-      var head = '<div class="np-panel-head"><span class="np-h">Staff notes &amp; photos</span><span class="np-meta">' + (notes.length + photos.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' \u00b7 ' + photos.length + ' photo' + (photos.length === 1 ? '' : 's') : '') + (j.completed ? ' <span class="badge ok">Locked</span>' : '') + '</span></div>';
+      var head = '<div class="np-panel-head"><span class="np-h">Team member notes &amp; photos</span><span class="np-meta">' + (notes.length + photos.length ? notes.length + ' note' + (notes.length === 1 ? '' : 's') + ' \u00b7 ' + photos.length + ' photo' + (photos.length === 1 ? '' : 's') : '') + (j.completed ? ' <span class="badge ok">Locked</span>' : '') + '</span></div>';
       var body = '';
       var rm = NPR && NPR.dayId === d.id && photos.filter(function (p) { return p.photoId === NPR.photoId; })[0];
-      if (rm && edit) body += '<div class="np-confirm" role="alertdialog" aria-label="Remove photo"><div class="np-confirm-row">' + (rm.thumb ? '<img src="data:image/jpeg;base64,' + h(rm.thumb) + '" alt="">' : '') + '<div><b>Remove this photo?</b><span>It will be removed from this meeting for everyone. The photo is kept in Drive (Staff photos \u203a Removed), and the removal is logged.</span></div></div>' +
+      if (rm && edit) body += '<div class="np-confirm" role="alertdialog" aria-label="Remove photo"><div class="np-confirm-row">' + (rm.thumb ? '<img src="data:image/jpeg;base64,' + h(rm.thumb) + '" alt="">' : '') + '<div><b>Remove this photo?</b><span>It will be removed from this meeting for everyone. The photo is kept in Drive (Team member photos \u203a Removed), and the removal is logged.</span></div></div>' +
         '<div class="np-confirm-acts"><button type="button" class="ghost sm-btn" data-np12="rm-no">Cancel</button><button type="button" class="ghost sm-btn sa-warn-btn" data-np12="rm-yes"' + (NPB ? ' disabled' : '') + '>Remove photo</button></div></div>';
       body += notes.map(function (n) {
         var canEdit = edit && (n.staffId === me.id || admin), editing = edit && NPE && NPE.dayId === d.id && NPE.mid === n.meetingId && NPE.owner === n.staffId && !NPE.isNew;
@@ -2023,10 +2023,10 @@
       if (edit && NPE && NPE.isNew && NPE.dayId === d.id && NPE.mid === mid) body += '<div class="np-other-note"><div class="np-other-head"><b>' + h(me.name || 'You') + '</b><span>New note</span></div>' + npEditorHtml() + '</div>';
       if (photos.length) body += '<div class="np-thumbs">' + photos.map(function (p) {
         var cap = (p.staffName || p.name || 'Staff') + ' \u00b7 ' + npWhen(p.addedAt), canRm = edit && (p.staffId === me.id || admin);
-        return '<div class="sa-thumbwrap"><button type="button" class="np-thumb" data-np-photo="' + h(p.photoId) + '" data-np-cap="' + h(cap) + '" title="' + h(cap) + '">' + (p.thumb ? '<img src="data:image/jpeg;base64,' + h(p.thumb) + '" alt="Staff photo">' : '<span class="np-none">Photo</span>') + '<span class="np-by">' + h(cap) + '</span></button>' +
+        return '<div class="sa-thumbwrap"><button type="button" class="np-thumb" data-np-photo="' + h(p.photoId) + '" data-np-cap="' + h(cap) + '" title="' + h(cap) + '">' + (p.thumb ? '<img src="data:image/jpeg;base64,' + h(p.thumb) + '" alt="Team member photo">' : '<span class="np-none">Photo</span>') + '<span class="np-by">' + h(cap) + '</span></button>' +
           (canRm ? '<button type="button" class="sa-remove" data-np12="rm" data-photo="' + h(p.photoId) + '">Remove</button>' : '') + '</div>';
       }).join('') + '</div>';
-      if (!notes.length && !photos.length && !(NPE && NPE.isNew && NPE.mid === mid)) body += '<div class="np-none">No staff notes or photos yet.' + (edit ? '' : ' Staff add them in the Office Hub phone app.') + '</div>';
+      if (!notes.length && !photos.length && !(NPE && NPE.isNew && NPE.mid === mid)) body += '<div class="np-none">No team member notes or photos yet.' + (edit ? '' : ' Team members add them in the Office Hub phone app.') + '</div>';
       if (edit) body += '<div class="sa-note-acts"><button type="button" class="ghost sm-btn" data-np12="add-note" data-mid="' + h(mid) + '" data-title="' + h(rawTitle) + '"' + (NPE ? ' disabled' : '') + '>+ Add note</button><button type="button" class="ghost sm-btn" data-np12="add-photo" data-mid="' + h(mid) + '" data-title="' + h(rawTitle) + '"' + (NPB ? ' disabled' : '') + '>' + (NPB && NPA && NPA.mid === mid ? 'Adding photo\u2026' : 'Add photo') + '</button></div>';
       else if (!lock && npCanWrite() && !me) body += '<p class="sa-own">Open the planner in Trello to add or change notes and photos.</p>';
       el.innerHTML = head + body; el.hidden = false;
@@ -2071,7 +2071,7 @@
     else if (act === 'rm-yes') {
       if (!NPR || !me || NPB) return;
       var pid = NPR.photoId; NPB++; npRerender(d);
-      b.photoRemove({ photoId: pid, byId: me.id, byName: me.name }).then(function () { NPB--; NPR = null; toast('Photo removed. It is kept in Drive (Staff photos \u203a Removed).'); fillStaff(d, true); },
+      b.photoRemove({ photoId: pid, byId: me.id, byName: me.name }).then(function () { NPB--; NPR = null; toast('Photo removed. It is kept in Drive (Team member photos \u203a Removed).'); fillStaff(d, true); },
         function (er) { NPB--; NPR = null; npRerender(d); toast(npErrText(er, 'this photo')); });
     }
   });
@@ -2108,7 +2108,7 @@
     confirmBox('Complete this day?', 'Notes and photos will be locked for everyone, and the day leaves the phone list. Nothing is deleted. An admin can reopen it.', 'Complete day', function () {
       Promise.all([plannerMe(), plannerUserName()]).then(function (w) {
         return b.complete({ dayId: d.id, staffId: (w[0] && w[0].id) || '', staffName: (w[0] && w[0].name) || w[1] });
-      }).then(function () { NPE = null; NPR = null; toast('Day completed. Notes and photos are locked, and the day is off staff phones.'); fillStaff(d, true); delete LIVE[d.id]; renderLive(d); },
+      }).then(function () { NPE = null; NPR = null; toast('Day completed. Notes and photos are locked, and the day is off team member phones.'); fillStaff(d, true); delete LIVE[d.id]; renderLive(d); },
         function (e) { toast('Couldn\u2019t complete the day (' + ((e && e.code) || 'error') + ').'); });
     });
   }

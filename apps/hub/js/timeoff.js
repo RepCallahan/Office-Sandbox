@@ -395,7 +395,7 @@ function afterLoad() {
 
 /* ---------- lookups + math ---------- */
 var SAMPLE_EMP = '__sample_staff', SAMPLE_POL = '__sample_pol';
-function emp(id) { if (id === SAMPLE_EMP) return { id: id, name: 'Sample Staff' }; return (st.staff.filter(function (e) { return e.id === id; })[0] || { id: id, name: 'Former member' }); }
+function emp(id) { if (id === SAMPLE_EMP) return { id: id, name: 'Sample Team members' }; return (st.staff.filter(function (e) { return e.id === id; })[0] || { id: id, name: 'Former member' }); }
 function initialsOf(name) {
   var p = String(name || '').trim().split(/\s+/).filter(Boolean);
   if (!p.length) return '?';
@@ -1087,7 +1087,7 @@ function rCalendar() {
   if (!calMonth) calMonth = monthStart(T);
   var days = monthDays(calMonth), first = days[0], last = days[days.length - 1], dim = days.length;
   var mo = pd(calMonth), hasFilter = Object.keys(calHidePol).some(function (k) { return calHidePol[k]; }) || Object.keys(calHideStat).some(function (k) { return calHideStat[k]; });
-  var h = '<div class="page-head"><div><h1>Team member’s time off</h1><p class="page-sub">Approved time off is a solid block; pending requests are lighter with a dashed edge. Hover a block for details.</p></div>' + (isAdmin() ? '<div class="head-actions"><button type="button" class="primary" data-add-for="1">+ Add time off for staff</button></div>' : '') + '</div>';
+  var h = '<div class="page-head"><div><h1>Team member’s time off</h1><p class="page-sub">Approved time off is a solid block; pending requests are lighter with a dashed edge. Hover a block for details.</p></div>' + (isAdmin() ? '<div class="head-actions"><button type="button" class="primary" data-add-for="1">+ Add time off for team members</button></div>' : '') + '</div>';
   h += '<div class="card mcal-card">';
   // toolbar
   var opts = '';
@@ -1273,12 +1273,12 @@ function feedWebcal() { var u = feedUrl(); return calBase() && u ? u.replace(/^h
 function icsCard() {
   var wc = feedWebcal();
   return '<div class="card" id="ics-card"><div class="card-head"><h2>Subscribe in your calendar (.ics)</h2><span class="badge">Read-only feed</span></div>' +
-    '<p class="muted" style="margin:0 0 10px">Staff can see approved time off, office holidays, office closed days and PTOA in their own Outlook or Apple Calendar. Optional, one person at a time.</p>' +
+    '<p class="muted" style="margin:0 0 10px">Team members can see approved time off, office holidays, office closed days and PTOA in their own Outlook or Apple Calendar. Optional, one person at a time.</p>' +
     '<div class="inline-form" style="margin-top:0;padding-top:0;border-top:0"><div class="field"><label for="ics-url">Calendar link</label><input type="text" id="ics-url" readonly value="' + esc(feedUrl() || (SYNC.loaded ? 'Not available yet' : 'Loading…')) + '"></div><button type="button" class="primary" data-ics="copy">Copy calendar link</button>' +
     (wc ? '<a class="ghost ics-add" href="' + esc(wc) + '" target="_blank" rel="noopener">Add to my Calendar</a>' : '') +
     '<button type="button" class="ghost" data-ics="download">Download .ics</button></div>' +
     '<ol class="steps"><li><b>Apple Calendar (Mac or iPhone):</b> click <b>Add to my Calendar</b>, then <b>Subscribe</b>. For Location choose <b>iCloud</b> so it also shows on your iPhone, set Auto-refresh to <b>Every hour</b>, and click OK.</li><li><b>Outlook:</b> choose <b>Add calendar</b> › <b>Subscribe from web</b>, paste the calendar link, click <b>Import</b>, and name it “Callahan Office Time Off”. Outlook refreshes it on its own every few hours.</li></ol>' +
-    '<p class="muted small-note" style="margin:8px 0 0">Includes approved time off (custom hours show as timed events) and office holidays (closed days, PTOA days, workday holidays, and multi-day holidays as one all-day event). Pending and rejected requests are not included. Cancelled or deleted time off and deleted holidays come off calendars at their next refresh. Download .ics is a one-time copy that does not update. Anyone with this link can see the office calendar, so share it only with staff.</p>' +
+    '<p class="muted small-note" style="margin:8px 0 0">Includes approved time off (custom hours show as timed events) and office holidays (closed days, PTOA days, workday holidays, and multi-day holidays as one all-day event). Pending and rejected requests are not included. Cancelled or deleted time off and deleted holidays come off calendars at their next refresh. Download .ics is a one-time copy that does not update. Anyone with this link can see the office calendar, so share it only with team members.</p>' +
 
     '</div>';
 }
@@ -1498,7 +1498,7 @@ function covWarnHtml(r) {
   var none = days.filter(function (d) { return d.level === 'none'; }), part = days.filter(function (d) { return d.level === 'partial'; }), h = '';
   if (none.length) {
     var who = {}; none.forEach(function (d) { d.away.forEach(function (a) { who[a.name] = a.pol; }); });
-    h += '<div class="red-note cov-note"><b>Coverage:</b> approving leaves ' + (X.min > 1 ? 'fewer than ' + X.min + ' staff' : 'nobody') + ' in the office on ' + esc(covDayList(none.map(function (d) { return d.date; }))) + '. Out: ' + esc(Object.keys(who).map(function (n) { return n + ' (' + who[n] + ')'; }).join(', ')) + '. You can still approve.</div>';
+    h += '<div class="red-note cov-note"><b>Coverage:</b> approving leaves ' + (X.min > 1 ? 'fewer than ' + X.min + ' team members' : 'nobody') + ' in the office on ' + esc(covDayList(none.map(function (d) { return d.date; }))) + '. Out: ' + esc(Object.keys(who).map(function (n) { return n + ' (' + who[n] + ')'; }).join(', ')) + '. You can still approve.</div>';
   }
   if (part.length) {
     var pp = {}; part.forEach(function (d) { d.partial.forEach(function (p) { pp[p.name] = p.sched ? p.name + ' in office ' + tlabel(p) + ' only' + (p.outFrom ? ' (out ' + tlabel({ from: p.outFrom, to: p.outTo }) + ', ' + p.pol + ')' : '') + (p.gaps && p.gaps.length ? '; not covered: ' + p.gaps.join(', ') : '') : p.name + ' out ' + tlabel(p) + ' (' + p.pol + ')'; }); });   // v28
@@ -1543,8 +1543,8 @@ function rApprovals() {
   var pend = st.requests.filter(function (r) { return r.status === 'pending'; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
   var cpend = (st.compEarned || []).filter(function (c) { return c && c.status === 'pending'; }).sort(function (a, b) { return a.date < b.date ? -1 : 1; });
   var hist = st.requests.filter(function (r) { return r.status !== 'pending' && (histPol === 'all' || r.pol === histPol) && (histStat === 'all' || (histStat === 'deleted' ? !!r.del : (r.status === histStat && !(histStat === 'cancelled' && r.del)))) && (histEmp === 'all' || r.emp === histEmp); }).sort(function (a, b) { return a.start < b.start ? 1 : -1; });
-  var h = '<div class="page-head"><div><h1>Approvals</h1><p class="page-sub">Requests waiting on you, and everything decided so far.</p></div><div class="head-actions"><button type="button" class="ghost" data-go-settab="notif">Email settings</button>' + (compPol() ? '<button type="button" class="ghost" data-comp-add="1">+ Add comp time</button>' : '') + '<button type="button" class="primary" data-add-for="1">+ Add time off for staff</button></div></div>';
-  h += '<div class="tabs" role="tablist">' + [['req', 'Requests'], ['comp', 'Comp Time Earned'], ['adj', 'Back, Made Up & Changes'], ['bal', 'Staff balances']].filter(function (t) { return t[0] !== 'comp' || compPol(); }).map(function (t) { return '<button type="button" class="chip' + (apprTab === t[0] ? ' is-active' : '') + '" data-appr-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
+  var h = '<div class="page-head"><div><h1>Approvals</h1><p class="page-sub">Requests waiting on you, and everything decided so far.</p></div><div class="head-actions"><button type="button" class="ghost" data-go-settab="notif">Email settings</button>' + (compPol() ? '<button type="button" class="ghost" data-comp-add="1">+ Add comp time</button>' : '') + '<button type="button" class="primary" data-add-for="1">+ Add time off for team members</button></div></div>';
+  h += '<div class="tabs" role="tablist">' + [['req', 'Requests'], ['comp', 'Comp Time Earned'], ['adj', 'Back, Made Up & Changes'], ['bal', 'Team members balances']].filter(function (t) { return t[0] !== 'comp' || compPol(); }).map(function (t) { return '<button type="button" class="chip' + (apprTab === t[0] ? ' is-active' : '') + '" data-appr-tab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (apprTab === 'bal') { $('sec-to-approvals').innerHTML = h + staffBalHtml(); return; }
   if (apprTab === 'comp' && compPol()) { $('sec-to-approvals').innerHTML = h + compAllHtml(); return; }
   if (apprTab === 'adj') { $('sec-to-approvals').innerHTML = h + adjAllHtml(); return; }   // v34
@@ -1661,9 +1661,9 @@ function hcRun() {
 function overrideDialog() {
   if (!isAdmin()) return;
   var T = todayStr();
-  modal('Add time off for staff',
+  modal('Add time off for team members',
     '<p class="ovr-flag"><span class="badge ovr">Admin override</span> Approved right away. Skips notice, limits and approval. It still counts against the person’s balance.</p>' +
-    '<div class="form-grid"><div class="field"><label for="o-emp">Staff member</label><select id="o-emp">' + st.staff.map(function (e) { return '<option value="' + e.id + '"' + (e.id !== st.me && !e.__picked ? '' : '') + '>' + esc(e.name) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="form-grid"><div class="field"><label for="o-emp">Team member</label><select id="o-emp">' + st.staff.map(function (e) { return '<option value="' + e.id + '"' + (e.id !== st.me && !e.__picked ? '' : '') + '>' + esc(e.name) + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label for="o-pol">Policy</label><select id="o-pol"></select></div></div>' +
     '<div class="field"><label>Time</label><div class="seg"><label class="check"><input type="radio" name="o-mode" value="full" checked> <span>Full days</span></label><label class="check"><input type="radio" name="o-mode" value="custom"> <span>Custom hours (one day)</span></label></div></div>' +
     '<div class="form-grid"><div class="field"><label for="o-start">First day</label><input type="date" id="o-start" value="' + T + '"></div><div class="field" id="o-end-wrap"><label for="o-end">Last day</label><input type="date" id="o-end" value="' + T + '"></div></div>' +
@@ -1786,7 +1786,7 @@ function compPendCard(c) {
 }
 function compAllHtml() {
   var list = (st.compEarned || []).filter(Boolean).sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (a.submitted < b.submitted ? 1 : -1); });
-  var h = '<div class="card"><div class="card-head"><h2>Comp time earned</h2><button type="button" class="primary" data-comp-add="1">+ Add comp time</button></div><p class="muted" style="margin:0 0 8px">Hours added by an admin count right away. Hours sent in by staff count once approved. Comp time used still comes off the balance as before.</p>' +
+  var h = '<div class="card"><div class="card-head"><h2>Comp time earned</h2><button type="button" class="primary" data-comp-add="1">+ Add comp time</button></div><p class="muted" style="margin:0 0 8px">Hours added by an admin count right away. Hours sent in by team members count once approved. Comp time used still comes off the balance as before.</p>' +
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th><th>Date worked</th><th>Hours</th><th>What they did</th><th>Status</th><th>Decided</th><th></th></tr></thead><tbody>';
   list.forEach(function (c) {
     h += '<tr><td>' + whoHtml(emp(c.emp), 'who-sm') + '</td><td>' + fLong(c.date) + '</td><td>' + hrs(c.mh) + '</td><td>' + tipCell(c.what) + (c.note ? '<div class="sub">Note: ' + esc(c.note) + '</div>' : '') + '</td><td>' + compStatus(c) + '</td><td class="sub">' + (c.status === 'pending' ? 'Submitted ' + fStamp(c.submitted) : (c.by ? esc(emp(c.by).name) + '<br>' : '') + (c.at ? fStamp(c.at) : '')) + '</td><td class="acts">' +
@@ -1801,7 +1801,7 @@ function compAddDialog() {
   if (!people.length) return modal('Add comp time', '<p class="muted">No one is assigned ' + esc(p.name) + '. Pick people in Time Off Settings › Policies.</p>', null, null, { small: true });
   modal('Add comp time',
     '<p class="muted" style="margin:0 0 10px">The hours are added to the person’s ' + esc(p.name) + ' right away.</p>' +
-    '<div class="form-grid"><div class="field"><label for="ca-emp">Staff member</label><select id="ca-emp">' + people.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + '</option>'; }).join('') + '</select></div>' +
+    '<div class="form-grid"><div class="field"><label for="ca-emp">Team member</label><select id="ca-emp">' + people.map(function (e) { return '<option value="' + e.id + '">' + esc(e.name) + '</option>'; }).join('') + '</select></div>' +
     '<div class="field"><label for="ca-hrs">Hours</label><input type="text" inputmode="decimal" id="ca-hrs" placeholder="e.g. 2.5"></div></div>' +
     '<div class="field" style="max-width:240px"><label for="ca-date">Date worked</label><input type="date" id="ca-date" value="' + todayStr() + '"></div>' +
     '<div class="field"><label for="ca-note">Note</label><input type="text" id="ca-note" maxlength="200" placeholder="e.g. Saturday parade"></div>' +
@@ -2146,7 +2146,7 @@ function chFieldRows(aud, x) {
 function ysLabel() { return MON[(+st.settings.ysM || 1) - 1] + ' ' + (+st.settings.ysD || 1); }
 function staffBalHtml() {
   var per = period(todayStr());
-  var h = '<div class="card"><div class="card-head"><h2>Staff balances</h2><span class="badge">Admins only</span></div><p class="muted" style="margin:0 0 8px">Year ' + fShort(per.start) + ', ' + pd(per.start).getFullYear() + ' – ' + fShort(per.end) + ', ' + pd(per.end).getFullYear() + ' · as of ' + fLong(todayStr()) + ' · 1 day = ' + num(hpd()) + ' hours. Use Set hours to type the hours someone has now (from HR) and the hours added each ' + ysLabel() + '. Pending is shown but not taken off.</p>' +
+  var h = '<div class="card"><div class="card-head"><h2>Team members balances</h2><span class="badge">Admins only</span></div><p class="muted" style="margin:0 0 8px">Year ' + fShort(per.start) + ', ' + pd(per.start).getFullYear() + ' – ' + fShort(per.end) + ', ' + pd(per.end).getFullYear() + ' · as of ' + fLong(todayStr()) + ' · 1 day = ' + num(hpd()) + ' hours. Use Set hours to type the hours someone has now (from HR) and the hours added each ' + ysLabel() + '. Pending is shown but not taken off.</p>' +
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th>' + st.policies.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '</tr></thead><tbody>';
   st.staff.forEach(function (e) {
     h += '<tr><td>' + whoHtml(e, 'who-sm') + '</td>';
@@ -2161,7 +2161,7 @@ function staffBalHtml() {
     });
     h += '</tr>';
   });
-  if (!st.staff.length) h += '<tr><td colspan="' + (st.policies.length + 1) + '" class="sub">No staff yet.</td></tr>';
+  if (!st.staff.length) h += '<tr><td colspan="' + (st.policies.length + 1) + '" class="sub">No team members yet.</td></tr>';
   return h + '</tbody></table></div></div>';
 }
 function approvedFromMh(empId, polId, from, to) {   // approved time off from a date to the end of the year: already taken off the balance
@@ -2203,7 +2203,7 @@ function editReqDialog(id) {
   var custom = r.mode === 'custom', p = pol(r.pol);
   modal('Edit time off · ' + emp(r.emp).name,
     '<p class="ovr-flag"><span class="badge ovr">Admin edit</span> Changes apply right away and skip notice and limit checks. ' + esc(emp(r.emp).name) + ' gets an email and a phone notification.</p>' +
-    '<div class="form-grid"><div class="field"><label>Staff member</label><input type="text" value="' + esc(emp(r.emp).name) + '" disabled></div><div class="field"><label>Policy</label><input type="text" value="' + esc(p ? p.name : '') + '" disabled></div></div>' +
+    '<div class="form-grid"><div class="field"><label>Team member</label><input type="text" value="' + esc(emp(r.emp).name) + '" disabled></div><div class="field"><label>Policy</label><input type="text" value="' + esc(p ? p.name : '') + '" disabled></div></div>' +
     '<div class="field"><label>Time</label><div class="seg"><label class="check"><input type="radio" name="e-mode" value="full"' + (custom ? '' : ' checked') + '> <span>Full days</span></label>' + (p && p.custom || custom ? '<label class="check"><input type="radio" name="e-mode" value="custom"' + (custom ? ' checked' : '') + '> <span>Custom hours (one day)</span></label>' : '') + '</div></div>' +
     '<div class="form-grid"><div class="field"><label for="e-start">First day</label><input type="date" id="e-start" value="' + r.start + '"></div><div class="field" id="e-end-wrap"><label for="e-end">Last day</label><input type="date" id="e-end" value="' + r.end + '"></div></div>' +
     '<div class="form-grid" id="e-times"' + (custom ? '' : ' hidden') + '><div class="field"><label for="e-from">Out from</label><input type="time" id="e-from" step="900" value="' + (r.from || '13:00') + '"></div><div class="field"><label for="e-to">Back at</label><input type="time" id="e-to" step="900" value="' + (r.to || '17:00') + '"></div></div>' +
@@ -2264,7 +2264,7 @@ function rTOSettingsBody() {
     [['general', 'Team'], ['timeoff', 'Time Off'], ['notif', 'Notifications']].map(function (t) { return '<button type="button" class="chip' + (setTab === t[0] ? ' is-active' : '') + '" data-settab="' + t[0] + '">' + t[1] + '</button>'; }).join('') + '</div>';
   if (setTab === 'feed') setTab = 'timeoff';
   if (setTab === 'general') h += setGeneral(); else if (setTab === 'timeoff') h += setTimeOff(); else h += setNotif();
-  h += '<p class="muted small-note" style="margin:14px 0 0">“Subscribe in Outlook (.ics)” is on the <button type="button" class="text-act" data-go="settings">Settings</button> page, where everyone on the staff can copy the calendar link.</p>';
+  h += '<p class="muted small-note" style="margin:14px 0 0">“Subscribe in Outlook (.ics)” is on the <button type="button" class="text-act" data-go="settings">Settings</button> page, where everyone on the team members can copy the calendar link.</p>';
   $('sec-to-settings').innerHTML = h;
   if (setTab === 'notif') renderEmailPreview();
   if (setTab === 'timeoff') hcPreview();
@@ -2322,7 +2322,7 @@ function schedDialog(id) {
     '<p class="muted">Pick the days ' + esc(e.name) + ' normally works. For each day choose Off, Full day, or Hours if ' + esc(e.name) + ' is in this office only part of the day. Days off are shaded on the calendar, are skipped when counting time off, and show as “Not scheduled” in availability.</p>' +
     '<div class="field"><label>Work days</label>' + schedGridHtml('cur', base) + '</div>' +
     '<div class="field"><label for="sc-hrs">Hours per day <span class="opt">(optional — blank uses the office default of ' + num(H()) + ')</span></label><input type="number" id="sc-hrs" min="1" max="24" step="0.5" value="' + (+raw.hours > 0 ? raw.hours : '') + '" placeholder="' + num(H()) + '"></div>' +
-    '<div class="field"><label for="sc-start">First day <span class="opt">(optional — for new staff; they count toward office coverage from this day)</span></label><input type="date" id="sc-start" value="' + esc(raw.start || '') + '"></div>' +
+    '<div class="field"><label for="sc-start">First day <span class="opt">(optional — for new team members; they count toward office coverage from this day)</span></label><input type="date" id="sc-start" value="' + esc(raw.start || '') + '"></div>' +
     '<div class="sc-next"><label class="check"><input type="checkbox" id="sc-next-on"' + (nx ? ' checked' : '') + '> <span>Add a schedule change starting on a date</span></label>' +
     '<div id="sc-next-box"' + (nx ? '' : ' hidden') + '><div class="field" style="max-width:240px"><label for="sc-next-from">Schedule starting</label><input type="date" id="sc-next-from" value="' + esc(nx ? nx.from : '') + '"></div>' +
     '<p class="muted small-note" style="margin:0 0 6px">The schedule above stays until this date. From this date, this schedule is used.</p>' + schedGridHtml('nxt', nxPlan) +
@@ -2377,9 +2377,9 @@ function setTimeOff() {
   h += '<div class="card"><h2>Approval flow</h2><p class="muted" style="margin:0 0 8px">Requests on a policy that needs approval go to every admin (set admins on the Team tab). Any one admin can approve or reject. The requester is emailed the decision.</p>' +
     '<label class="check"><input type="checkbox" id="t-self"' + (s.selfApprove !== false ? ' checked' : '') + '> <span>Admins can approve their own requests</span></label>' +
     '<p class="muted small-note">Turn this off once there is more than one admin, so another admin approves an admin’s time off. When you are the only admin, your own requests stay approvable by you.</p>' +
-    '<div class="field" style="max-width:240px;margin-top:12px"><label for="t-minstaff">Minimum staff in office</label><input type="number" id="t-minstaff" min="1" max="20" step="1" value="' + covMinOf(s.minStaff) + '"></div>' +
-    '<div class="field" style="margin-top:12px"><label>Office hours <span class="opt">(optional — used to show which hours are not covered when only partial-hours staff are in)</span></label><div style="display:flex;gap:8px;align-items:center;max-width:300px"><input type="time" id="t-offrom" step="900" value="' + esc(officeWinOf(s) ? officeWinOf(s).from : '') + '" aria-label="Office opens"> <span class="muted">–</span> <input type="time" id="t-ofto" step="900" value="' + esc(officeWinOf(s) ? officeWinOf(s).to : '') + '" aria-label="Office closes"></div></div>' +
-    '<p class="muted small-note">Approvals warn when approving would leave fewer staff than this in the office on a workday. You can still approve. Office closed days and PTOA don’t need coverage. Vacation, sick, comp time and work from home count as out; custom hours show as partial coverage. New staff count from the First day on their schedule.</p></div>';
+    '<div class="field" style="max-width:240px;margin-top:12px"><label for="t-minstaff">Minimum team members in office</label><input type="number" id="t-minstaff" min="1" max="20" step="1" value="' + covMinOf(s.minStaff) + '"></div>' +
+    '<div class="field" style="margin-top:12px"><label>Office hours <span class="opt">(optional — used to show which hours are not covered when only partial-hours team members are in)</span></label><div style="display:flex;gap:8px;align-items:center;max-width:300px"><input type="time" id="t-offrom" step="900" value="' + esc(officeWinOf(s) ? officeWinOf(s).from : '') + '" aria-label="Office opens"> <span class="muted">–</span> <input type="time" id="t-ofto" step="900" value="' + esc(officeWinOf(s) ? officeWinOf(s).to : '') + '" aria-label="Office closes"></div></div>' +
+    '<p class="muted small-note">Approvals warn when approving would leave fewer team members than this in the office on a workday. You can still approve. Office closed days and PTOA don’t need coverage. Vacation, sick, comp time and work from home count as out; custom hours show as partial coverage. New team members count from the First day on their schedule.</p></div>';
   h += '<div class="card"><div class="card-head"><h2>Policies</h2><button type="button" class="primary" id="pol-add">+ Add policy</button></div><p class="muted" style="margin:0 0 8px">A yearly limit is optional. Policies without one are request and approve only, with no balance. Choose who gets each policy; a person only sees and requests the policies they get.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Policy</th><th>Yearly limit</th><th>Who gets it</th><th>Approval</th><th>Custom hours</th><th>Rules</th><th></th></tr></thead><tbody>';
   st.policies.forEach(function (p) {
     h += '<tr><td><span class="pol-swatch ' + polKey(p) + '"></span><b>' + esc(p.name) + '</b>' + (p.adminOnly ? ' <span class="badge off">Admins only</span>' : '') + '</td><td>' + (hasLimit(p) ? hrs(polLimitMh(p)) : 'None') + '</td><td class="sub wrap">' + (Array.isArray(p.assignees) ? (p.assignees.length ? p.assignees.map(function (x) { return esc(emp(x).name); }).join(', ') : 'No one') : 'Everyone') + '</td><td>' + (p.approvals ? 'Required' : 'Not required') + '</td><td>' + (p.custom ? 'Yes' : 'No') + '</td><td class="sub wrap">' + esc(polRuleText(p)) + '</td><td class="acts">' + iconBtn('pol-edit', p.id, 'Edit policy', ICO_EDIT) + iconBtn('pol-del', p.id, 'Delete policy', ICO_DEL, true) + '</td></tr>';
@@ -2398,7 +2398,7 @@ function setTimeOff() {
   var WY = winYears(), ylist = [WY.prev, WY.cur, WY.next];
   if (holYear < WY.prev || holYear > WY.next) holYear = WY.cur;
   var shownH = st.holidays.filter(function (x) { return pd(holStart(x)).getFullYear() <= +holYear && pd(holEnd(x)).getFullYear() >= +holYear; }).sort(function (a, b) { return holStart(a) < holStart(b) ? -1 : 1; });
-  h += '<div class="card"><div class="card-head"><h2>Holidays</h2><button type="button" class="primary" id="hol-add">+ Add holiday</button></div><p class="muted" style="margin:0 0 8px">A holiday can be one day or a range (start date plus an optional end date). Turn off “Office closed (day off)” for a holiday the office still works, like Martin Luther King Jr. Day. Those days stay on the calendar as workdays and are counted if someone requests time off. If the office is closed and you will still approve pay for a full 8-hour day, turn on PTOA. Office closed and PTOA apply to every day in the range. Staff should reflect a full 8-hour day on their time card.</p>' +
+  h += '<div class="card"><div class="card-head"><h2>Holidays</h2><button type="button" class="primary" id="hol-add">+ Add holiday</button></div><p class="muted" style="margin:0 0 8px">A holiday can be one day or a range (start date plus an optional end date). Turn off “Office closed (day off)” for a holiday the office still works, like Martin Luther King Jr. Day. Those days stay on the calendar as workdays and are counted if someone requests time off. If the office is closed and you will still approve pay for a full 8-hour day, turn on PTOA. Office closed and PTOA apply to every day in the range. Team members should reflect a full 8-hour day on their time card.</p>' +
     '<div class="field" style="max-width:160px;margin-bottom:10px"><label for="hol-year">Year</label><select id="hol-year">' + ylist.map(function (y) { return '<option' + (y === +holYear ? ' selected' : '') + '>' + y + '</option>'; }).join('') + '</select></div>' +
     '<p class="muted small-note" style="margin:-4px 0 8px">Showing ' + (+holYear) + '. Each year has its own copy of a holiday; when you edit one, you can apply its type to every year.</p>' +
     '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Holiday</th><th>Date</th><th>Office closed</th><th></th></tr></thead><tbody>';
@@ -2408,7 +2408,7 @@ function setTimeOff() {
   if (!shownH.length) h += '<tr><td colspan="4" class="sub">No holidays in this year.</td></tr>';
   h += '</tbody></table></div></div>';
   h += ddCardHtml();   // v20
-  h += '<div class="card"><div class="card-head"><h2>Balance adjustments</h2></div><p class="muted" style="margin:0 0 8px">Add or subtract hours for a person’s policy balance (up to 3 decimals). Use a negative number to subtract. To type the hours someone has now from HR, use Approvals › Staff balances. Comp time earned is in Approvals › Comp Time Earned.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th><th>Policy</th><th class="num">Hours</th><th>Note</th><th>Date</th><th></th></tr></thead><tbody>';
+  h += '<div class="card"><div class="card-head"><h2>Balance adjustments</h2></div><p class="muted" style="margin:0 0 8px">Add or subtract hours for a person’s policy balance (up to 3 decimals). Use a negative number to subtract. To type the hours someone has now from HR, use Approvals › Team members balances. Comp time earned is in Approvals › Comp Time Earned.</p><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Employee</th><th>Policy</th><th class="num">Hours</th><th>Note</th><th>Date</th><th></th></tr></thead><tbody>';
   st.adjustments.forEach(function (a) {
     var am = adjMh(a);
     h += '<tr><td><b>' + esc(emp(a.emp).name) + '</b></td><td>' + esc(pol(a.pol) ? pol(a.pol).name : '—') + '</td><td class="num"' + (am < 0 ? ' style="color:var(--red);font-weight:600"' : '') + '>' + (am > 0 ? '+' : '') + mhStr(am) + '</td><td>' + esc(a.note || '—') + '</td><td class="sub">' + fShort(a.date) + '</td><td class="acts">' + iconBtn('adj-del', a.id, 'Delete adjustment', ICO_DEL, true) + '</td></tr>';
@@ -2421,7 +2421,7 @@ function setTimeOff() {
 var emAud = 'req', emEvt = 'submitted';
 function setNotif() {
   var c = emCfg();
-  var h = '<div class="card"><h2>Email</h2><p class="muted" style="margin:0 0 6px">Turn each email on or off and choose who gets it. Staff only ever get email about their own requests and decisions, never about another person’s.</p>';
+  var h = '<div class="card"><h2>Email</h2><p class="muted" style="margin:0 0 6px">Turn each email on or off and choose who gets it. Team members only ever get email about their own requests and decisions, never about another person’s.</p>';
   h += '<div class="tbl-wrap"><table class="tbl em-events"><thead><tr><th>Email</th><th>On</th><th>To the requester</th><th>To approvers</th></tr></thead><tbody>';
   EM_EVENTS.forEach(function (x) {
     var ev = c.events[x[0]];
@@ -2430,15 +2430,15 @@ function setNotif() {
       digest: '<div class="sub em-when">Sent every <select id="em-digest-day">' + WD.map(function (w, i) { return '<option value="' + i + '"' + (+st.settings.digestDay === i ? ' selected' : '') + '>' + w + '</option>'; }).join('') + '</select> morning.</div>' }[x[0]] || '';
     h += '<tr><td><b>' + x[1] + '</b>' + sub + '</td>' +
       '<td><input type="checkbox" class="switch" data-em-on="' + x[0] + '"' + (ev.on ? ' checked' : '') + ' aria-label="' + x[1] + ' on"></td>' +
-      '<td>' + (x[0] === 'reminder' || x[0] === 'digest' ? '<span class="sub">Approvers only</span>' : '<label class="check em-check"><input type="checkbox" data-em-to="' + x[0] + ':req"' + (ev.req ? ' checked' : '') + '> <span>Staff format</span></label>') + '</td>' +
+      '<td>' + (x[0] === 'reminder' || x[0] === 'digest' ? '<span class="sub">Approvers only</span>' : '<label class="check em-check"><input type="checkbox" data-em-to="' + x[0] + ':req"' + (ev.req ? ' checked' : '') + '> <span>Team members format</span></label>') + '</td>' +
       '<td><label class="check em-check"><input type="checkbox" data-em-to="' + x[0] + ':app"' + (ev.app ? ' checked' : '') + '> <span>Approver format</span></label></td></tr>';
   });
   h += '</tbody></table></div><div class="row-actions" style="margin-top:10px"><button type="button" class="ghost" id="em-run-now">Send today’s scheduled emails now</button><span class="sub">Reminder, upcoming and weekly emails go out automatically each morning (about 7 AM CT) when turned on.</span></div></div>';
   // format editor
   var ev = c.events[emEvt], noReq = (emEvt === 'reminder' || emEvt === 'digest') && emAud === 'req';
   h += '<div class="card"><div class="card-head"><h2>Email format</h2></div>' +
-    '<div class="tabs em-tabs"><span class="em-tabs-label">Format for</span>' + [['req', 'Staff (requester)'], ['app', 'Approvers (admins)']].map(function (a) { return '<button type="button" class="chip' + (emAud === a[0] ? ' is-active' : '') + '" data-em-aud="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
-    '<p class="muted small-note" style="margin:8px 0 12px">' + (emAud === 'req' ? 'One format for every staff member. It is used only for the person’s own request.' : 'Used for everyone who approves time off.') + '</p>' +
+    '<div class="tabs em-tabs"><span class="em-tabs-label">Format for</span>' + [['req', 'Team members (requester)'], ['app', 'Approvers (admins)']].map(function (a) { return '<button type="button" class="chip' + (emAud === a[0] ? ' is-active' : '') + '" data-em-aud="' + a[0] + '">' + a[1] + '</button>'; }).join('') + '</div>' +
+    '<p class="muted small-note" style="margin:8px 0 12px">' + (emAud === 'req' ? 'One format for every team member. It is used only for the person’s own request.' : 'Used for everyone who approves time off.') + '</p>' +
     '<div class="em-grid"><div class="em-edit">' +
     '<div class="field"><label for="em-evt">Email</label><select id="em-evt">' + EM_EVENTS.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === emEvt ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></div>' +
     (noReq ? '<p class="muted">This email goes to approvers only. Switch to “Approvers (admins)” to edit it.</p>' :
@@ -2462,7 +2462,7 @@ function paintEmailLog(res) {
   if (!L.length) { box.innerHTML = '<p class="muted small-note">No Time Off emails yet.</p>'; return; }
   box.innerHTML = L.map(function (l) {
     var lab = (EM_EVENTS.filter(function (x) { return x[0] === l.kind; })[0] || [0, l.kind])[1];
-    return '<div class="log-item"><span>' + esc(ctStamp(l.at)) + ' · ' + esc(lab) + ' · ' + (l.aud === 'req' ? 'Staff format' : 'Approver format') + '</span><br><b>' + esc(l.subject) + '</b><br><span class="sub">To: ' + esc(l.to) + (l.ok === false ? ' · not sent: ' + esc(l.err || 'error') : '') + '</span></div>';
+    return '<div class="log-item"><span>' + esc(ctStamp(l.at)) + ' · ' + esc(lab) + ' · ' + (l.aud === 'req' ? 'Team members format' : 'Approver format') + '</span><br><b>' + esc(l.subject) + '</b><br><span class="sub">To: ' + esc(l.to) + (l.ok === false ? ' · not sent: ' + esc(l.err || 'error') : '') + '</span></div>';
   }).join('');
 }
 function loadEmailLog(force) {
@@ -2511,7 +2511,7 @@ function renderEmailPreview() {
   var ctx = emCtx(emEvt, r, list);
   var to = emAud === 'req' ? emp(r.emp).name : approvers().map(function (a) { return a.name; }).join(', ');
   box.innerHTML = '<div class="em-env"><div><b>From:</b> ' + EM_FROM + '</div><div><b>To:</b> ' + esc(to) + '</div><div><b>Subject:</b> ' + esc(fillTpl(ev.subj[emAud], ctx)) + '</div>' + (ev.on && ev[emAud] ? '' : '<div class="em-off">This email is turned off for this group, so it would not be sent.</div>') + '</div>' + withBanner(emailHtml(emAud, emEvt, r, list)) +
-    '<p class="muted small-note" style="margin:6px 0 0">' + (fake ? 'Sample preview only: made-up request (Sample Staff, Vacation). Not saved and never sent. Real emails use the real request.' : 'Sample: ' + esc(emp(r.emp).name) + '’s ' + (r.cmp ? 'comp time entry' : r.bk ? 'I’m back entry' : r.ch ? 'change to an approved request' : r.mu ? 'made up time entry' : esc(pol(r.pol).name) + ' request') + '.') + '</p>';
+    '<p class="muted small-note" style="margin:6px 0 0">' + (fake ? 'Sample preview only: made-up request (Sample Team members, Vacation). Not saved and never sent. Real emails use the real request.' : 'Sample: ' + esc(emp(r.emp).name) + '’s ' + (r.cmp ? 'comp time entry' : r.bk ? 'I’m back entry' : r.ch ? 'change to an approved request' : r.mu ? 'made up time entry' : esc(pol(r.pol).name) + ' request') + '.') + '</p>';
 }
 function polDialog(id) {
   var p = id ? pol(id) : { name: '', limit: null, approvals: 1, custom: true, accrual: 'year', carry: null, notice: 0, maxRun: null, neg: true };
@@ -2521,18 +2521,18 @@ function polDialog(id) {
     '<label class="check"><input type="checkbox" id="p-app"' + (p.approvals ? ' checked' : '') + '> <span>Approval required (otherwise approved automatically)</span></label>' +
     '<label class="check"><input type="checkbox" id="p-cust"' + (p.custom ? ' checked' : '') + '> <span>Allow custom hours (a start and end time on one day)</span></label>' +
     '<label class="check"><input type="checkbox" id="p-adminonly"' + (p.adminOnly ? ' checked' : '') + '> <span>Only for admins</span></label>' +
-    '<p class="muted small-note" style="margin:-4px 0 10px">Staff don’t see this policy when they request time off. When an admin uses it for themselves, it is approved right away. It shows on the office calendar and in subscribed calendars.</p>' +
+    '<p class="muted small-note" style="margin:-4px 0 10px">Team members don’t see this policy when they request time off. When an admin uses it for themselves, it is approved right away. It shows on the office calendar and in subscribed calendars.</p>' +
     '<div class="field"><label>Who gets this policy</label><div class="seg"><label class="check"><input type="radio" name="p-who" value="all"' + (some ? '' : ' checked') + '> <span>Everyone</span></label><label class="check"><input type="radio" name="p-who" value="some"' + (some ? ' checked' : '') + '> <span>Only these people</span></label></div>' +
     '<div id="p-who-list" class="p-who-list"' + (some ? '' : ' hidden') + '>' + st.staff.map(function (e) { return '<label class="check"><input type="checkbox" data-p-who="' + e.id + '"' + (some && p.assignees.indexOf(e.id) >= 0 ? ' checked' : '') + '> <span>' + esc(e.name) + '</span></label>'; }).join('') + '</div>' +
     '<p class="muted small-note" style="margin:4px 0 0">People who aren’t picked don’t see this policy or a balance for it and can’t request it. Their earlier requests stay on record.</p></div>' +
     '<div class="form-grid"><div class="field"><label for="p-notice">Minimum notice (days)</label><input id="p-notice" type="number" min="0" step="1" value="' + (+p.notice || 0) + '"></div>' +
     '<div class="field"><label for="p-max">Max hours per request</label><input id="p-max" type="text" inputmode="decimal" value="' + (mx ? hrsIn(mx) : '') + '" placeholder="No max"></div></div>' +
     '<div class="field"><label for="p-limit">Yearly limit (hours) <span class="opt">(optional — leave blank for no balance)</span></label><input id="p-limit" type="text" inputmode="decimal" placeholder="e.g. 40" value="' + (lim != null ? hrsIn(lim) : '') + '"></div>' +
-    '<p class="muted small-note" style="margin:-6px 0 10px">Hours, exactly as entered, up to 3 decimals (for example 7.125). ' + (hasLimit(p) && p.limitMh == null ? 'This was saved as ' + num(+p.limit) + (+p.limit === 1 ? ' day' : ' days') + '; at ' + num(hpd()) + ' hours per day that is ' + hrs(lim) + '. ' : '') + 'Per-person balances from HR are set in Approvals › Staff balances.</p>' +
+    '<p class="muted small-note" style="margin:-6px 0 10px">Hours, exactly as entered, up to 3 decimals (for example 7.125). ' + (hasLimit(p) && p.limitMh == null ? 'This was saved as ' + num(+p.limit) + (+p.limit === 1 ? ' day' : ' days') + '; at ' + num(hpd()) + ' hours per day that is ' + hrs(lim) + '. ' : '') + 'Per-person balances from HR are set in Approvals › Team members balances.</p>' +
     '<div id="p-limit-rules"' + (lim != null ? '' : ' hidden') + '><div class="form-grid"><div class="field"><label for="p-accr">How it is earned</label><select id="p-accr"><option value="year"' + (p.accrual !== 'month' ? ' selected' : '') + '>All at the start of the year</option><option value="month"' + (p.accrual === 'month' ? ' selected' : '') + '>Earned monthly (1/12 each month)</option></select></div>' +
     '<div class="field"><label for="p-carry">Unused hours at year end</label><select id="p-carry"><option value="none"' + (carrySel === 'none' ? ' selected' : '') + '>Expire (no carryover)</option><option value="some"' + (carrySel === 'some' ? ' selected' : '') + '>Carry over up to…</option><option value="all"' + (carrySel === 'all' ? ' selected' : '') + '>Carry over all</option></select></div></div>' +
     '<div class="field" id="p-carry-max-wrap"' + (carrySel === 'some' ? '' : ' hidden') + ' style="max-width:200px"><label for="p-carry-max">Carry over up to (hours)</label><input id="p-carry-max" type="text" inputmode="decimal" value="' + (carrySel === 'some' && cmh !== 'all' ? hrsIn(cmh) : '') + '"></div>' +
-    '<label class="check" style="margin-top:10px"><input type="checkbox" id="p-neg"' + (p.neg ? ' checked' : '') + '> <span>Let staff go over the limit (show a warning instead of blocking)</span></label></div>' +
+    '<label class="check" style="margin-top:10px"><input type="checkbox" id="p-neg"' + (p.neg ? ' checked' : '') + '> <span>Let team members go over the limit (show a warning instead of blocking)</span></label></div>' +
     '<p class="muted small-note">Admins can always submit past these rules. Notice and max length apply to new requests only.</p>',
     'Save', function () {
       var nm = $('p-name').value.trim(); if (!nm) return 'Give the policy a name.';
@@ -2577,7 +2577,7 @@ function holDialog(id) {
     '<label class="check"><input type="checkbox" id="h-closed"' + (x.closed ? ' checked' : '') + '> <span>Office closed (day off)</span></label>' +
     '<p class="muted small-note">When this is off, the holiday still appears on the calendar as a workday and is counted if someone requests time off that day.</p>' +
     '<div id="h-ptoa-wrap"' + (x.closed ? '' : ' hidden') + '><label class="check"><input type="checkbox" id="h-ptoa"' + (isPtoa(x) ? ' checked' : '') + '> <span>PTOA (paid full 8-hour day)</span></label>' +
-    '<p class="muted small-note">On a PTOA day the office is closed, and staff should reflect a full 8-hour day on their time card.</p></div>' +
+    '<p class="muted small-note">On a PTOA day the office is closed, and team members should reflect a full 8-hour day on their time card.</p></div>' +
     (twins.length ? '<label class="check" style="margin-top:10px"><input type="checkbox" id="h-allyears" checked> <span>Use this type for “' + esc(x.name) + '” in every year (also ' + twinYears.join(', ') + ')</span></label><p class="muted small-note">Changes Office closed and PTOA only. Dates stay the same.</p>' : ''),
     'Save', function () {
       var nm = $('h-name').value.trim(), dt = $('h-date').value, en = $('h-end').value;
