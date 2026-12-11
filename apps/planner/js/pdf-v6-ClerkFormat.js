@@ -267,7 +267,7 @@
     // Title + date (same positions/styles as the clerk agenda)
     var titleY = 256.55;
     font('bold', 16);
-    var title = 'Representative Calvin Callahan District Day \u2013 Staff Itinerary';
+    var title = 'Representative Calvin Callahan District Day \u2013 Team members Itinerary';
     var tw = doc.getTextWidth(title), tx = (PAGE_W - tw) / 2;
     doc.text(title, tx, titleY);
     doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.9); doc.line(tx, titleY + 1.8, tx + tw + 0.35, titleY + 1.8);

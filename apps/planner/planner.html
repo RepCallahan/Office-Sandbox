@@ -74,18 +74,18 @@
             <div class="grid3" style="grid-template-columns:1fr 1.4fr 1.4fr">
               <div class="field"><label>Date</label><input type="date" id="f-date"></div>
               <div class="field"><label>Day label <span class="opt">optional</span></label><input type="text" id="f-title" placeholder="e.g. Marathon County swing"></div>
-              <div class="field"><label>Prepared by <span class="opt">shown on the clerk PDF</span></label><input type="text" id="f-prep" placeholder="Staff name"></div>
+              <div class="field"><label>Prepared by <span class="opt">shown on the clerk PDF</span></label><input type="text" id="f-prep" placeholder="Team member name"></div>
             </div>
           </div>
           <div class="card" id="whos-card">
             <h2>Who’s coming</h2>
-            <p class="muted small-note" style="margin-top:0">Check the office staff who will be along on this District Day. Their names go on the clerk PDF, the staff sheet, the calendar event and the Hub calendar.</p>
+            <p class="muted small-note" style="margin-top:0">Check the office team who will be along on this District Day. Their names go on the clerk PDF, the team member sheet, the calendar event and the Hub calendar.</p>
             <div class="sa-wc-list" id="whos-list"></div>
             <div id="whos-warn"></div>
           </div>
           <div class="card" id="dayplan-card">
             <div class="card-head"><h2>Day plan</h2><div class="row-actions" style="margin:0;align-items:center"><span class="e-sub">Drag ⠿ to change the order</span><button type="button" class="ghost sm-btn" id="btn-col-all">Collapse all</button><button type="button" class="ghost sm-btn" id="btn-exp-all">Expand all</button></div></div>
-            <p class="muted small-note" style="margin-top:0">Start stays first and End stays last. Drive times and the schedule update when the order changes. Lunch, breaks and charging stops are on the staff sheet and in the subscribed calendar; charging stops are not on the clerk PDF.</p>
+            <p class="muted small-note" style="margin-top:0">Start stays first and End stays last. Drive times and the schedule update when the order changes. Lunch, breaks and charging stops are on the team member sheet and in the subscribed calendar; charging stops are not on the clerk PDF.</p>
             <div id="tesla-legacy" class="assume" hidden></div>
             <div class="route" id="dayplan"></div>
             <div class="add-row"><span class="lbl">Add to the end:</span>
@@ -142,7 +142,7 @@
       <div class="page-head"><div><h1>Settings</h1><p class="page-sub">Assumptions behind the estimates. Changes apply to the day you are planning right away.</p></div></div>
       <div class="card"><h2>Routing assumptions</h2><div class="grid2" id="set-fields"></div></div>
       <div class="card" id="leave-card"><h2>Time to leave alert</h2>
-        <p class="muted small-note" style="margin-top:0">On a finalized District Day, an urgent phone alert goes to Calvin and the checked staff this many minutes before the leave time for the next stop.</p>
+        <p class="muted small-note" style="margin-top:0">On a finalized District Day, an urgent phone alert goes to Calvin and the checked team members this many minutes before the leave time for the next stop.</p>
         <div class="sa-alert" role="radiogroup" aria-label="Time to leave alert" id="leave-opts"></div>
       </div>
       <div class="card"><h2>Saved start and end locations</h2><div class="saved-list" id="set-places"></div></div>

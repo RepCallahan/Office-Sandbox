@@ -106,7 +106,7 @@
     BAD_CODE: 'That code didn’t work. Check the numbers, or ask the office for a new code (each code works once).', SLOW_DOWN: 'Too many tries. Wait 15 minutes and try again.',
     BAD_PIN: 'Wrong PIN.', REVOKED: 'This phone was signed out. Ask the office for a new pairing code.', LOCKED: 'Please unlock again.',
     TOO_MANY: 'Too many phones are paired. Ask the office to remove an old one.', BUSY: 'The office server is busy. Try again in a moment.',
-    FORBIDDEN: 'Only office admins can do that.', NO_PERSON: 'Pick a staff member.', DD_NOT_CONNECTED: 'District Day isn’t connected yet. An admin can connect it in Settings.',
+    FORBIDDEN: 'Only office admins can do that.', NO_PERSON: 'Pick a team member.', DD_NOT_CONNECTED: 'District Day isn’t connected yet. An admin can connect it in Settings.',
     DD_UNREACHABLE: 'Couldn’t reach District Day. Try again.', BAD_URL: 'Paste the District Day Web App link (it ends in /exec).',
     NOT_DISTRICT_DAY: 'That link is not the District Day script.', DD_KEY_TAKEN: 'District Day already has a phone link from an older setup. See the setup guide.',
     BAD_DATES: 'Pick a first and last day.', BAD_TIME: 'The end time must be after the start time and within your workday.', NO_WORKDAYS: 'None of those days are on your schedule (weekends and office holidays are skipped).',
@@ -485,7 +485,7 @@
     var who = h.whoToday || [];
     html += '<div class="card"><div class="card-head"><h2>Today</h2><span class="muted" style="font-size:12.5px">' + esc(fShort(today())) + '</span></div>' +
       (h.ddToday ? '<p class="dd-today">District Day' + (h.ddToday.name && h.ddToday.name !== 'District Day' ? ' · ' + esc(h.ddToday.name) : '') + (h.ddToday.note ? ' · ' + esc(h.ddToday.note) : '') + '</p>' : '') +
-      (who.length ? '<ul class="rows">' + todayRows(who) + '</ul>' : '<p class="empty">' + (S.offline && !h.whoToday ? 'No saved copy on this phone yet.' : 'No staff list yet.') + '</p>') + '</div>';
+      (who.length ? '<ul class="rows">' + todayRows(who) + '</ul>' : '<p class="empty">' + (S.offline && !h.whoToday ? 'No saved copy on this phone yet.' : 'No team member list yet.') + '</p>') + '</div>';
     html += weekHtml(h);
     var ann = h.announcements || [];
     html += '<div class="card"><div class="card-head"><h2>Announcements</h2>' + (h.canPost ? '<button type="button" class="btn small" data-act="ann-new"' + (S.offline ? ' disabled' : '') + '>New announcement</button>' : '') + '</div>' + (ann.length ? '<ul class="rows">' + ann.slice(0, 6).map(function (a, i) { return annRowHtml(a, i); }).join('') + '</ul>' : '<p class="empty">No announcements right now.</p>') + '</div>';
@@ -865,9 +865,9 @@
     var html = '<div class="page-head"><div><h1>Time Off</h1><p class="page-sub">' + esc(to && to.approvers && to.approvers.length ? 'Approved by ' + to.approvers.join(', ') : 'Your requests and balances') + '</p></div>' + gearBtn() + '</div>' + schedCardHtml(to);
     if (!to) { el.innerHTML = html + '<div class="card"><p class="empty">' + esc(S.toErr ? msg({ code: S.toErr }) : S.offline ? 'No saved copy on this phone yet.' : 'Loading…') + '</p></div>'; return; }
     if (to.ready === false && !(to.policies || []).length) { el.innerHTML = html + '<div class="card"><p class="empty">' + esc(MSG.NO_TIMEOFF) + '</p></div>'; return; }
-    if (!to.ready) { el.innerHTML = html + '<div class="card"><p class="empty">This phone isn’t linked to a staff member. Ask the office for a new pairing code.</p></div>'; return; }
+    if (!to.ready) { el.innerHTML = html + '<div class="card"><p class="empty">This phone isn’t linked to a team member. Ask the office for a new pairing code.</p></div>'; return; }
     html += '<button type="button" class="btn primary block" data-act="new-req"' + (S.offline ? ' disabled' : '') + '>Request time off</button>';
-    if (to.canOverride) html += '<button type="button" class="btn block" data-act="override-req"' + (S.offline ? ' disabled' : '') + '>Add time off for staff</button>';
+    if (to.canOverride) html += '<button type="button" class="btn block" data-act="override-req"' + (S.offline ? ' disabled' : '') + '>Add time off for team members</button>';
     if (to.canDecide) html += pendingCard(to.pending || []) + compPendHtml(to) + adjPendHtml(to);   // v18: + comp time to approve; v19: + I'm back, made up time, changes
     setBadge((to.pending || []).filter(function (p) { return p.canDecide; }).length + (((to.comp || {}).pending) || []).filter(function (c) { return c.canDecide; }).length + (((to.adj || {}).pending) || []).filter(function (c) { return c.canDecide; }).length);   // v19
     var pols = reqPolsOf(to);
@@ -1244,7 +1244,7 @@
     var cov = p.cov || [], none = cov.filter(function (d) { return d.level === 'none'; }), part = cov.filter(function (d) { return d.level === 'partial'; }), h = '';
     if (none.length) {
       var who = {}; none.forEach(function (d) { (d.away || []).forEach(function (a) { who[a.name] = a.pol; }); });
-      h += '<div class="warnbox cov-box"><b>Coverage:</b> approving leaves ' + (none[0].min > 1 ? 'fewer than ' + none[0].min + ' staff' : 'nobody') + ' in the office on ' + esc(covDl(none)) + '. Out: ' + esc(Object.keys(who).map(function (n) { return n + ' (' + who[n] + ')'; }).join(', ')) + '. You can still approve.</div>';
+      h += '<div class="warnbox cov-box"><b>Coverage:</b> approving leaves ' + (none[0].min > 1 ? 'fewer than ' + none[0].min + ' team members' : 'nobody') + ' in the office on ' + esc(covDl(none)) + '. Out: ' + esc(Object.keys(who).map(function (n) { return n + ' (' + who[n] + ')'; }).join(', ')) + '. You can still approve.</div>';
     }
     if (part.length) {
       var pp = {}; part.forEach(function (d) { (d.partial || []).forEach(function (x) { pp[x.name] = x.sched ? x.name + ' in office ' + fHM(x.from) + '–' + fHM(x.to) + ' only' + (x.outFrom ? ' (out ' + fHM(x.outFrom) + '–' + fHM(x.outTo) + ', ' + x.pol + ')' : '') + (x.gaps && x.gaps.length ? '; not covered: ' + x.gaps.join(', ') : '') : x.name + ' out ' + fHM(x.from) + '–' + fHM(x.to) + ' (' + x.pol + ')'; }); });   // v12
@@ -1312,13 +1312,13 @@
       '<div class="f"><label for="an-msg">Message <span class="opt" id="an-count">0 / 400</span></label><textarea id="an-msg" maxlength="400" rows="5" placeholder="What should staff know?"></textarea></div>' +
       '<div class="f"><label for="an-url">Link <span class="opt">(optional, shown as “Click here”)</span></label><input id="an-url" type="text" maxlength="300" inputmode="url" autocapitalize="none" placeholder="https://…"></div>' +
       (isEdit ? '' : '<details class="office-link" id="an-sched"><summary>Schedule for later (optional)</summary><div class="f2" style="margin-top:8px"><div class="f"><label for="an-date">Date</label><input id="an-date" type="date"></div><div class="f"><label for="an-time">Time</label><input id="an-time" type="time"></div></div>' +
-      '<p class="muted" style="font-size:12.5px;margin:6px 0 0">Times are US Central (Wisconsin). Staff won’t see it, and nothing is sent, until then.</p></details>') +
+      '<p class="muted" style="font-size:12.5px;margin:6px 0 0">Times are US Central (Wisconsin). Team members won’t see it, and nothing is sent, until then.</p></details>') +
       (v5
-        ? '<div class="chk-group"><div class="push-sub">' + (isEdit ? 'Let staff know about this change' : 'Let staff know') + '</div>' +
+        ? '<div class="chk-group"><div class="push-sub">' + (isEdit ? 'Let team members know about this change' : 'Let team members know') + '</div>' +
           '<label class="chk"><input type="checkbox" id="an-email"' + (isEdit ? '' : ' checked') + '><span>Email <span class="opt">(the usual announcement email)</span></span></label>' +
           '<label class="chk"><input type="checkbox" id="an-push"' + (isEdit ? '' : ' checked') + '><span>Phone notification <span class="opt">(Office Hub app)</span></span></label>' +
           '<div class="push-sub" style="margin-top:6px">Options</div>' +
-          '<label class="chk"><input type="checkbox" id="an-ack"><span>Require acknowledgment <span class="opt">(staff tap “I’ve read this”)</span></span></label>' +
+          '<label class="chk"><input type="checkbox" id="an-ack"><span>Require acknowledgment <span class="opt">(team members tap “I’ve read this”)</span></span></label>' +
           '<label class="chk"><input type="checkbox" id="an-pin"><span>Pin to the top <span class="opt">(replaces any other pinned one)</span></span></label>' +
           '<label class="chk"><input type="checkbox" id="an-urgent"><span>Urgent <span class="opt">(phone notification marked URGENT; off unless ticked)</span></span></label></div>'
         : '<label class="chk"><input type="checkbox" id="an-notify" checked><span>Notify office <span class="opt">(sends the usual announcement email)</span></span></label>') +
@@ -1358,10 +1358,10 @@
     var when = v.date ? fShort(v.date) + ' at ' + fHM(v.time) : '';
     var tell = v5 ? (v.email && v.push ? 'an email and a phone notification' : v.email ? 'an email' : v.push ? 'a phone notification' : '') : (v.notify ? 'an email' : '');
     var lines = [];
-    if (isEdit) lines.push('Saves your changes now.' + (tell ? ' Staff get <b>' + tell + '</b> that it was updated.' : ' No email or notification.'));
-    else if (when) lines.push('Goes live ' + esc(when) + ' (Central).' + (tell ? ' Staff get ' + tell + ' then.' : ' No email or notification.'));
-    else lines.push('Posts to Office Hub right now.' + (tell ? ' Staff get <b>' + tell + '</b>.' : ' No email or notification.'));
-    if (v5 && v.ack) lines.push(isEdit && a && a.ackReq && (a.title !== v.title || a.message !== v.message || (a.url || '') !== v.url) ? 'Because the words changed, staff will be asked to confirm again.' : 'Staff will be asked to tap “I’ve read this”.');
+    if (isEdit) lines.push('Saves your changes now.' + (tell ? ' Team members get <b>' + tell + '</b> that it was updated.' : ' No email or notification.'));
+    else if (when) lines.push('Goes live ' + esc(when) + ' (Central).' + (tell ? ' Team members get ' + tell + ' then.' : ' No email or notification.'));
+    else lines.push('Posts to Office Hub right now.' + (tell ? ' Team members get <b>' + tell + '</b>.' : ' No email or notification.'));
+    if (v5 && v.ack) lines.push(isEdit && a && a.ackReq && (a.title !== v.title || a.message !== v.message || (a.url || '') !== v.url) ? 'Because the words changed, team members will be asked to confirm again.' : 'Team members will be asked to tap “I’ve read this”.');
     if (v5 && v.pin) lines.push('Pinned to the top.');
     var body = $('#sheet-body');
     $('#sheet-title').textContent = isEdit ? 'Save changes?' : when ? 'Schedule announcement?' : 'Post announcement?';
@@ -1778,10 +1778,10 @@
     var to = S.to || {}, staff = to.staff || [], pols = to.policies || [], t = today();
     if (!to.canOverride) { toast('Only office admins can add time off for staff.', true); return; }
     if (!staff.length || !pols.length) { toast(MSG.NO_TIMEOFF, true); return; }
-    openSheet('Add time off for staff',
+    openSheet('Add time off for team members',
       '<p class="summary">Admin override. Approved right away. Skips notice, limits and approval. It still counts against the person’s balance.</p>' +
       '<form class="req" id="ov-form" novalidate>' +
-      '<div class="f"><label for="ov-emp">Staff member</label><select id="ov-emp">' + staff.map(function (p) { return '<option value="' + esc(p.emp) + '">' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
+      '<div class="f"><label for="ov-emp">Team member</label><select id="ov-emp">' + staff.map(function (p) { return '<option value="' + esc(p.emp) + '">' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="f"><label for="ov-pol">Type</label><select id="ov-pol">' + pols.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('') + '</select></div>' +
       '<div class="seg" id="ov-mode"><label class="on"><input type="radio" name="ovm" value="full" checked>Full days</label><label><input type="radio" name="ovm" value="custom">Part of a day</label></div>' +
       '<div class="f2" id="ov-days"><div class="f"><label for="ov-start">First day</label><input type="date" id="ov-start" value="' + t + '"></div><div class="f" id="ov-end-wrap"><label for="ov-end">Last day</label><input type="date" id="ov-end" value="' + t + '"></div></div>' +
@@ -2095,7 +2095,7 @@
     else toast('Couldn’t copy on this phone.', true);
   }
   function adminAdd() {
-    openSheet('Add a phone', '<p class="empty">Loading staff…</p>');
+    openSheet('Add a phone', '<p class="empty">Loading team members…</p>');
     A.call({ a: 'admin.staff' }).then(function (j) {
       $('#sheet-body').innerHTML = '<div class="f"><label for="ad-emp">Who is this phone for?</label><select id="ad-emp">' + j.staff.map(function (s) { return '<option value="' + esc(s.emp) + '">' + esc(s.name) + (s.approver ? ' (approver)' : '') + '</option>'; }).join('') + '</select></div>' +
         '<label style="display:flex;gap:10px;align-items:center;font-size:14px"><input type="checkbox" id="ad-admin"> Can add and remove phones</label>' +
@@ -2288,9 +2288,9 @@
     else html += '<div><label class="np-label" for="np-text">Your notes</label><textarea class="np-text" id="np-text" placeholder="Type your notes from this meeting">' + esc(draft != null ? draft : (mine ? mine.text : '')) + '</textarea>' +
       '<div class="np-row"><span class="np-meta" id="np-meta">' + (mine ? 'Saved · ' + esc(npWhen(mine.savedAt)) : 'Not saved yet') + '</span><button type="button" class="btn primary" data-act="np-save">Save</button></div></div>';
     if (j) {
-      html += '<div class="np-sec"><label class="np-label">Notes from other staff</label>' + (others.length ? others.map(function (o) {
+      html += '<div class="np-sec"><label class="np-label">Notes from other team members</label>' + (others.length ? others.map(function (o) {
         return '<div class="np-other-note"><div class="np-other-head"><b>' + esc(o.name || 'Staff') + '</b><span>' + esc(npWhen(o.savedAt)) + '</span></div><div class="np-other-text">' + esc(o.text) + '</div></div>';
-      }).join('') : '<p class="np-meta" style="margin:0">No notes from other staff yet.</p>') + '</div>';
+      }).join('') : '<p class="np-meta" style="margin:0">No notes from other team members yet.</p>') + '</div>';
       var conf = NP.confirm && photos.filter(function (p) { return p.photoId === NP.confirm && p.mine; })[0];
       html += '<div class="np-sec"><label class="np-label">Photos</label>' +
         (conf ? '<div class="np-confirm" role="alertdialog" aria-label="Remove photo"><div class="np-confirm-row">' + (conf.thumb ? '<img src="data:image/jpeg;base64,' + esc(conf.thumb) + '" alt="">' : '') + '<div><b>Remove your photo?</b><span>It will be removed from this meeting for everyone.</span></div></div>' +
