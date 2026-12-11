@@ -173,9 +173,9 @@
               <p class="muted small-note">During these hours only Urgent alerts come through. Regular and Silent alerts wait and arrive when quiet hours end. Times are US Central.</p>
             </div>
             <div class="pp-quiet">
-              <label for="pd5-days">Team member phones stay unlocked for</label>
+              <label for="pd5-days">Staff phones stay unlocked for</label>
               <div class="pp-times"><input id="pd5-days" type="number" min="1" max="90" step="1" aria-label="Days"> <span class="muted">days</span></div>
-              <p class="muted small-note">After that, team members unlock with Face ID or their PIN. Admins always unlock with Face ID or their PIN each time they open the app.</p>
+              <p class="muted small-note">After that, staff unlock with Face ID or their PIN. Admins always unlock with Face ID or their PIN each time they open the app.</p>
             </div>
             <div class="pp-quiet">
               <label for="pd5-admin-days">Admin phones stay unlocked for</label>
@@ -183,17 +183,17 @@
                 <label class="check" style="margin:0"><input type="checkbox" id="pd5-admin-every" checked> <span>Every time</span></label>
                 <span id="pd5-admin-days-wrap" hidden><input id="pd5-admin-days" type="number" min="1" max="90" step="1" value="1" aria-label="Days"> <span class="muted">days</span></span>
               </div>
-              <p class="muted small-note">Every time (as now): admins unlock with Face ID or their PIN each time they open the app. To change it, untick Every time and choose 1 to 90 days, like the team members setting above. After that, admins unlock with Face ID or their PIN. The team members setting stays the same.</p>
+              <p class="muted small-note">Every time (as now): admins unlock with Face ID or their PIN each time they open the app. To change it, untick Every time and choose 1 to 90 days, like the staff setting above. After that, admins unlock with Face ID or their PIN. The staff setting stays the same.</p>
             </div>
             <div class="pp-actions"><button type="button" class="primary" id="pd5-save">Save</button></div>
             <div class="error" id="pd5-error" role="alert"></div>
           </div>
           <div class="card push-card" id="phone-code-card" hidden>
             <h2>Phone app: add a phone</h2>
-            <p class="muted small-note">Make a pairing code for a team member. It works once and expires after 24 hours. A new code for the same person replaces their unused one. Phones already set up keep working.</p>
+            <p class="muted small-note">Make a pairing code for a staff member. It works once and expires after 24 hours. A new code for the same person replaces their unused one. Phones already set up keep working.</p>
             <div class="pp-quiet">
               <label for="pc8-emp">Who is the phone for?</label>
-              <div class="pp-times"><select id="pc8-emp" aria-label="Team member"></select></div>
+              <div class="pp-times"><select id="pc8-emp" aria-label="Staff member"></select></div>
               <label class="check"><input type="checkbox" id="pc8-admin"> <span>Can add and remove phones in the app</span></label>
             </div>
             <div class="pp-actions"><button type="button" class="primary" id="pc8-go">Make a pairing code</button></div>
@@ -203,7 +203,7 @@
               <p class="muted small-note" id="pc8-until"></p>
               <textarea id="pc8-msg" rows="7" readonly aria-label="Setup steps to send"></textarea>
               <div class="pp-actions"><button type="button" class="ghost" id="pc8-copy">Copy steps</button><button type="button" class="ghost" id="pc8-mail">Email steps</button></div>
-              <p class="muted small-note">Team members type only the code. They don't need the office link.</p>
+              <p class="muted small-note">Staff type only the code. They don't need the office link.</p>
             </div>
             <div class="error" id="pc8-error" role="alert"></div>
           </div>
@@ -240,7 +240,7 @@
           </div>
           <div class="card" data-admin-only>
             <h2>About</h2>
-            <p class="muted" id="about-text">Documents open from their shared Drive links. This app keeps the titles, links, signatures, and announcements. Team members see only their own signature and acknowledgements. That is hidden from view, not encrypted.</p>
+            <p class="muted" id="about-text">Documents open from their shared Drive links. This app keeps the titles, links, signatures, and announcements. Staff see only their own signature and acknowledgements. That is hidden from view, not encrypted.</p>
             <p class="muted">Version <span id="ver"></span></p>
           </div>
           <div class="card demo-removal-card" id="demo-removal-card" hidden>
@@ -280,8 +280,8 @@
         <div class="field"><label for="f-url">Drive link</label><input id="f-url" type="text" maxlength="300" required placeholder="Paste the share link" inputmode="url"><p class="muted small-note">Drive files open inside Office Hub. Share them so Anyone with the link can view.</p></div>
         <div class="field"><label for="f-desc">Description <span class="opt">(optional)</span></label><input id="f-desc" type="text" maxlength="140" placeholder="One short line"></div>
         <div class="field"><label for="f-cat">Category <span class="opt">(optional)</span></label><select id="f-cat"></select></div>
-        <label class="check"><input type="checkbox" id="f-sign"> <span>Team members must sign</span></label>
-        <p class="muted small-note" id="f-sign-note" hidden>Team members have already signed this document, so only the document admin can turn this off.</p>
+        <label class="check"><input type="checkbox" id="f-sign"> <span>Staff must sign</span></label>
+        <p class="muted small-note" id="f-sign-note" hidden>Staff have already signed this document, so only the document admin can turn this off.</p>
         <div id="f-signers-wrap" hidden>
           <div class="radio-row">
             <label><input type="radio" name="f-sign-who" id="f-sign-who-all" value="everyone" checked> Everyone on the board</label>
@@ -332,7 +332,7 @@
       <form class="dialog" id="bull-form" autocomplete="off">
         <h2 id="bull-form-title">Post announcement</h2>
         <div class="field"><label for="b-title">Title</label><input id="b-title" type="text" maxlength="80" required placeholder="e.g. Office closed Friday"></div>
-        <div class="field"><label for="b-msg">Message</label><textarea id="b-msg" maxlength="400" required rows="5" placeholder="What should team members know?"></textarea></div>
+        <div class="field"><label for="b-msg">Message</label><textarea id="b-msg" maxlength="400" required rows="5" placeholder="What should staff know?"></textarea></div>
         <div class="field"><label for="b-url">Link <span class="opt">(optional — shown as “Click here”)</span></label><input id="b-url" type="text" maxlength="300" placeholder="https://..." inputmode="url"></div>
         <div class="field" id="b-sched-wrap">
           <label>Schedule <span class="opt">(optional — leave blank to post now)</span></label>
@@ -340,16 +340,16 @@
             <input id="b-date" type="date" aria-label="Schedule date">
             <input id="b-time" type="time" aria-label="Schedule time">
           </div>
-          <p class="muted small-note">Times are US Central (Wisconsin). If you pick a future time, team members will not see this and no email is sent until then.</p>
+          <p class="muted small-note">Times are US Central (Wisconsin). If you pick a future time, staff will not see this and no email is sent until then.</p>
         </div>
         <div class="field b5-notify" id="b-notify-office-wrap">
-          <label id="b5-notify-head" hidden><span id="b5-notify-label">Let team members know</span> <span class="opt">(tick either, both or neither)</span></label>
+          <label id="b5-notify-head" hidden><span id="b5-notify-label">Let staff know</span> <span class="opt">(tick either, both or neither)</span></label>
           <label class="check"><input type="checkbox" id="b-notify-office" checked> <span id="b-notify-office-text">Notify office</span></label>
           <label class="check" id="b5-push-wrap" hidden><input type="checkbox" id="b5-push" checked> <span>Phone notification <span class="opt">(Office Hub phone app)</span></span></label>
         </div>
         <div class="field b5-opts" id="b5-opts" hidden>
           <label>Options</label>
-          <label class="check"><input type="checkbox" id="b5-ack"> <span>Require acknowledgment <span class="opt">(team members click “I’ve read this”; you get a report for HR)</span></span></label>
+          <label class="check"><input type="checkbox" id="b5-ack"> <span>Require acknowledgment <span class="opt">(staff click “I’ve read this”; you get a report for HR)</span></span></label>
           <label class="check"><input type="checkbox" id="b5-pin"> <span>Pin to the top <span class="opt">(replaces any other pinned announcement)</span></span></label>
           <label class="check" id="b29-urgent-wrap"><input type="checkbox" id="b29-urgent"> <span>Urgent <span class="opt">(phone notification marked URGENT; off unless ticked)</span></span></label>
         </div>

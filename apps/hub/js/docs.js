@@ -5,7 +5,7 @@
  *   document:  ["d", id, title, url, description, "YYYY-MM-DD", sign(0|1), category, version, "YYYY-MM-DD updated",
  *               optional signers ("" or omitted = everyone; otherwise comma-separated Trello member ids)]
  *     The 11th field is ignored by older Hub builds (they slice the record to 10 fields), so a
- *     specific-people document still opens there as "Team members must sign" for everyone. v10 treats a
+ *     specific-people document still opens there as "Staff must sign" for everyone. v10 treats a
  *     missing or blank 11th field as everyone, so existing v9 records keep working.
  *   signature: ["s", docId, memberId, memberName, typedName, "YYYY-MM-DDTHH:MMZ", version]
  *   bulletin / announcement:

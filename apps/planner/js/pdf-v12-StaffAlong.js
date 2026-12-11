@@ -1,5 +1,5 @@
-/* pdf-v12-StaffAlong.js - District Day planner v12: copy of pdf-v6-ClerkFormat.js with one addition: "Team members along: <names>"
-   (people checked in Who's coming) as a centered italic line under the date on the clerk sheet, and a "Team members along" row after
+/* pdf-v12-StaffAlong.js - District Day planner v12: copy of pdf-v6-ClerkFormat.js with one addition: "Staff along: <names>"
+   (people checked in Who's coming) as a centered italic line under the date on the clerk sheet, and a "Staff along" row after
    "Prepared by" on the staff itinerary. With nobody checked both PDFs are exactly as in v11. pdf-v6-ClerkFormat.js stays in the repo unused.
 
    pdf-v6-ClerkFormat.js - District Day planner PDFs, v6 "ClerkFormat" (Trello planner v6; replaces js/pdf.js, which stays in the repo unused).
@@ -146,10 +146,10 @@
     doc.setFontSize(14); doc.text(d.pre, dx, dateY);
     if (d.ord) { doc.setFontSize(8.1); doc.text(d.ord, dx + wPre, dateY - 5.55); }
     doc.setFontSize(14); doc.text(d.post, dx + wPre + wOrd, dateY);
-    var along = 0;   // v12: "Team members along: ..." under the date (only when someone is checked)
+    var along = 0;   // v12: "Staff along: ..." under the date (only when someone is checked)
     if (opts.staffAlong) {
       font('italic', 14);
-      doc.splitTextToSize('Team members along: ' + opts.staffAlong, PAGE_W - 2 * 72).forEach(function (ln) {
+      doc.splitTextToSize('Staff along: ' + opts.staffAlong, PAGE_W - 2 * 72).forEach(function (ln) {
         along += 19.5; doc.text(ln, (PAGE_W - doc.getTextWidth(ln)) / 2, dateY + along);
       });
     }
@@ -278,7 +278,7 @@
     // Title + date (same positions/styles as the clerk agenda)
     var titleY = 256.55;
     font('bold', 16);
-    var title = 'Representative Calvin Callahan District Day \u2013 Team members Itinerary';
+    var title = 'Representative Calvin Callahan District Day \u2013 Staff Itinerary';
     var tw = doc.getTextWidth(title), tx = (PAGE_W - tw) / 2;
     doc.text(title, tx, titleY);
     doc.setDrawColor(0, 0, 0); doc.setLineWidth(0.9); doc.line(tx, titleY + 1.8, tx + tw + 0.35, titleY + 1.8);
@@ -297,7 +297,7 @@
 
     // Summary block (staff info from v5), bold label + tab + value, one line pitch apart
     var summary = [
-      ['Date', opts.dateLong], ['Prepared by', opts.preparedBy || '________________________'], ['Team members along', opts.staffAlong], ['Date prepared', opts.prepared],   // v12: + Staff along (left out when empty)
+      ['Date', opts.dateLong], ['Prepared by', opts.preparedBy || '________________________'], ['Staff along', opts.staffAlong], ['Date prepared', opts.prepared],   // v12: + Staff along (left out when empty)
       ['Vehicle', opts.vehicle], ['Start', (opts.startLabel || '') + (opts.startAddr ? ' \u2013 ' + opts.startAddr : '')], ['Leave start', ampm2(opts.leaveAt)],
       ['End', (opts.endLabel || '') + (opts.endAddr ? ' \u2013 ' + opts.endAddr : '')], ['Arrive at end', ampm2(opts.arriveEnd)], ['Totals', opts.totals]
     ].filter(function (r) { return r[1]; });
