@@ -59,6 +59,24 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
  .brand,.who{display:none}.nav{white-space:nowrap;width:auto}.main{padding:16px 14px 60px}
  table,thead,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:10px;background:#fff}td{border:0;padding:5px 0}.tools{justify-content:flex-start}
 }
+
+/* login + loading design */
+#root{height:100%}
+.login{align-items:flex-start;padding-top:clamp(14px,4vh,44px);position:relative;overflow:hidden;background:var(--navy);height:calc(100% - 28px);min-height:560px}
+.capbg{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(900px,150%);opacity:.3;pointer-events:none}
+.lcard{position:relative;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);border:1px solid rgba(255,255,255,.5);box-shadow:0 12px 40px rgba(8,18,36,.35)}
+.lcard .small{font-size:12.5px;color:var(--mute);text-align:center;margin:16px 0 0}
+.ltitle{display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.cap line,.cap rect,.cap path,.cap circle,.cap polygon{fill:none;stroke:#fff;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.loading{position:relative;height:calc(100% - 28px);min-height:480px;background:var(--navy);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:24px}
+.loading .cap{width:min(520px,86vw);margin-bottom:22px}
+.loading .cap *{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.5s ease-out forwards}
+.loading .cap *:nth-child(3n){animation-delay:.15s}.loading .cap *:nth-child(3n+1){animation-delay:.3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+.loading h2{margin:0;font-size:20px;font-weight:600}.loading p{margin:6px 0 18px;color:#b9c7dc;font-size:14px}
+.lbar{width:min(260px,70vw);height:4px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}.lbar i{display:block;height:100%;width:0;background:#fff;animation:fill 1.5s ease-out forwards}
+@keyframes fill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.loading .cap *,.lbar i{animation:none;stroke-dashoffset:0;width:100%}}
 </style></head><body>
 <div id="root"></div>
 <script src="../../shim.js"></script>
@@ -98,19 +116,44 @@ function toast(t){var e=document.createElement('div');e.className='toast';e.text
 function dlg(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
 function pcode(){var a='';for(var i=0;i<6;i++)a+=Math.floor(Math.random()*10);return a.slice(0,3)+'-'+a.slice(3);}
 
+
+function capSVG(cls,draw){
+  var P=draw?' pathLength="1"':'';
+  var s='<svg class="cap '+(cls||'')+'" viewBox="0 0 800 300" aria-hidden="true" preserveAspectRatio="xMidYMax meet">';
+  // steps and base
+  s+='<rect'+P+' x="40" y="268" width="720" height="14"/><rect'+P+' x="70" y="254" width="660" height="14"/>';
+  // wings
+  s+='<rect'+P+' x="90" y="196" width="210" height="58"/><rect'+P+' x="500" y="196" width="210" height="58"/>';
+  s+='<path'+P+' d="M90 196 L195 172 L300 196"/><path'+P+' d="M500 196 L605 172 L710 196"/>';
+  // wing columns
+  var i,x;for(i=0;i<7;i++){x=110+i*28;s+='<line'+P+' x1="'+x+'" y1="204" x2="'+x+'" y2="254"/>';x=520+i*28;s+='<line'+P+' x1="'+x+'" y1="204" x2="'+x+'" y2="254"/>';}
+  // central block and portico
+  s+='<rect'+P+' x="300" y="150" width="200" height="104"/><path'+P+' d="M310 150 L400 128 L490 150"/>';
+  for(i=0;i<8;i++){x=318+i*23.5;s+='<line'+P+' x1="'+x+'" y1="156" x2="'+x+'" y2="254"/>';}
+  // drum, dome, lantern, statue
+  s+='<rect'+P+' x="342" y="98" width="116" height="30"/>';
+  for(i=0;i<9;i++){x=350+i*12.5;s+='<line'+P+' x1="'+x+'" y1="104" x2="'+x+'" y2="124"/>';}
+  s+='<path'+P+' d="M342 98 C342 28 458 28 458 98"/><path'+P+' d="M372 98 C372 52 428 52 428 98"/>';
+  s+='<rect'+P+' x="392" y="24" width="16" height="22"/><line'+P+' x1="400" y1="24" x2="400" y2="8"/><circle'+P+' cx="400" cy="6" r="3"/>';
+  return s+'</svg>';
+}
 /* ---------- login ---------- */
 function renderLogin(msg,stage,email){
-  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login"><div class="lcard"><span class="seal">ADMINISTRATOR</span><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
+  var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login">'+capSVG('capbg')+'<div class="lcard"><span class="seal">ADMINISTRATOR</span><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
   if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: calvin@ signs in. Any other address, like jordan@, is turned away.</div>';}
   else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
-  h+='</div></div>';$('#root').innerHTML=h;
+  h+='<p class="small">Office of Rep. Calvin Callahan · Wisconsin State Assembly, District 35</p></div></div>';$('#root').innerHTML=h;
   if(stage!=='code'){$('#go').onclick=function(){var v=$('#em').value.trim().toLowerCase();var m=STAFF.filter(function(x){return(x.username+'@legis.wisconsin.gov')===v||(x.username+'@')===v;})[0];
     if(!m)return renderLogin('That email is not on the office list.',0,v);
     if(!ADMINS[m.id])return renderLogin('This email does not have access to this site.',0,v);
     renderLogin('', 'code', v);window.__who=m.id;};}
-  else{$('#vf').onclick=function(){if($('#cd').value.trim()!=='482913')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');render();};}
+  else{$('#vf').onclick=function(){if($('#cd').value.trim()!=='482913')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');renderLoading(render);};}
 }
 
+function renderLoading(next){
+  $('#root').innerHTML='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="loading" role="status" aria-live="polite">'+capSVG('',1)+'<h2>Callahan Office Administrator</h2><p>Signing you in…</p><div class="lbar"><i></i></div></div>';
+  setTimeout(next,1700);
+}
 /* ---------- shell ---------- */
 var NAV=[['staff','People'],['phones','Phones'],['health','System health'],['audit','Activity log']];
 function render(){
@@ -238,5 +281,5 @@ function pgAudit(){
   document.querySelectorAll('[data-resend]').forEach(function(b){b.onclick=function(){var id=b.dataset.resend,m=mem(id);S.mailExtra=S.mailExtra||[];S.mailExtra.push({t:now(),to:S.staff[id].email,subject:'Please verify this email address',status:'delivered',err:''});logit('Resent the verification email to '+m.name);toast('Verification email sent to '+m.name);pgAudit();};});
 }
 
-render();
+if(me&&ADMINS[me])renderLoading(render);else render();
 </script></body></html>
