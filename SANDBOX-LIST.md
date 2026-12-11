@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 11 | Callahan Office Administrator (sandbox) | Added the Wisconsin coat of arms (image sent by Calvin) to the sign-in card and the loading screen, with the capitol line drawing kept behind it | Yes, use the same seal on the real site | Done |
 | Dec 11 | Callahan Office Administrator (sandbox) | New sign-in page: navy, a see-through line drawing of a domed capitol building behind a slightly see-through card. New loading screen after sign-in: the building draws itself with a progress bar. Works on phone | Yes, use this design for the real site | Done |
 | Dec 11 | Callahan Office Administrator (sandbox) | Activity log now has 4 views: Admin actions, Email addresses (verified or waiting, resend verification), Email sent (delivered, bounced, with reasons and a problems-only filter), Email received (forwarded or rejected). Changing someone's email makes it "waiting to verify" again. All made-up data in the sandbox | **Yes.** In the real site these read live from Cloudflare. See item 7 below | Mock-up done |
 | Dec 11 | Admin site (sandbox) | Renamed to "Callahan Office Administrator" (page title, sign-in heading, sidebar and sandbox tab) | Yes, use this name for the real site | Done |
