@@ -44,14 +44,14 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
     if(k==='get'){ return function(sc,vi,key){ var m=window.__pd=window.__pd||{'board|shared|g':{u:'https://callahan-office.calvin-callahan.workers.dev',s:'sbxkey',on:1}}; if(arguments.length===1){return Promise.resolve(m[sc+'|shared']||{});} var v=m[sc+'|'+vi+'|'+key]; if(vi==='shared'&&key===undefined){return Promise.resolve(undefined);} return Promise.resolve(v===undefined?undefined:JSON.parse(JSON.stringify(v))); }; }
     if(k==='set'){ return function(sc,vi,key,val){ var m=window.__pd=window.__pd||{}; if(arguments.length===2||typeof key==='undefined'&&val===undefined){ var o=key; if(val===undefined&&typeof vi==='object'){o=vi;vi='shared';} } if(typeof key==='object'&&val===undefined){ Object.keys(key).forEach(function(kk){m[sc+'|'+vi+'|'+kk]=JSON.parse(JSON.stringify(key[kk]));}); } else { m[sc+'|'+vi+'|'+key]=JSON.parse(JSON.stringify(val)); } return Promise.resolve(); }; }
     if(k==='remove'){ return function(sc,vi,key){ var m=window.__pd=window.__pd||{}; delete m[sc+'|'+vi+'|'+key]; return Promise.resolve(); }; }
-    if(k==='cards') return function(){ var d=function(n){var x=new Date(Date.now()+n*864e5);return x.toISOString();}; return Promise.resolve([
-      {id:'sc1',name:'Finish January newsletter draft',closed:false,idMembers:['m1','m2'],due:d(2),dueComplete:false,url:'https://trello.com/c/sc1',idList:'sl1'},
-      {id:'sc2',name:'Call the district office about the parade',closed:false,idMembers:['m1'],due:d(-1),dueComplete:false,url:'https://trello.com/c/sc2',idList:'sl1'},
-      {id:'sc3',name:'Order new flags',closed:false,idMembers:['m1'],due:null,dueComplete:false,url:'https://trello.com/c/sc3',idList:'sl2'},
-      {id:'sc4',name:'Already finished card',closed:false,idMembers:['m1'],due:d(-3),dueComplete:true,url:'https://trello.com/c/sc4',idList:'sl1'},
-      {id:'sc5',name:'In the Done list',closed:false,idMembers:['m1'],due:null,dueComplete:false,url:'https://trello.com/c/sc5',idList:'sl3'},
-      {id:'sc6',name:'Assigned to Jordan only',closed:false,idMembers:['m3'],due:d(1),dueComplete:false,url:'https://trello.com/c/sc6',idList:'sl1'},
-      {id:'sc7',name:'Archived card',closed:true,idMembers:['m1'],due:null,dueComplete:false,url:'https://trello.com/c/sc7',idList:'sl1'}]); };
+    if(k==='cards') return function(){ var okf='id name desc start due dueComplete closed cover attachments members labels checklists url shortLink idList idShort dateLastActivity badges customFieldItems coordinates address locationName pos'.split(' '); for(var i=0;i<arguments.length;i++){ if(okf.indexOf(arguments[i])<0&&arguments[i]!=='all') return Promise.reject(new Error('bad field '+arguments[i])); } var d=function(n){var x=new Date(Date.now()+n*864e5);return x.toISOString();}; return Promise.resolve([
+      {id:'sc1',name:'Finish January newsletter draft',closed:false,members:[{id:'m1'},{id:'m2'}],due:d(2),dueComplete:false,url:'https://trello.com/c/sc1',idList:'sl1'},
+      {id:'sc2',name:'Call the district office about the parade',closed:false,members:[{id:'m1'}],due:d(-1),dueComplete:false,url:'https://trello.com/c/sc2',idList:'sl1'},
+      {id:'sc3',name:'Order new flags',closed:false,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc3',idList:'sl2'},
+      {id:'sc4',name:'Already finished card',closed:false,members:[{id:'m1'}],due:d(-3),dueComplete:true,url:'https://trello.com/c/sc4',idList:'sl1'},
+      {id:'sc5',name:'In the Done list',closed:false,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc5',idList:'sl3'},
+      {id:'sc6',name:'Assigned to Jordan only',closed:false,members:[{id:'m3'}],due:d(1),dueComplete:false,url:'https://trello.com/c/sc6',idList:'sl1'},
+      {id:'sc7',name:'Archived card',closed:true,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc7',idList:'sl1'}]); };
     if(k==='lists') return function(){ return Promise.resolve([{id:'sl1',name:'This week'},{id:'sl2',name:'Later'},{id:'sl3',name:'Done'}]); };
     if(k==='showCard') return function(id){ window.__shown=id; return Promise.resolve(); };
     if(k==='board') return function(){ return Promise.resolve({id:'sbxboard',name:'Sandbox board',members:window.__SBX_STAFF}); };
