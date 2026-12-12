@@ -119,7 +119,7 @@ function clock(t){return new Date(t).toLocaleString('en-US',{month:'short',day:'
 function logit(what){S.log.unshift({t:now(),who:mem(me).name,what:what});save();}
 function toast(t){var e=document.createElement('div');e.className='toast';e.textContent=t;document.body.appendChild(e);setTimeout(function(){e.remove();},3200);}
 function dlg(html){var o=document.createElement('div');o.className='ov';o.innerHTML='<div class="dlg" role="dialog" aria-modal="true">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)o.remove();});document.body.appendChild(o);return o;}
-function pcode(){var a='';for(var i=0;i<6;i++)a+=Math.floor(Math.random()*10);return a.slice(0,3)+'-'+a.slice(3);}
+function pcode(){var cs='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',a='';for(var i=0;i<8;i++)a+=cs.charAt(Math.floor(Math.random()*cs.length));return a.slice(0,4)+'-'+a.slice(4);}
 
 
 function capSVG(cls,draw){
@@ -146,13 +146,13 @@ function capSVG(cls,draw){
 function renderLogin(msg,stage,email){
   var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="login">'+capSVG('capbg')+'<div class="lcard"><img class="sealimg" src="img/seal.png" alt="Wisconsin coat of arms"><h1>Callahan Office Administrator</h1><p>Only Calvin can sign in here. This is for behind-the-scenes work like phone access and accounts, not for approving time off.</p>';
   if(stage!=='code'){h+='<label for="em">Office email</label><input id="em" type="email" autocomplete="username" value="'+esc(email||'calvin@legis.wisconsin.gov')+'"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="go" style="width:100%;margin-top:8px">Send sign-in code</button><div class="hintbox">Sandbox tip: calvin@ signs in. Any other address, like jordan@, is turned away.</div>';}
-  else{h+='<label for="cd">6-digit code</label><input id="cd" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>482913</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
+  else{h+='<label for="cd">8-character code</label><input id="cd" type="text" maxlength="9" autocapitalize="characters" autocomplete="one-time-code"><div class="err" id="le">'+esc(msg||'')+'</div><button class="btn primary" id="vf" style="width:100%;margin-top:8px">Sign in</button><div class="hintbox">Sandbox: the code is <b>K7QM-4TXD</b>. In the real site it is emailed to you and expires in 10 minutes.</div>';}
   h+='<p class="small">Office of Rep. Calvin Callahan · Wisconsin State Assembly, District 35</p></div></div>';$('#root').innerHTML=h;
   if(stage!=='code'){$('#go').onclick=function(){var v=$('#em').value.trim().toLowerCase();var m=STAFF.filter(function(x){return(x.username+'@legis.wisconsin.gov')===v||(x.username+'@')===v;})[0];
     if(!m)return renderLogin('That email is not on the office list.',0,v);
     if(!ADMINS[m.id])return renderLogin('This email does not have access to this site.',0,v);
     renderLogin('', 'code', v);window.__who=m.id;};}
-  else{$('#vf').onclick=function(){if($('#cd').value.trim()!=='482913')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');renderLoading(render);};}
+  else{$('#vf').onclick=function(){if($('#cd').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()!=='K7QM4TXD')return renderLogin('That code is not right. Try again.','code');me=window.__who;try{sessionStorage.setItem('sbx.admin.me',me);}catch(e){}logit('Signed in');renderLoading(render);};}
 }
 
 function renderLoading(next){
