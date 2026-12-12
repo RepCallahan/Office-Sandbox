@@ -47,7 +47,7 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
     if(k==='cards') return function(){ var okf='id name desc start due dueComplete closed cover attachments members labels checklists url shortLink idList idShort dateLastActivity badges customFieldItems coordinates address locationName pos'.split(' '); for(var i=0;i<arguments.length;i++){ if(okf.indexOf(arguments[i])<0&&arguments[i]!=='all') return Promise.reject(new Error('bad field '+arguments[i])); } var d=function(n){var x=new Date(Date.now()+n*864e5);return x.toISOString();}; return Promise.resolve([
       {id:'sc1',name:'Finish January newsletter draft',closed:false,members:[{id:'m1'},{id:'m2'}],due:d(2),dueComplete:false,url:'https://trello.com/c/sc1',idList:'sl1'},
       {id:'sc2',name:'Call the district office about the parade',closed:false,members:[{id:'m1'}],due:d(-1),dueComplete:false,url:'https://trello.com/c/sc2',idList:'sl1'},
-      {id:'sc3',name:'Order new flags',closed:false,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc3',idList:'sl2'},
+      {id:'sc3',name:'Order new flags',closed:false,members:[{id:'m1'}],due:d(0).replace(/\.\d{3}Z$/,'.042Z'),dueComplete:false,url:'https://trello.com/c/sc3',idList:'sl2'},
       {id:'sc4',name:'Already finished card',closed:false,members:[{id:'m1'}],due:d(-3),dueComplete:true,url:'https://trello.com/c/sc4',idList:'sl1'},
       {id:'sc5',name:'In the Done list',closed:false,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc5',idList:'sl3'},
       {id:'sc6',name:'Assigned to Jordan only',closed:false,members:[{id:'m3'}],due:d(1),dueComplete:false,url:'https://trello.com/c/sc6',idList:'sl1'},

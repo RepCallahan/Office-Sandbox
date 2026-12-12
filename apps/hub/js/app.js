@@ -950,7 +950,7 @@ function completeCard(card) {
     if (!ok) throw new Error('not allowed');
     return Promise.resolve(rest.getToken());
   }).then(function (token) {
-    var q = 'dueComplete=true' + (card.due ? '' : '&due=' + encodeURIComponent(new Date().toISOString())); // Trello can only mark a card complete if it has a due date, so a card without one gets today as its due date
+    var q = 'dueComplete=true' + (card.due ? '' : '&due=' + encodeURIComponent(new Date().toISOString().replace(/\.\d{3}Z$/, '.042Z'))); // the .042 marks a due date the Hub added only so Trello can mark the card complete; it is never shown // Trello can only mark a card complete if it has a due date, so a card without one gets today as its due date
     return fetch('https://api.trello.com/1/cards/' + encodeURIComponent(card.id) + '?key=' + TRELLO_KEY + '&token=' + encodeURIComponent(token) + '&' + q, { method: 'PUT' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); });
   });
 }
@@ -971,7 +971,7 @@ function loadMyCards() {
       if (ids.indexOf(me.id) < 0) return;
       var ln = names[c.idList] || "";
       if (/^\s*(done|completed?|finished)\s*$/i.test(ln)) return;
-      out.push({ id: c.id, name: c.name || "Untitled card", due: c.due ? localDay(c.due) : "", list: ln, url: c.url || "" });
+      out.push({ id: c.id, name: c.name || "Untitled card", due: (c.due && !/\.042Z$/.test(c.due)) ? localDay(c.due) : "", list: ln, url: c.url || "" });
     });
     var before = JSON.stringify(myCards);
     myCards = out;
@@ -1004,7 +1004,8 @@ function myTodoItems() {
   myCards.forEach(function (c) {
     var bits = ["Trello card"];
     if (c.list) bits.push(c.list);
-    out.push({ kind: "card", key: "c" + c.id, title: c.name, sub: bits.join(" · "), overdue: false, done: false, card: c }); // due dates are not shown on cards in the to-do list
+    if (c.due) bits.push((isOverdue(c.due) ? "Overdue · " : "") + "Due " + fmtDue(c.due));
+    out.push({ kind: "card", key: "c" + c.id, title: c.name, sub: bits.join(" · "), overdue: isOverdue(c.due), done: false, card: c });
   });
   return out.filter(function (x) { return !x.done; }); // v18: done items leave your list
 }
