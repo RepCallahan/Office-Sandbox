@@ -1004,8 +1004,7 @@ function myTodoItems() {
   myCards.forEach(function (c) {
     var bits = ["Trello card"];
     if (c.list) bits.push(c.list);
-    if (c.due) bits.push((isOverdue(c.due) ? "Overdue · " : "") + "Due " + fmtDue(c.due));
-    out.push({ kind: "card", key: "c" + c.id, title: c.name, sub: bits.join(" · "), overdue: isOverdue(c.due), done: false, card: c });
+    out.push({ kind: "card", key: "c" + c.id, title: c.name, sub: bits.join(" · "), overdue: false, done: false, card: c }); // due dates are not shown on cards in the to-do list
   });
   return out.filter(function (x) { return !x.done; }); // v18: done items leave your list
 }
