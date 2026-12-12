@@ -53,6 +53,7 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
       {id:'sc6',name:'Assigned to Jordan only',closed:false,members:[{id:'m3'}],due:d(1),dueComplete:false,url:'https://trello.com/c/sc6',idList:'sl1'},
       {id:'sc7',name:'Archived card',closed:true,members:[{id:'m1'}],due:null,dueComplete:false,url:'https://trello.com/c/sc7',idList:'sl1'}]); };
     if(k==='lists') return function(){ return Promise.resolve([{id:'sl1',name:'This week'},{id:'sl2',name:'Later'},{id:'sl3',name:'Done'}]); };
+    if(k==='getRestApi') return function(){ return {isAuthorized:function(){return Promise.resolve(!!window.__auth);},authorize:function(){window.__auth=true;return Promise.resolve('tok');},getToken:function(){return Promise.resolve('tok123');}}; };
     if(k==='showCard') return function(id){ window.__shown=id; return Promise.resolve(); };
     if(k==='board') return function(){ return Promise.resolve({id:'sbxboard',name:'Sandbox board',members:window.__SBX_STAFF}); };
     if(k==='organization') return function(){ return Promise.resolve({id:'sbxorg'}); };
