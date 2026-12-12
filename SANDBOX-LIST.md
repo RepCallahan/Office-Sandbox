@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 11 | Administrator site (sandbox) | Pairing codes now look like the real ones (8 letters/digits, shown ABCD-1234) instead of 6 digits. Sign-in code is now 8 characters (sandbox code K7QM-4TXD) to match the real design | No, sandbox only. Matches the real Worker, see `claude/admin-site-design.md` | Done |
 | Dec 11 | Passwords, Hub, Budget | Old Trello storage-card wording: Passwords About text now says logins are kept in office storage; the Hub and Budget storage-card hints are hidden from the start | **LIVE Dec 11** in the real Office-Budget (PR 26), together with the Budget 96% change | Done |
 | Dec 11 | Budget | All usage bars (top summary, category list, overview groups) stay green and turn red at 96% used or more, or when over. Was 90%. The "nearly used" alert now says 96% | Yes, same number changes in the real Budget (app.js x4, budget.js x1) | Done in sandbox. **LIVE Dec 11** in the real Office-Budget (PR 26) |
 | Dec 11 | Callahan Office Administrator (sandbox) | Added the Wisconsin coat of arms (image sent by Calvin) to the sign-in card and the loading screen, with the capitol line drawing kept behind it | Yes, use the same seal on the real site | Done |
@@ -41,7 +42,7 @@ These are small, wording-level fixes found while using the sandbox. Check them o
 ## Admin site: what a real version needs
 The sandbox Admin site is a mock-up. A real one is a new build, not a small change. Needs:
 1. A new page hosted at its own address (for example on the Cloudflare Worker or its own Pages site), separate from the staff apps.
-2. Calvin-only sign-in: an emailed one-time code sent only to Calvin. The sandbox code (482913) is fake.
+2. Calvin-only sign-in: an emailed one-time code sent only to Calvin. The sandbox code (K7QM-4TXD) is fake. Real: 8 letters or digits, valid 10 minutes, 5 tries.
 3. New admin actions in the Worker `callahan-office`: change a staff email, create a pairing code, sign a phone out, revoke or restore access, remove a person's data from the boards, clear waiting items, read system health. The Worker source is not in GitHub, so back it up there first (see open items).
 4. Revoke must also stop pairing codes, notifications and email for that person. Remove data must keep budget totals unchanged and keep authored announcements.
 5. A permanent activity log (who did what, when) kept in the Worker, not on the page.
