@@ -10,6 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
+| Dec 12 | Office Hub (sandbox) | Every card on every board with the Hub switched on shows a clickable "Priority: None" on its back (default), or e.g. "High Priority" once set. Replaces the hide-when-unset change, because without it a card with no priority had no way to set one | **Yes, not live yet.** client.js in the real Office-Budget | Done in sandbox, waiting for Calvin's OK |
 | Dec 12 | Office Hub (sandbox) | Nothing shows on the back of the card when no priority is set (the Priority button still sets one) | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212q) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority on the back of the card also says "High Priority" etc. (no separate title), and "Priority not set" when empty | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212p) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority wording: chips and the card badge now say "High priority", "Medium priority", "Low priority" (was High, Medium, Low) | **LIVE Dec 12** in the real Office-Budget (v=20261212q) | Done |
