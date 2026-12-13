@@ -10,7 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
-| Dec 12 | Office Hub (sandbox) | Nothing shows on the back of the card when no priority is set (the Priority button still sets one) | **Yes, not live yet.** client.js in the real Office-Budget | Done in sandbox, waiting for Calvin's OK |
+| Dec 12 | Office Hub (sandbox) | Nothing shows on the back of the card when no priority is set (the Priority button still sets one) | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212q) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority on the back of the card also says "High Priority" etc. (no separate title), and "Priority not set" when empty | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212p) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority wording: chips and the card badge now say "High priority", "Medium priority", "Low priority" (was High, Medium, Low) | **LIVE Dec 12** in the real Office-Budget (v=20261212q) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority save retries: if Trello does not confirm the priority right after the card is made (the board may not know the new card for a few seconds), the Hub tries again up to 5 times, 1.8 seconds apart, then shows Trello's reason if it still fails | **LIVE Dec 12** in the real Office-Budget (v=20261212p). Real Trello behavior not yet confirmed | Done |
