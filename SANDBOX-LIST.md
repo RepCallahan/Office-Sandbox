@@ -10,7 +10,7 @@ Columns: Date | App | What changed in the sandbox | Needs a live update? | Statu
 
 | Date | App | What changed | Live update needed? | Status |
 |---|---|---|---|---|
-| Dec 12 | Office Hub (sandbox) | Card Priority button and menu are named "Office Priority". New list menu choice "Priority (High to Low)" sorts a list High, Medium, Low, then no priority (a one-time sort each time it is chosen, not automatic; needs the list-sorters capability on). Tested with pretend cards | **Yes, not live yet.** client.js in the real Office-Budget | Done in sandbox, waiting for Calvin's OK |
+| Dec 12 | Office Hub (sandbox) | Card Priority button and menu are named "Office Priority". New list menu choice "Priority (High to Low)" sorts a list High, Medium, Low, then no priority (a one-time sort each time it is chosen, not automatic; needs the list-sorters capability on). Tested with pretend cards | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212s) | Done |
 | Dec 12 | Office Hub (sandbox) | Every card on every board with the Hub switched on shows a clickable "Priority: None" on its back (default), or e.g. "High Priority" once set. Replaces the hide-when-unset change, because without it a card with no priority had no way to set one | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212r) | Done |
 | Dec 12 | Office Hub (sandbox) | Nothing shows on the back of the card when no priority is set (the Priority button still sets one) | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212q) | Done |
 | Dec 12 | Office Hub (sandbox) | Priority on the back of the card also says "High Priority" etc. (no separate title), and "Priority not set" when empty | **LIVE Dec 12** in the real Office-Budget (client.js v=20261212p) | Done |
