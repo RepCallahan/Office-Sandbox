@@ -939,7 +939,7 @@ function fmtDue(due) {
   return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 function isOverdue(due) { if (!due) return false; var t = new Date(); var ts = t.getFullYear() + '-' + ('0' + (t.getMonth() + 1)).slice(-2) + '-' + ('0' + t.getDate()).slice(-2); return due < ts; }
-/* v29: Trello cards assigned to the signed-in person show in their to-do list (read-only; they leave the list when completed or archived in Trello) */
+/* v29: Trello cards assigned to the signed-in person show in their to-do list (read-only; they leave the list when completed, archived or deleted in Trello) */
 var myCards = [];
 var doneListId = '';
 function trelloAuthed(rest) {
@@ -956,8 +956,8 @@ function reconcileCardTasks(raw, names) {
   var byId = {}; raw.forEach(function (c) { if (c && c.id) byId[c.id] = c; });
   var gone = [];
   mine.forEach(function (k) {
-    var c = byId[k.cardId]; if (!c) return;   // card not found (deleted or not loaded): leave the to-do alone
-    if (c.dueComplete) gone.push(k.cardId);   // only a card marked complete on the board
+    var c = byId[k.cardId];
+    if (!c || c.closed || c.dueComplete) gone.push(k.cardId);   // finished, archived or deleted on the board (completed cards get archived, so they no longer appear); an empty answer from Trello is ignored above
   });
   dropFinishedCardTasks(gone);
 }
@@ -1036,6 +1036,11 @@ function createTaskCard(task, prio) {
   }).then(function (c) {
     cardId = c.id;
     var steps = [];
+    var have = (c.idMembers || []).slice();   // Trello sometimes keeps only some of a list of people sent with a new card, so add anyone it missed one by one
+    (task.assignees || []).forEach(function (mid) {
+      if (have.indexOf(mid) >= 0) return;
+      steps.push(trelloApi(token, 'POST', 'cards/' + encodeURIComponent(cardId) + '/idMembers', { value: mid }).catch(function () { return trelloApi(token, 'POST', 'cards/' + encodeURIComponent(cardId) + '/idMembers', { value: mid }).catch(function () {}); }));
+    });
     if (tkUrl(task.url)) steps.push(trelloApi(token, 'POST', 'cards/' + encodeURIComponent(cardId) + '/attachments', { url: tkUrl(task.url), name: task.title }).catch(function () {}));
     if (prio) steps.push(savePriority(cardId, prio).then(function (r) { prioOk = r.ok; prioWhy = r.why; }));   // our own priority (shows as a badge on the card); retried because Trello can take a few seconds to know a card made through its back door
     return Promise.all(steps).then(function () { try { fetch('https://callahan-office.calvin-callahan.workers.dev/prio-sort', { method: 'POST', mode: 'no-cors', body: '{"ping":1}' }).catch(function () {}); } catch (e) {} return c; });   // the office server sorts the lists right away
