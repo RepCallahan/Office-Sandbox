@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Office Hub</title>
-    <link rel="stylesheet" href="./css/app.css?v=20261212c">
+    <link rel="stylesheet" href="./css/app.css?v=20261212g">
     <link rel="stylesheet" href="./css/timeoff.css?v=20261212c">
     <style>
       /* Loading screen: inline so it paints before any script or stylesheet loads. */
@@ -18,7 +18,7 @@
       @keyframes loader-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.96); opacity: .85; } }
       @media (prefers-reduced-motion: reduce) { #app-loader .loader-ring, #app-loader .loader-seal img { animation-duration: 3s; } }
     </style>
-    <script src="../../shim.js"></script>
+<script src="../../shim.js"></script>
   </head>
   <body>
     <div id="app-loader" role="status" aria-live="polite">
@@ -208,6 +208,12 @@
             <div class="error" id="pc8-error" role="alert"></div>
           </div>
           <div class="to-scope" id="to-ics-slot"></div>
+          <div class="card" id="sysadmin-card" data-admin-only hidden>
+            <h2>Callahan Office System Administrator</h2>
+            <p class="muted">Opens the system administrator in a new tab.</p>
+            <p class="muted small-note">If your browser cannot open new tabs, go to callahan-office.calvin-callahan.workers.dev/administrator</p>
+            <div class="row-actions"><button type="button" class="primary" id="sysadmin-open">Click here</button></div>
+          </div>
           <div class="card" id="to-admin-link-card" data-admin-only hidden>
             <h2>Time Off settings</h2>
             <p class="muted">Team, administrators, work schedules, policies, holidays, and notifications.</p>
@@ -227,7 +233,7 @@
             <p class="muted" id="app-refresh">Last refresh: not yet</p>
             <div id="cloud-error" class="error" role="alert"></div>
           </div>
-          <div class="card" data-admin-only>
+          <div class="card" id="doc-admin-card" data-admin-only>
             <h2>Document admin</h2>
             <p class="muted" id="admin-text"></p>
             <div class="row-actions" id="admin-actions"></div>
@@ -238,7 +244,7 @@
             <div id="staff-emails-list" class="staff-email-list"></div>
             <p class="muted" id="staff-emails-note">A new person on the board shows up with a blank email until you fill it in, or until they enter it the first time they open Office Hub.</p>
           </div>
-          <div class="card" data-admin-only>
+          <div class="card" id="about-card" data-admin-only>
             <h2>About</h2>
             <p class="muted" id="about-text">Documents open from their shared Drive links. This app keeps the titles, links, signatures, and announcements. Staff see only their own signature and acknowledgements. That is hidden from view, not encrypted.</p>
             <p class="muted">Version <span id="ver"></span></p>
@@ -396,8 +402,8 @@
           <div class="field"><label for="tk-due">Due date <span class="opt">(optional)</span></label><input id="tk-due" type="date"></div>
           <div class="field"><label for="tk-url">Link <span class="opt">(optional)</span></label><input id="tk-url" type="text" maxlength="300" inputmode="url" placeholder="https://..."></div>
         </div>
-        <div class="field"><label>Assign to</label><div class="tk-people" id="tk-people"></div></div>
         <div class="field" id="tk-prio-wrap"><label for="tk-prio">Priority <span class="opt">(optional, saved on the Trello card)</span></label><select id="tk-prio"><option value="">None</option><option value="High">High</option><option value="Medium">Medium</option><option value="Low">Low</option></select></div>
+        <div class="field"><label>Assign to</label><div class="tk-people" id="tk-people"></div></div>
         <div id="task-form-error" class="error" role="alert"></div>
         <div class="dialog-actions">
           <button type="button" class="ghost" id="tk-cancel">Cancel</button>
@@ -439,9 +445,9 @@
 
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-    <script src="./js/cloud.js?v=20261212c"></script>
-    <script src="./js/docs.js?v=20261212c"></script>
-    <script src="./js/timeoff.js?v=20261212c"></script>
-    <script src="./js/app.js?v=20261212i"></script>
+    <script src="./js/cloud.js?v=20261212d"></script>
+    <script src="./js/docs.js?v=20261212d"></script>
+    <script src="./js/timeoff.js?v=20261213a"></script>
+    <script src="./js/app.js?v=20261213c"></script>
   </body>
 </html>
