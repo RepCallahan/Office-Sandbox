@@ -30,7 +30,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--soft);border-col
 .nav .n{margin-left:auto;background:var(--navy);color:#fff;font-size:11.5px;border-radius:10px;padding:1px 7px}
 .who{margin-top:auto;border-top:1px solid var(--line);padding:12px 8px 4px;font-size:13px;color:var(--mute)}.who b{display:block;color:var(--ink);font-size:14px}
 .main{flex:1;overflow:auto;padding:22px 24px 60px}
-.wrap{max-width:1000px;margin:0 auto}
+.wrap{max-width:none;margin:0;padding-left:18px;padding-right:18px}
 h1.pt{margin:0 0 4px;font-size:24px;color:var(--navy)}.sub{color:var(--mute);margin:0 0 18px;line-height:1.45}
 .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:16px}
 .card h2{margin:0 0 10px;font-size:16px;color:var(--navy)}
@@ -160,7 +160,9 @@ function renderLoading(next){
   setTimeout(next,1700);
 }
 /* ---------- shell ---------- */
-var NAV=[['staff','People'],['phones','Phones'],['notif','Notifications'],['health','System health'],['audit','Activity log']];
+var NAV=[['staff','Staff'],['notif','Notifications'],['health','System health']];
+var STOPEN='',LOGALL={};
+var ROUTES=[['office@repcalvincallahan.com','m1'],['la@repcalvincallahan.com','m3'],['cof@repcalvincallahan.com','m2']];
 
 /* ---- Sandbox copy of the real "Wording of every message" editor (same code as the live Administrator; the sandbox only pretends to save) ---- */
 class MsgSrv {
@@ -315,6 +317,7 @@ function msgDraw(){var c=$("#msgs");if(!c)return;var h='<h1 class="pt" style="ma
 
 function render(){
   if(!me||!ADMINS[me])return renderLogin();
+  if(view==='audit')view='health';if(view==='phones')view='staff';
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
   var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMINISTRATOR</span><b>Callahan Office Administrator</b><small>Rep. Calvin Callahan</small></div>';
   NAV.forEach(function(n){var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
@@ -322,23 +325,37 @@ function render(){
   $('#root').innerHTML=h;
   document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
-  ({staff:pgStaff,phones:pgPhones,notif:pgNotif,health:pgHealth,audit:pgAudit})[view]();
+  ({staff:pgStaff,notif:pgNotif,health:pgHealth})[view]();
 }
 
 /* ---------- staff ---------- */
 function status(k){var s=S.staff[k];if(s.access==='revoked')return'<span class="pill bad">Access revoked</span>';if(s.pair)return'<span class="pill warn">Waiting to pair</span>';if(s.phone&&s.phone.signed)return'<span class="pill ok">Signed in on phone</span>';return'<span class="pill">Signed out</span>';}
 function pgStaff(){
-  var h='<h1 class="pt">People</h1><p class="sub">Manage who can get into the office tools. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search people" value="'+esc(q)+'">';
-  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Office email</th><th>Status</th><th></th></tr></thead><tbody>';
-  STAFF.forEach(function(m){var s=S.staff[m.id];if(q&&(m.name+s.email).toLowerCase().indexOf(q.toLowerCase())<0)return;var rv=s.access==='revoked';
-    h+='<tr class="'+(rv?'rev':'')+'"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+esc(m.name)+'</div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td><td><div class="tools">';
-    if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
-    else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
-      if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
-      if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
-    h+='</div></td></tr>';});
+  var h='<h1 class="pt">Staff</h1><p class="sub">Everyone on the board. Click a person to see their role addresses, phone and the actions for them. Changes take effect right away and are written to the activity log.</p><input class="search" id="q" type="text" placeholder="Search staff" value="'+esc(q)+'">';
+  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Office email</th><th>Status</th></tr></thead><tbody>';
+  STAFF.forEach(function(m){var s=S.staff[m.id];if(q&&(m.name+s.email).toLowerCase().indexOf(q.toLowerCase())<0)return;var rv=s.access==='revoked',open=STOPEN===m.id;
+    h+='<tr class="'+(rv?'rev':'')+'" data-tg="'+m.id+'" style="cursor:pointer"><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt=""><div>'+(open?'▾ ':'▸ ')+esc(m.name)+'</div></div></td><td>'+esc(s.email)+'</td><td>'+status(m.id)+'</td></tr>';
+    if(open){
+      var rt=ROUTES.filter(function(r){return r[1]===m.id;}),p=s.phone;
+      h+='<tr><td colspan="3" style="background:#f7f9fc"><div style="padding:6px 4px 12px"><b>Role addresses</b>';
+      h+=rt.length?'<ul class="list">'+rt.map(function(r){return'<li><span style="flex:1">'+esc(r[0])+'</span><button class="btn sm" data-rr="'+esc(r[0])+'">Remove</button></li>';}).join('')+'</ul>':'<p class="sub" style="margin:4px 0">None.</p>';
+      h+='<div style="display:flex;gap:8px;margin:6px 0 14px"><input id="ra" type="text" placeholder="newaddress@repcalvincallahan.com" style="max-width:320px"><button class="btn sm" data-ra="'+m.id+'">Add role address</button></div><b>Phone</b>';
+      if(s.access==='revoked')h+='<p class="sub" style="margin:4px 0">Access revoked.</p>';
+      else if(s.wiped||!p)h+='<p class="sub" style="margin:4px 0">Not paired yet'+(s.pair?' (code waiting, expires '+clock(s.pair.exp)+')':'')+'.</p>';
+      else h+='<p class="sub" style="margin:4px 0">'+esc(p.device)+' · App '+p.app+(parseFloat(p.app)<28?' · update available':'')+' · '+(p.signed?'signed in':'signed out')+' · last seen '+rel(p.seen)+' · notifications '+(p.push?'on':'off')+'</p>';
+      h+='<div class="tools" style="margin-top:8px">';
+      if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
+      else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
+        if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
+        if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
+      h+='</div></div></td></tr>';}
+  });
   h+='</tbody></table></div><p class="sub">Only you can sign in to this site, so you cannot be revoked here.</p>';
-  $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};bindActs();
+  $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};
+  document.querySelectorAll('[data-tg]').forEach(function(r){r.onclick=function(){STOPEN=STOPEN===r.dataset.tg?'':r.dataset.tg;pgStaff();};});
+  document.querySelectorAll('[data-rr]').forEach(function(b){b.onclick=function(){var a=b.dataset.rr;ROUTES=ROUTES.filter(function(r){return r[0]!==a;});logit('Removed role address '+a);toast('Removed');pgStaff();};});
+  document.querySelectorAll('[data-ra]').forEach(function(b){b.onclick=function(){var v=($('#ra').value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast('Enter a valid address');return;}ROUTES.push([v,b.dataset.ra]);logit('Added role address '+v+' for '+mem(b.dataset.ra).name);toast('Added');pgStaff();};});
+  bindActs();
 }
 function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
 function act(a,id){var m=mem(id),s=S.staff[id];
@@ -359,17 +376,6 @@ function act(a,id){var m=mem(id),s=S.staff[id];
     k2.onclick=function(){s.wiped=now();s.phone=null;logit('Removed the data for '+m.name+' from the boards');o6.remove();toast('Data removed for '+m.name);render();};}
 }
 
-/* ---------- phones ---------- */
-function pgPhones(){
-  var h='<h1 class="pt">Phones</h1><p class="sub">Who has the Office Hub app set up, whether they are signed in, and whether notifications reach them.</p><div class="card" style="padding:6px 14px"><table><thead><tr><th>Person</th><th>Phone</th><th>Signed in</th><th>Last seen</th><th>Notifications</th><th></th></tr></thead><tbody>';
-  STAFF.forEach(function(m){var s=S.staff[m.id],p=s.phone;if(s.wiped)return;
-    h+='<tr><td><div class="pp"><img class="av" src="'+m.avatarUrl+'" alt="">'+esc(m.name)+'</div></td>';
-    if(s.access==='revoked')h+='<td colspan="4"><span class="pill bad">Access revoked</span></td><td></td></tr>';
-    else if(!p)h+='<td colspan="4"><span class="pill warn">Not paired yet</span> '+(s.pair?'<span style="color:#5b6675;font-size:13px">code waiting, expires '+clock(s.pair.exp)+'</span>':'')+'</td><td><div class="tools"><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button></div></td></tr>';
-    else h+='<td>'+esc(p.device)+'<br><small style="color:#5b6675">App '+p.app+(parseFloat(p.app)<28?' · update available':'')+'</small></td><td>'+(p.signed?'<span class="pill ok">Yes</span>':'<span class="pill">No</span>')+'</td><td>'+rel(p.seen)+'</td><td>'+(p.push?'<span class="pill ok">On</span>':'<span class="pill warn">Off</span>')+'</td><td><div class="tools">'+(p.signed?'<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out</button>':'')+'</div></td></tr>';});
-  h+='</tbody></table></div>';$('#pg').innerHTML=h;bindActs();
-}
-
 /* ---------- system health ---------- */
 var checked=now();
 function pgHealth(){
@@ -388,7 +394,7 @@ function pgHealth(){
   h+='</div><div class="card"><h2>App versions</h2><table><tbody>';
   [['Office Budget','20261212i'],['Office Hub','20261212c'],['Office Passwords','20261212c'],['District Day planner','current'],['Phone app','28.0']].forEach(function(v){h+='<tr><td>'+v[0]+'</td><td style="text-align:right"><span class="pill navy">'+v[1]+'</span></td></tr>';});
   h+='</tbody></table></div><div class="card"><h2>Recent events</h2><ul class="list"><li><time>'+clock(ago(0.2))+'</time><span>Background job ran. Nothing to do.</span></li><li><time>'+clock(ago(1.5))+'</time><span>2 phones refreshed their data.</span></li><li><time>'+clock(ago(3))+'</time><span>Test email delivered to calvin@.</span></li><li><time>'+clock(ago(9))+'</time><span>Daily check finished. 0 errors.</span></li></ul></div>';
-  $('#pg').innerHTML=h;$('#rf').onclick=function(){checked=now();toast('Checked just now');pgHealth();};
+  h+='<div id="logsec"></div>';$('#pg').innerHTML=h;pgAudit();$('#rf').onclick=function(){checked=now();toast('Checked just now');pgHealth();};
   document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=b.dataset.clear,o=S.outbox.filter(function(x){return x.id===id;})[0];var d=dlg('<h3>Clear this waiting item?</h3><p><b>'+o.app+'</b>: '+o.note+'.</p><p>It will be dropped and will not be sent. This cannot be undone.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Clear item</button></div>');d.querySelector('#c').onclick=function(){d.remove();};d.querySelector('#ok').onclick=function(){S.outbox=S.outbox.filter(function(x){return x.id!==id;});logit('Cleared a waiting item ('+o.app+')');d.remove();toast('Cleared');render();};};});
 }
 
@@ -416,8 +422,8 @@ function mailIn(){return[
 function pst(s){var m={delivered:'ok',bounced:'bad',rejected:'bad',failed:'bad',waiting:'warn'};return'<span class="pill '+(m[s]||'')+'">'+({delivered:'Delivered',bounced:'Bounced',rejected:'Not delivered',failed:'Failed',waiting:'Waiting'}[s]||s)+'</span>';}
 function pgAudit(){
   var tabs=[['actions','Admin actions'],['addr','Email addresses'],['sent','Email sent'],['in','Email received']];
-  var h='<h1 class="pt">Activity log</h1><p class="sub">Everything that happens, in one place. Admin actions are recorded here. Email information is read live from Cloudflare. <button class="btn sm" id="rfm" style="margin-left:6px">Refresh</button></p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">'+tabs.map(function(t){return'<button class="btn sm'+(logTab===t[0]?' primary':'')+'" data-lt="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
-  if(logTab==='actions'){h+='<div class="card"><ul class="list">'+S.log.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul></div>';}
+  var h='<h1 class="pt" style="margin-top:28px">Activity log</h1><p class="sub">Everything that happens, in one place. Admin actions are recorded here. Email information is read live from Cloudflare. <button class="btn sm" id="rfm" style="margin-left:6px">Refresh</button></p><div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">'+tabs.map(function(t){return'<button class="btn sm'+(logTab===t[0]?' primary':'')+'" data-lt="'+t[0]+'">'+t[1]+'</button>';}).join('')+'</div>';
+  if(logTab==='actions'){var lg=LOGALL[logTab]?S.log:S.log.slice(0,20);h+='<div class="card"><ul class="list">'+lg.map(function(e){return'<li><time>'+clock(e.t)+'</time><span><b>'+esc(e.who)+'</b> · '+esc(e.what)+'</span></li>';}).join('')+'</ul>'+(S.log.length>20?'<button class="btn sm" data-fold="1" style="margin-top:8px">'+(LOGALL[logTab]?'▴ Show fewer':'▾ Show all '+S.log.length)+'</button>':'')+'</div>';}
   if(logTab==='addr'){
     var rows=STAFF.map(function(m){var s=S.staff[m.id],v=verAt(m.id);return{m:m,s:s,v:v};});
     var wait=rows.filter(function(r){return!r.v;}).length;
@@ -431,7 +437,8 @@ function pgAudit(){
   if(logTab==='in'){
     h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>When</th><th>From</th><th>Sent to</th><th>Forwarded to</th><th>Result</th></tr></thead><tbody>'+mailIn().map(function(x){return'<tr><td>'+clock(x.t)+'</td><td>'+esc(x.from)+'</td><td>'+x.alias+'repcalvincallahan.com</td><td>'+esc(x.to)+'</td><td>'+pst(x.status)+'<div style="font-size:12.5px;color:#5b6675;margin-top:3px">'+esc(x.note)+'</div></td></tr>';}).join('')+'</tbody></table></div>';
   }
-  $('#pg').innerHTML=h;
+  $('#logsec').innerHTML=h;
+  document.querySelectorAll('[data-fold]').forEach(function(b){b.onclick=function(){LOGALL[logTab]=!LOGALL[logTab];pgAudit();};});
   document.querySelectorAll('[data-lt]').forEach(function(b){b.onclick=function(){logTab=b.dataset.lt;pgAudit();};});
   var mf=$('#mf');if(mf){mf.value=mailFilter;mf.onchange=function(){mailFilter=mf.value;pgAudit();};}
   $('#rfm').onclick=function(){toast('Sandbox: this is made-up data. The real site reads Cloudflare live.');};
