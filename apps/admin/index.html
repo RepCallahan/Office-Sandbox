@@ -160,7 +160,159 @@ function renderLoading(next){
   setTimeout(next,1700);
 }
 /* ---------- shell ---------- */
-var NAV=[['staff','People'],['phones','Phones'],['health','System health'],['audit','Activity log']];
+var NAV=[['staff','People'],['phones','Phones'],['notif','Notifications'],['health','System health'],['audit','Activity log']];
+
+/* ---- Sandbox copy of the real "Wording of every message" editor (same code as the live Administrator; the sandbox only pretends to save) ---- */
+class MsgSrv {
+  /* ---- Wording of every message (Administrator > Notifications) ----
+     Each message below has fixed parts the office server fills in (names, dates, the announcement itself) and words around them that Calvin can change.
+     Changed wording is saved as meta admMsgTpl and applied at the two places messages leave the server: the email queue and the phone alert sender. */
+  admMsgCat() {
+    const D = "—", M = "·";
+    const ph = (id, name, when, title, rx, vars, body, sample) => ({ id, kind: "phone", name, when, title, rx, vars, def: { title, body }, sample, fields: [{ k: "title", label: "Title", rows: 1, max: 60 }, { k: "body", label: "Message", rows: 3, max: 240 }] });
+    const em = (id, name, when, srx, vars, def, fields, sample) => ({ id, kind: "email", name, when, srx, vars, def, sample, fields });
+    const SUB = { k: "subject", label: "Subject", rows: 1, max: 150 };
+    return [
+      em("announce", "Announcement email", "An announcement is sent to staff by email.", "^Office Announcement: (?!Updated: )([\\s\\S]*)$", [["title", "the announcement's title"]], { subject: "Office Announcement: {title}", intro: "", footer: "" }, [SUB, { k: "intro", label: "Words above the announcement (optional)", rows: 3, max: 600 }, { k: "footer", label: "Words below the announcement (optional)", rows: 3, max: 600 }], { title: "Office closed Friday" }),
+      em("announce_upd", "Announcement updated email", "An announcement is changed and staff are emailed again.", "^Office Announcement: Updated: ([\\s\\S]*)$", [["title", "the announcement's title"]], { subject: "Office Announcement: Updated: {title}", intro: "", footer: "" }, [SUB, { k: "intro", label: "Words above the announcement (optional)", rows: 3, max: 600 }, { k: "footer", label: "Words below the announcement (optional)", rows: 3, max: 600 }], { title: "Office closed Friday" }),
+      em("budget", "Budget update email", "The monthly budget email.", "^Office Budget: ([\\s\\S]*)$", [["month", "the month it covers"]], { subject: "Office Budget: {month}", intro: "", footer: "" }, [SUB, { k: "intro", label: "Words above the budget (optional)", rows: 3, max: 600 }, { k: "footer", label: "Words below the budget (optional)", rows: 3, max: 600 }], { month: "October 2026" }),
+      em("signin", "Administrator sign-in code email", "You ask to sign in to this site. Keep {code} in the message or you could not sign in.", "^Your Callahan Office System Administrator sign-in code$", [["code", "your 8-character sign-in code"]], { subject: "Your Callahan Office System Administrator sign-in code", body: "Your sign-in code is {code}\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email." }, [SUB, { k: "body", label: "Message", rows: 5, max: 600 }], { code: "K7QM-4TXD" }),
+      em("admin_test", "Test email (from People)", "You tap Send test email for a person on the People page.", "^Callahan Office Trello test email$", [], { subject: "Callahan Office Trello test email", body: "This is a test email from the Callahan Office Trello.\n\nIf you can read this email, it is reaching you. No action is needed." }, [SUB, { k: "body", label: "Message", rows: 5, max: 600 }], {}),
+      em("hub_test", "Office Hub test email", "The Office Hub sends itself a test email.", "^Office Hub test email$", [], { subject: "Office Hub test email", body: "This is a test email from the Office Hub (Cloudflare)." }, [SUB, { k: "body", label: "Message", rows: 5, max: 600 }], {}),
+      ph("ann_new", "New announcement", "Staff are told about a new announcement.", "New announcement", "^([\\s\\S]*?)(?: — ([\\s\\S]*))?$", [["title", "the announcement's title"], ["message", "the announcement's message"]], "{title} " + D + " {message}", { title: "Office closed Friday", message: "Please read the details." }),
+      ph("ann_upd", "Announcement updated", "An announcement is changed.", "Announcement updated", "^([\\s\\S]*?)(?: — ([\\s\\S]*))?$", [["title", "the announcement's title"], ["message", "the announcement's message"]], "{title} " + D + " {message}", { title: "Office closed Friday", message: "Please read the details." }),
+      ph("ack", "Please read", "A reminder to read and confirm an announcement.", "Please read", "^([\\s\\S]*?) — tap to read and confirm\\.$", [["title", "the announcement's title"]], "{title} " + D + " tap to read and confirm.", { title: "Office closed Friday" }),
+      ph("to_req", "Time off request", "An approver is asked to approve a request.", "Time off request", "^([\\s\\S]*?) · ([\\s\\S]*)$", [["who", "who asked"], ["when", "the dates"]], "{who} " + M + " {when}", { who: "Jordan Lee", when: "Mon, Jan 5" }),
+      ph("to_added", "Time off added", "An admin enters time off for someone.", "Time off added", "^([\\s\\S]*?) added ([\\s\\S]*?) for you · ([\\s\\S]*)$", [["by", "who entered it"], ["policy", "the kind of time off"], ["when", "the dates"]], "{by} added {policy} for you " + M + " {when}", { by: "The office", policy: "vacation", when: "Mon, Jan 5" }),
+      ph("to_approved", "Time off approved", "A request is approved.", "Time off approved", "^Your request for ([\\s\\S]*) was approved\\.$", [["when", "the dates"]], "Your request for {when} was approved.", { when: "Mon, Jan 5" }),
+      ph("to_denied", "Time off not approved", "A request is not approved. {note} is the approver's note, with the word Note in front, or blank.", "Time off not approved", "^Your request for ([\\s\\S]*?) was not approved\\.(?: (Note: [\\s\\S]*))?$", [["when", "the dates"], ["note", "the approver's note (blank if none)"]], "Your request for {when} was not approved. {note}", { when: "Mon, Jan 5", note: "Note: Busy week." }),
+      ph("to_changed", "Time off changed", "An admin changes someone's time off.", "Time off changed", "^([\\s\\S]*?) changed your ([\\s\\S]*?) · now ([\\s\\S]*)$", [["by", "who changed it"], ["policy", "the kind of time off"], ["when", "the new dates"]], "{by} changed your {policy} " + M + " now {when}", { by: "The office", policy: "vacation", when: "Tue, Jan 6" }),
+      ph("to_deleted", "Time off deleted", "An admin deletes someone's time off.", "Time off deleted", "^([\\s\\S]*?) deleted your ([\\s\\S]*?) for ([\\s\\S]*)\\.$", [["by", "who deleted it"], ["policy", "the kind of time off"], ["when", "the dates"]], "{by} deleted your {policy} for {when}.", { by: "The office", policy: "vacation", when: "Mon, Jan 5" }),
+      ph("to_tomorrow", "Time off tomorrow", "A reminder the day before someone is off.", "Time off tomorrow", "^Reminder: you are ([\\s\\S]*?) tomorrow, ([\\s\\S]*)\\.$", [["what", "the kind of time off"], ["day", "the day"]], "Reminder: you are {what} tomorrow, {day}.", { what: "on vacation", day: "Mon, Jan 5" }),
+      ph("out_tomorrow", "Out tomorrow", "Tells approvers who is out tomorrow.", "Out tomorrow", "^([\\s\\S]*?) · ([\\s\\S]*)$", [["day", "the day"], ["list", "who is out"]], "{day} " + M + " {list}", { day: "Mon, Jan 5", list: "Jordan Lee (vacation)" }),
+      ph("comp_earned", "Comp time earned", "Someone enters comp time for approval.", "Comp time earned", "^([\\s\\S]*?) · ([\\s\\S]*?) on ([\\s\\S]*)$", [["who", "who earned it"], ["amt", "the hours"], ["date", "the date"]], "{who} " + M + " {amt} on {date}", { who: "Jordan Lee", amt: "2 hrs", date: "Jan 5" }),
+      ph("comp_approved", "Comp time approved", "Comp time is approved.", "Comp time approved", "^([\\s\\S]*?) on ([\\s\\S]*?) was added to your comp time\\.$", [["amt", "the hours"], ["date", "the date"]], "{amt} on {date} was added to your comp time.", { amt: "2 hrs", date: "Jan 5" }),
+      ph("comp_denied", "Comp time not approved", "Comp time is not approved. {note} is the approver's note, with the word Note in front, or blank.", "Comp time not approved", "^([\\s\\S]*?) on ([\\s\\S]*?) was not approved\\.(?: (Note: [\\s\\S]*))?$", [["amt", "the hours"], ["date", "the date"], ["note", "the approver's note (blank if none)"]], "{amt} on {date} was not approved. {note}", { amt: "2 hrs", date: "Jan 5", note: "" }),
+      ph("test", "Test notification", "You send a test notification to a phone.", "Test notification", "^[\\s\\S]*$", [], "Notifications are working on this phone.", {})
+    ];
+  }
+  admMsgFill(t, v) {
+    return String(t == null ? "" : t).replace(/\{(\w+)\}/g, (m, k) => Object.prototype.hasOwnProperty.call(v, k) ? String(v[k]) : m).replace(/[ \t]+$/gm, "").replace(/\s*[—·]\s*$/, "").replace(/\s+$/, "");
+  }
+  admTplLoad() {
+    let o = {};
+    try { o = JSON.parse(this.meta("admMsgTpl", "{}") || "{}") || {}; } catch (e) { o = {}; }
+    globalThis.__admTpl = o;
+    const cat = this.admMsgCat(), self = this;
+    const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const vars = (rx, text, names) => {
+      const m = new RegExp(rx).exec(String(text || ""));
+      if (!m) return null;
+      const v = {};
+      names.forEach((n, i) => { v[n[0]] = m[i + 1] == null ? "" : m[i + 1]; });
+      return v;
+    };
+    globalThis.__admApply = {
+      push(title, body) {
+        const T = globalThis.__admTpl || {};
+        for (const e of cat) {
+          if (e.kind !== "phone" || e.title !== title || !T[e.id]) continue;
+          const ov = T[e.id], out = { title: String(title), body: String(body) };
+          if (typeof ov.title === "string" && ov.title) out.title = ov.title;
+          if (typeof ov.body === "string" && ov.body) {
+            const v = e.vars.length ? vars(e.rx, body, e.vars) : {};
+            if (v) { const b = self.admMsgFill(ov.body, v); if (b) out.body = b; }
+          }
+          return out;
+        }
+        return null;
+      },
+      mail(r) {
+        const T = globalThis.__admTpl || {};
+        const subj = String(r && r.subject || "");
+        for (const e of cat) {
+          if (e.kind !== "email" || !T[e.id]) continue;
+          const v = vars(e.srx, subj, e.vars);
+          if (!v) continue;
+          const ov = T[e.id], out = Object.assign({}, r);
+          if (e.id === "signin") { const c = /sign-in code is (\S+)/.exec(String(r.text || "")); v.code = c ? c[1] : ""; if (!v.code) return r; }
+          if (typeof ov.subject === "string" && ov.subject) out.subject = self.admMsgFill(ov.subject, v) || subj;
+          if (typeof ov.body === "string" && ov.body && e.def.body !== undefined) { out.text = self.admMsgFill(ov.body, v); out.html = ""; delete out.htmlBody; }
+          const intro = typeof ov.intro === "string" ? self.admMsgFill(ov.intro, v) : "", foot = typeof ov.footer === "string" ? self.admMsgFill(ov.footer, v) : "";
+          if (intro || foot) {
+            const para = (t) => '<p style="margin:0 0 14px;font-family:Arial,sans-serif;font-size:15px;color:#1b2430">' + esc(t).replace(/\n/g, "<br>") + "</p>";
+            if (typeof out.text === "string" || out.text == null) out.text = (intro ? intro + "\n\n" : "") + String(out.text || "") + (foot ? "\n\n" + foot : "");
+            const hk = out.html ? "html" : out.htmlBody ? "htmlBody" : "";
+            if (hk) {
+              let h = String(out[hk]);
+              if (intro) h = /<body[^>]*>/i.test(h) ? h.replace(/<body[^>]*>/i, (m) => m + para(intro)) : para(intro) + h;
+              if (foot) h = /<\/body>/i.test(h) ? h.replace(/<\/body>/i, para(foot) + "</body>") : h + para(foot);
+              out[hk] = h;
+            }
+          }
+          return out;
+        }
+        return r;
+      }
+    };
+  }
+  admMsgGet() {
+    if (!globalThis.__admApply) this.admTplLoad();
+    const T = globalThis.__admTpl || {};
+    return { ok: true, items: this.admMsgCat().map((e) => ({ id: e.id, kind: e.kind, name: e.name, when: e.when, vars: e.vars, fields: e.fields, def: e.def, sample: e.sample, cur: T[e.id] || null })) };
+  }
+  admMsgSet(b) {
+    b = b && typeof b === "object" ? b : {};
+    const e = this.admMsgCat().filter((x) => x.id === String(b.id || ""))[0];
+    if (!e) return { ok: false, code: "BAD_REQUEST" };
+    const vals = b.vals && typeof b.vals === "object" ? b.vals : {};
+    const allowed = e.vars.map((x) => x[0]);
+    const out = {};
+    for (const f of e.fields) {
+      let s = vals[f.k];
+      if (typeof s !== "string") continue;
+      s = s.replace(/\r/g, "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, "");
+      if (f.rows === 1) s = s.replace(/\n+/g, " ");
+      s = s.slice(0, f.max).replace(/^\s+|\s+$/g, "");
+      if (!s && f.k !== "intro" && f.k !== "footer") return { ok: false, code: "EMPTY", field: f.label };
+      const bad = (s.match(/\{(\w+)\}/g) || []).map((x) => x.slice(1, -1)).filter((n) => allowed.indexOf(n) < 0)[0];
+      if (bad) return { ok: false, code: "BAD_PLACEHOLDER", name: bad, allowed };
+      if (e.id === "signin" && f.k === "body" && s.indexOf("{code}") < 0) return { ok: false, code: "NEED_CODE" };
+      if (s !== (e.def[f.k] || "")) out[f.k] = s;
+    }
+    const T = Object.assign({}, globalThis.__admTpl || {});
+    if (Object.keys(out).length) T[e.id] = out; else delete T[e.id];
+    this.setMeta("admMsgTpl", JSON.stringify(T));
+    globalThis.__admTpl = T;
+    this.admLog("Changed the wording of: " + e.name);
+    return { ok: true };
+  }
+  admMsgReset(id) {
+    const e = this.admMsgCat().filter((x) => x.id === String(id || ""))[0];
+    if (!e) return { ok: false, code: "BAD_REQUEST" };
+    const T = Object.assign({}, globalThis.__admTpl || {});
+    delete T[e.id];
+    this.setMeta("admMsgTpl", JSON.stringify(T));
+    globalThis.__admTpl = T;
+    this.admLog("Put the original wording back for: " + e.name);
+    return { ok: true };
+  }
+
+
+}
+var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
+function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
+function pgNotif(){$('#pg').innerHTML='<h1 class="pt">Notifications</h1><p class="sub">Practice copy. In the real Administrator this page also has the phone alert settings and the 21 Time Off emails. Nothing is sent from the sandbox.</p><div id="msgs"></div>';msgDraw();if(!MSG)msgLoad();}
+var MSG=null,MSGB=false,MSGOPEN="";
+function msgLoad(){if(MSGB)return;MSGB=true;post("/adm/msg-get").then(function(j){MSGB=false;MSG=j;if(view==="notif")msgDraw()},function(){MSGB=false;MSG={ok:false,code:"network"};if(view==="notif")msgDraw()})}
+function msgFill(t,v){return String(t==null?"":t).replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(v,k)?v[k]:m}).replace(/[ \t]+$/gm,"").replace(/\s*[—·]\s*$/,"").replace(/\s+$/,"")}
+function msgVal(it,k){return it.cur&&typeof it.cur[k]==="string"?it.cur[k]:(it.def[k]||"")}
+function msgPrev(it,vals){var v=it.sample||{},h="";if(it.kind==="phone"){h='<div style="background:#f3f5f8;border:1px solid #dde3ea;border-radius:12px;padding:10px 12px;max-width:340px"><div style="font-size:12px;color:#5b6675">OFFICE · now</div><b>'+esc(msgFill(vals.title,v))+'</b><div>'+esc(msgFill(vals.body,v)).replace(/\n/g,"<br>")+'</div></div>'}else{h='<div style="background:#f3f5f8;border:1px solid #dde3ea;border-radius:12px;padding:10px 12px"><div style="font-size:12px;color:#5b6675">Subject</div><b>'+esc(msgFill(vals.subject,v))+'</b>';if(vals.body!==undefined)h+='<div style="margin-top:8px">'+esc(msgFill(vals.body,v)).replace(/\n/g,"<br>")+'</div>';else{if(vals.intro)h+='<div style="margin-top:8px">'+esc(msgFill(vals.intro,v)).replace(/\n/g,"<br>")+'</div>';h+='<div style="margin:8px 0;padding:8px;border:1px dashed #b9c3d0;color:#5b6675;border-radius:8px">The real item shows here, exactly as it is.</div>';if(vals.footer)h+='<div>'+esc(msgFill(vals.footer,v)).replace(/\n/g,"<br>")+'</div>'}h+='</div>'}return h}
+function msgForm(it){var h='<div style="margin-top:12px">';it.fields.forEach(function(f){h+='<label style="display:block;font-weight:600;margin:10px 0 4px">'+esc(f.label)+'</label>'+(f.rows===1?'<input data-mf="'+f.k+'" maxlength="'+f.max+'" value="'+esc(msgVal(it,f.k))+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cfd6df;border-radius:8px">':'<textarea data-mf="'+f.k+'" maxlength="'+f.max+'" rows="'+f.rows+'" style="width:100%;box-sizing:border-box;font-size:16px;padding:8px;border:1px solid #cfd6df;border-radius:8px;font-family:inherit">'+esc(msgVal(it,f.k))+'</textarea>')});if(it.vars.length)h+='<p class="sub" style="margin:10px 0 4px">Filled in automatically. Type these exactly, with the braces:</p><div>'+it.vars.map(function(x){return'<span class="pill" style="margin:0 6px 6px 0" title="'+esc(x[1])+'">{'+esc(x[0])+'}</span> <span class="sub" style="margin-right:10px">'+esc(x[1])+'</span>'}).join("")+'</div>';h+='<p class="sub" style="margin:12px 0 4px">What it will look like</p><div id="mp">'+msgPrev(it,msgRead(it))+'</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn primary" id="ms">Save</button><button class="btn" id="mx">Cancel</button>'+(it.cur?'<button class="btn" id="mr">Put the original back</button>':'')+'</div></div>';return h}
+function msgRead(it){var o={};[].forEach.call(document.querySelectorAll("[data-mf]"),function(e){o[e.dataset.mf]=e.value});it.fields.forEach(function(f){if(o[f.k]===undefined)o[f.k]=msgVal(it,f.k)});return o}
+function msgErr(j){var m={BAD_PLACEHOLDER:'"{'+(j.name||"")+'}" is not one of the fill-in items for this message. Use only: '+(j.allowed||[]).map(function(x){return"{"+x+"}"}).join(", ")+".",NEED_CODE:"The message must keep {code}, or you could not sign in.",EMPTY:(j.field||"A box")+" cannot be empty."};return m[j.code]||"Could not save ("+(j.code||"error")+")."}
+function msgDraw(){var c=$("#msgs");if(!c)return;var h='<h1 class="pt" style="margin-top:28px">Wording of every message</h1><p class="sub">Change what each email and phone alert says. Anything in {braces} is filled in automatically from the real item (names, dates, the announcement itself), so you only change the words around it. The 21 Time Off emails are edited above.</p>';if(!MSG){c.innerHTML=h+'<div class="card">Loading...</div>';return}if(MSG.ok===false){c.innerHTML=h+'<div class="card">Could not load the message wording ('+esc(MSG.code||"error")+').</div>';return}[["email","Emails"],["phone","Phone alerts"]].forEach(function(g){h+='<h2 style="margin:18px 0 8px">'+g[1]+'</h2>';MSG.items.filter(function(i){return i.kind===g[0]}).forEach(function(it){var open=MSGOPEN===it.id;h+='<div class="card" data-mc="'+it.id+'"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div style="flex:1;min-width:200px"><b>'+esc(it.name)+'</b> '+(it.cur?'<span class="pill ok">Changed</span>':'')+'<div class="sub" style="margin:2px 0 0">'+esc(it.when)+'</div></div>'+(open?'':'<button class="btn sm" data-me="'+it.id+'">Edit</button>')+'</div>'+(open?msgForm(it):"")+'</div>'});});c.innerHTML=h;[].forEach.call(c.querySelectorAll("[data-me]"),function(b){b.onclick=function(){MSGOPEN=b.dataset.me;msgDraw()}});if(MSGOPEN){var it=MSG.items.filter(function(i){return i.id===MSGOPEN})[0];if(it){var up=function(){var p=$("#mp");if(p)p.innerHTML=msgPrev(it,msgRead(it))};[].forEach.call(c.querySelectorAll("[data-mf]"),function(e){e.oninput=up});$("#mx").onclick=function(){MSGOPEN="";msgDraw()};$("#ms").onclick=function(){var b=this;b.disabled=true;post("/adm/msg-set",{id:it.id,vals:msgRead(it)}).then(function(j){b.disabled=false;if(!j.ok){toast(msgErr(j));return}toast("Saved");MSGOPEN="";MSG=null;msgDraw();msgLoad()})};var r=$("#mr");if(r)r.onclick=function(){r.disabled=true;post("/adm/msg-reset",{id:it.id}).then(function(j){toast(j.ok?"Original wording is back":"Could not reset");MSGOPEN="";MSG=null;msgDraw();msgLoad()})}}}}
+
 function render(){
   if(!me||!ADMINS[me])return renderLogin();
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
@@ -170,7 +322,7 @@ function render(){
   $('#root').innerHTML=h;
   document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
-  ({staff:pgStaff,phones:pgPhones,health:pgHealth,audit:pgAudit})[view]();
+  ({staff:pgStaff,phones:pgPhones,notif:pgNotif,health:pgHealth,audit:pgAudit})[view]();
 }
 
 /* ---------- staff ---------- */
