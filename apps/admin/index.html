@@ -304,7 +304,14 @@ class MsgSrv {
 }
 var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
 function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
-function pgNotif(){$('#pg').innerHTML='<h1 class="pt">Notifications</h1><p class="sub">Practice copy. In the real Administrator this page also has the phone alert settings and the 21 Time Off emails. Nothing is sent from the sandbox.</p><div id="msgs"></div>';msgDraw();if(!MSG)msgLoad();}
+var ALSB=false;
+function pgNotif(){pgNotif0();var pg=$('#pg'),a=document.createElement('div');a.id='alerts';pg.insertBefore(a,pg.children[2]||null);alertDraw();}
+function alertDraw(){var c=$('#alerts');if(!c)return;
+  c.innerHTML='<h2 class="pt" style="font-size:20px;margin-top:6px">Problem alerts</h2><p class="sub">Get a phone alert on a device the first time an office app reports a new problem. Only devices you turn this on for get them. Staff never get or see these. (Practice only in the sandbox: no real alert is sent.)</p><div class="card"><p style="margin:0 0 10px">'+(ALSB?'<span class="pill ok">On for this device</span>':'<span class="pill">Off for this device</span>')+' <span class="sub" style="margin:0 0 0 8px">'+(ALSB?1:0)+' device'+(ALSB?'':'s')+' will get alerts.</span></p><div class="tools">'+(ALSB?'<button class="btn sm" id="alt">Send test alert</button><button class="btn sm danger" id="alx">Turn off on this device</button>':'<button class="btn sm primary" id="alo">Turn on for this device</button>')+'</div></div>';
+  var o=$('#alo');if(o)o.onclick=function(){ALSB=true;logit('Turned on problem alerts for a device');toast('Problem alerts are on for this device (practice)');alertDraw();};
+  var x=$('#alx');if(x)x.onclick=function(){ALSB=false;logit('Turned off problem alerts for a device');toast('Turned off on this device');alertDraw();};
+  var t=$('#alt');if(t)t.onclick=function(){toast('Test alert sent (practice)');};}
+function pgNotif0(){$('#pg').innerHTML='<h1 class="pt">Notifications</h1><p class="sub">Practice copy. In the real Administrator this page also has the phone alert settings and the 21 Time Off emails. Nothing is sent from the sandbox.</p><div id="msgs"></div>';msgDraw();if(!MSG)msgLoad();}
 var MSG=null,MSGB=false,MSGOPEN="";
 function msgLoad(){if(MSGB)return;MSGB=true;post("/adm/msg-get").then(function(j){MSGB=false;MSG=j;if(view==="notif")msgDraw()},function(){MSGB=false;MSG={ok:false,code:"network"};if(view==="notif")msgDraw()})}
 function msgFill(t,v){return String(t==null?"":t).replace(/\{(\w+)\}/g,function(m,k){return Object.prototype.hasOwnProperty.call(v,k)?v[k]:m}).replace(/[ \t]+$/gm,"").replace(/\s*[—·]\s*$/,"").replace(/\s+$/,"")}
