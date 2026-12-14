@@ -90,7 +90,7 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
   var rf=window.fetch;
   window.fetch=function(u,o){
     var s=String(u&&u.url||u);
-    if(s.indexOf(W)>-1||s.indexOf('trellocdn')>-1){
+    if(s.indexOf(W)>-1||s.indexOf('office.repcalvincallahan.com')>-1||s.indexOf('trellocdn')>-1){
       window.__mock=(window.__mock||[]);
       var body=o&&o.body; try{window.__mock.push(String(body).slice(0,120));}catch(e){}
       var pl={}; try{pl=JSON.parse(String(body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
@@ -103,5 +103,5 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
     return rf.apply(this,arguments);
   };
   var rx=XMLHttpRequest.prototype.open;
-  XMLHttpRequest.prototype.open=function(m,u){ if(String(u).indexOf(W)>-1){arguments[1]='data:application/json,{"ok":true,"sandbox":true}';arguments[0]='GET';} return rx.apply(this,arguments); };
+  XMLHttpRequest.prototype.open=function(m,u){ if(String(u).indexOf(W)>-1||String(u).indexOf('office.repcalvincallahan.com')>-1){arguments[1]='data:application/json,{"ok":true,"sandbox":true}';arguments[0]='GET';} return rx.apply(this,arguments); };
 })();
