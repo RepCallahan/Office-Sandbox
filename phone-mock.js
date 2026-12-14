@@ -56,7 +56,7 @@
   }
   window.fetch=function(u,o){
     var s=String(u&&u.url||u);
-    if(s.indexOf(W)>-1){
+    if(s.indexOf(W)>-1||s.indexOf('office.repcalvincallahan.com')>-1){
       var p={}; try{p=JSON.parse(String(o.body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
       (window.__mock=window.__mock||[]).push(p.a);
       return Promise.resolve(new Response(JSON.stringify(reply(p)),{status:200}));
