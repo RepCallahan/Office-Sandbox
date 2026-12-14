@@ -400,10 +400,10 @@ function pgHealth(){
 
 /* ---------- problems reported ---------- */
 function pgProblems(){
-  var R=[{last:ago(0.4),n:3,kind:'network',app:'documents/documents.html',who:'Jordan Lee',msg:'TypeError: Failed to fetch',d:'Chrome/Win · Charter Communications · Madison · v20261214b · nocors fail, cors fail'},
-         {last:ago(5),n:1,kind:'error',app:'Office Hub',who:'Sam Ortiz',msg:'Uncaught TypeError: Cannot read properties of undefined',d:'Chrome/Mac · app.js:812 · v20261214b'}];
+  var R=[{last:ago(0.4),n:3,kind:'network',app:'documents/documents.html',who:'Jordan Lee',msg:'TypeError: Failed to fetch',d:'Chrome/Win · Charter Communications · Madison · v20261214c · nocors fail, cors fail'},
+         {last:ago(5),n:1,kind:'error',app:'Office Hub',who:'Sam Ortiz',msg:'Uncaught TypeError: Cannot read properties of undefined',d:'Chrome/Mac · app.js:812 · v20261214c'}];
   var h='<h2 class="pt" style="font-size:20px;margin-top:26px">Problems reported</h2><p class="sub">Quiet reports from the office apps when something goes wrong, so it can be fixed. Staff never see these. The same problem is counted, not repeated. (Made-up examples in the sandbox.)</p>';
-  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Last seen</th><th>App</th><th>What happened</th><th>Times</th><th>Who</th></tr></thead><tbody>'+R.map(function(r){return'<tr><td>'+clock(r.last)+'</td><td>'+esc(r.app)+'<div class="sub" style="margin:2px 0 0">'+r.kind+'</div></td><td>'+esc(r.msg)+'<div class="sub" style="margin:2px 0 0">'+esc(r.d)+'</div></td><td>'+r.n+'</td><td>'+esc(r.who)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Last seen</th><th>App</th><th>What happened</th><th>Times</th><th>Who</th></tr></thead><tbody>'+R.map(function(r){return'<tr><td>'+clock(r.last)+'</td><td>'+esc(r.app)+'<div class="sub" style="margin:2px 0 0">'+r.kind+'</div></td><td>'+esc(r.msg)+'<div class="sub" style="margin:2px 0 0">'+esc(r.d)+'</div><details style="margin-top:4px"><summary style="cursor:pointer;font-size:12.5px">Full details</summary><div style="font-size:12.5px;margin-top:4px">diag: server cors FAIL 5ms | github ok 90ms | trello ok 120ms | control ok 80ms<br>crumbs: 2s call get &gt; 2s get FAILED to connect<br>st: frame=in frame, vis=visible, conn=4g</div></details></td><td>'+r.n+'</td><td>'+esc(r.who)+'</td></tr>';}).join('')+'</tbody></table></div>';
   $('#probsec').innerHTML=h;
 }
 /* ---------- activity log ---------- */
