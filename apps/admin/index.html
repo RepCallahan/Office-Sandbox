@@ -394,10 +394,18 @@ function pgHealth(){
   h+='</div><div class="card"><h2>App versions</h2><table><tbody>';
   [['Office Budget','20261212i'],['Office Hub','20261212c'],['Office Passwords','20261212c'],['District Day planner','current'],['Phone app','28.0']].forEach(function(v){h+='<tr><td>'+v[0]+'</td><td style="text-align:right"><span class="pill navy">'+v[1]+'</span></td></tr>';});
   h+='</tbody></table></div><div class="card"><h2>Recent events</h2><ul class="list"><li><time>'+clock(ago(0.2))+'</time><span>Background job ran. Nothing to do.</span></li><li><time>'+clock(ago(1.5))+'</time><span>2 phones refreshed their data.</span></li><li><time>'+clock(ago(3))+'</time><span>Test email delivered to calvin@.</span></li><li><time>'+clock(ago(9))+'</time><span>Daily check finished. 0 errors.</span></li></ul></div>';
-  h+='<div id="logsec"></div>';$('#pg').innerHTML=h;pgAudit();$('#rf').onclick=function(){checked=now();toast('Checked just now');pgHealth();};
+  h+='<div id="probsec"></div><div id="logsec"></div>';$('#pg').innerHTML=h;pgProblems();pgAudit();$('#rf').onclick=function(){checked=now();toast('Checked just now');pgHealth();};
   document.querySelectorAll('[data-clear]').forEach(function(b){b.onclick=function(){var id=b.dataset.clear,o=S.outbox.filter(function(x){return x.id===id;})[0];var d=dlg('<h3>Clear this waiting item?</h3><p><b>'+o.app+'</b>: '+o.note+'.</p><p>It will be dropped and will not be sent. This cannot be undone.</p><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Clear item</button></div>');d.querySelector('#c').onclick=function(){d.remove();};d.querySelector('#ok').onclick=function(){S.outbox=S.outbox.filter(function(x){return x.id!==id;});logit('Cleared a waiting item ('+o.app+')');d.remove();toast('Cleared');render();};};});
 }
 
+/* ---------- problems reported ---------- */
+function pgProblems(){
+  var R=[{last:ago(0.4),n:3,kind:'network',app:'documents/documents.html',who:'Jordan Lee',msg:'TypeError: Failed to fetch',d:'Chrome/Win · Charter Communications · Madison · v20261214b · nocors fail, cors fail'},
+         {last:ago(5),n:1,kind:'error',app:'Office Hub',who:'Sam Ortiz',msg:'Uncaught TypeError: Cannot read properties of undefined',d:'Chrome/Mac · app.js:812 · v20261214b'}];
+  var h='<h2 class="pt" style="font-size:20px;margin-top:26px">Problems reported</h2><p class="sub">Quiet reports from the office apps when something goes wrong, so it can be fixed. Staff never see these. The same problem is counted, not repeated. (Made-up examples in the sandbox.)</p>';
+  h+='<div class="card" style="padding:6px 14px"><table><thead><tr><th>Last seen</th><th>App</th><th>What happened</th><th>Times</th><th>Who</th></tr></thead><tbody>'+R.map(function(r){return'<tr><td>'+clock(r.last)+'</td><td>'+esc(r.app)+'<div class="sub" style="margin:2px 0 0">'+r.kind+'</div></td><td>'+esc(r.msg)+'<div class="sub" style="margin:2px 0 0">'+esc(r.d)+'</div></td><td>'+r.n+'</td><td>'+esc(r.who)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  $('#probsec').innerHTML=h;
+}
 /* ---------- activity log ---------- */
 var logTab='actions', mailFilter='all';
 function verAt(id){var s=S.staff[id];if(s.ver!==undefined)return s.ver;return id==='m8'?null:ago(id==='m1'?20:id==='m3'?60:30);}
