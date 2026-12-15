@@ -1953,6 +1953,7 @@ function madeUpDialog(id) {
       var mh = Math.round((tmin(t_) - tmin(f_)) * 1000 / 60);
       if (mh > muCapLeft(r)) return 'That is more than the ' + hrs(muCapLeft(r)) + ' left on this request.';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return 'Pick the date you worked.';
+      if (dt < todayStr()) return 'That day has already passed. Pick today or a later day, and wait for approval before working it.';
       if (!muWeekOk(r, dt)) return muWeekMsg(r);   // v36
       if (mh > muWeekLeft(r, dt)) return 'You took ' + hrs(muWeekTaken(r, dt)) + ' off that week' + (muWeekUsed(r, dt) ? ' (' + hrs(muWeekUsed(r, dt)) + ' already made up or waiting)' : '') + ', so you can make up at most ' + hrs(muWeekLeft(r, dt)) + ' that week.';
       var x = { id: uid(), mu: 1, req: r.id, emp: r.emp, pol: r.pol, mh: mh, date: dt, from: f_, to: t_, what: what, status: 'pending', submitted: new Date().toISOString(), by: null, at: null, note: '' };
