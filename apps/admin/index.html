@@ -372,14 +372,14 @@ function pgSigned(){
     var vis=rows.filter(function(r){return(f.old||!r.old)&&(!f.doc||r.title===f.doc)&&(!f.who||r.name===f.who);});
     h+='<table><thead><tr><th>Signed</th><th>Person</th><th>Document</th><th>Version</th><th>Fingerprint</th><th></th></tr></thead><tbody>';
     vis.forEach(function(r,i){var d=new Date(r.signedAt),t=d.toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-      h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+(r.old?' <span class="pill">Replaced by version 3</span>':'')+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-v="'+i+'">View</button> <button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
+      h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+(r.old?' <span class="pill">Replaced by version 3</span>':'')+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-sview="'+i+'">View</button> <button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
     if(!vis.length)h+='<tr><td colspan="6">No signatures match.</td></tr>';
     h+='</tbody></table></div>';
     $('#pg').innerHTML=h;
     $('#sfd').onchange=function(){window.__sigf={doc:this.value,who:$('#sfw').value,old:$('#sold').checked?1:0};pgSigned();};
     $('#sold').onchange=function(){window.__sigf={doc:$('#sfd').value,who:$('#sfw').value,old:this.checked?1:0};pgSigned();};
     $('#sfw').onchange=function(){window.__sigf={doc:$('#sfd').value,who:this.value,old:$('#sold').checked?1:0};pgSigned();};
-    document.querySelectorAll('button[data-v]').forEach(function(b){b.onclick=function(){var r=vis[+b.dataset.v],w=window.open('','_blank');if(!w){toast('Allow pop-ups to view');return;}sigPdf(r).then(function(pdf){w.location.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));});};});
+    document.querySelectorAll('button[data-sview]').forEach(function(b){b.onclick=function(){var r=vis[+b.dataset.sview],w=window.open('','_blank');if(!w){toast('Allow pop-ups to view');return;}sigPdf(r).then(function(pdf){w.location.href=URL.createObjectURL(new Blob([pdf],{type:'application/pdf'}));});};});
     document.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){var r=vis[+b.dataset.i];sigPdf(r).then(function(pdf){sigSave(sigFileName(r),pdf);toast('Downloaded');});};});
     $('#sall').onclick=function(){Promise.all(vis.map(function(r){return sigPdf(r).then(function(pdf){return{name:sigFileName(r),bytes:pdf};});})).then(function(files){var seen={},out=[];files.forEach(function(x){if(seen[x.name])return;seen[x.name]=1;out.push(x);});sigSave('Signed documents.zip',OfficeSig.zip(out),'application/zip');toast('Downloaded '+vis.length+' signed documents');});};
   });
