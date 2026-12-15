@@ -1929,6 +1929,10 @@ function decideBack(id, kind) {
 function muMonday(d) { var w = pd(d).getDay(); return addDays(d, w === 0 ? -6 : 1 - w); }
 function muWeekOk(r, d) { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || !r) return false; var w = pd(d).getDay(); if (w === 0 || w === 6) return false; var m = muMonday(d); return m >= muMonday(r.start) && m <= muMonday(r.end); }
 function muWeekText(r) { var a = muMonday(r.start), b = addDays(muMonday(r.end), 4); return 'Mon ' + fShort(a) + ' – Fri ' + fShort(b); }
+/* v37: only time actually taken off in that same Monday to Friday week can be made up (a request over several weeks is counted week by week) */
+function muWeekTaken(r, d) { var m = muMonday(d), a = m > r.start ? m : r.start, b = addDays(m, 4) < r.end ? addDays(m, 4) : r.end; if (a > b) return 0; return Math.round(reqHoursSum(r.emp, a, b, r.mode === 'custom', r.from, r.to) * 1000); }
+function muWeekUsed(r, d) { var m = muMonday(d), e = addDays(m, 4), s_ = 0; muEntries(r.id).forEach(function (x) { if ((x.status === 'approved' || x.status === 'pending') && x.date >= m && x.date <= e) s_ += Math.round(+x.mh || 0); }); return s_; }
+function muWeekLeft(r, d) { return Math.max(0, muWeekTaken(r, d) - muWeekUsed(r, d)); }
 function muWeekMsg(r) { return 'Made up time must be in the same work week as the time off: ' + muWeekText(r) + ' (Monday to Friday).'; }
 function madeUpDialog(id) {
   var r = reqById(id); if (!r || !canMadeUp(r)) return;
@@ -1950,12 +1954,13 @@ function madeUpDialog(id) {
       if (mh > muCapLeft(r)) return 'That is more than the ' + hrs(muCapLeft(r)) + ' left on this request.';
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dt)) return 'Pick the date you worked.';
       if (!muWeekOk(r, dt)) return muWeekMsg(r);   // v36
+      if (mh > muWeekLeft(r, dt)) return 'You took ' + hrs(muWeekTaken(r, dt)) + ' off that week' + (muWeekUsed(r, dt) ? ' (' + hrs(muWeekUsed(r, dt)) + ' already made up or waiting)' : '') + ', so you can make up at most ' + hrs(muWeekLeft(r, dt)) + ' that week.';
       var x = { id: uid(), mu: 1, req: r.id, emp: r.emp, pol: r.pol, mh: mh, date: dt, from: f_, to: t_, what: what, status: 'pending', submitted: new Date().toISOString(), by: null, at: null, note: '' };
       st.madeUp = st.madeUp || []; st.madeUp.push(x);
       var n = notify('madeup_submitted', x); save(); render(); refreshNav();
       toast('Made up time sent for approval: ' + hrs(mh) + '.' + (n ? ' Email notification on its way.' : ''));
     }, { small: true, init: function () {
-      var upd = function () { var d = $('mu-date').value, el = $('mu-week'), bad = !!d && !muWeekOk(r, d); el.className = 'summary' + (bad ? ' warn' : ''); el.textContent = 'Make-up dates allowed: ' + muWeekText(r) + ' (Monday to Friday).';
+      var upd = function () { var d = $('mu-date').value, el = $('mu-week'), bad = !!d && !muWeekOk(r, d); el.className = 'summary' + (bad ? ' warn' : ''); el.textContent = 'Make-up dates allowed: ' + muWeekText(r) + ' (Monday to Friday)' + (!bad && d ? '. You can make up ' + hrs(muWeekLeft(r, d)) + ' that week.' : '.');
         var f_ = $('mu-from').value, t_ = $('mu-to').value, ln = $('mu-len'); ln.textContent = f_ && t_ && tmin(t_) > tmin(f_) ? 'That is ' + hrs(Math.round((tmin(t_) - tmin(f_)) * 1000 / 60)) + '.' : ''; };
       ['mu-date', 'mu-from', 'mu-to'].forEach(function (k) { $(k).addEventListener('input', upd); $(k).addEventListener('change', upd); }); upd();
     } });
