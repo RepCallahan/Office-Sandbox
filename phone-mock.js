@@ -31,7 +31,7 @@
     var R=window.__SBX_REQS||[], mine=[], pending=[], off=[];
     R.forEach(function(r){
       var days=dayCount(r.start,r.end), p=POL[r.pol]||{n:'Time off',k:'other'};
-      if(r.emp==='m1') mine.push({id:r.id,polName:p.n,mode:'full',start:r.start,end:r.end,days:days,mh:days*8000,status:r.status,reason:r.reason,auto:r.auto,decidedBy:r.status==='approved'&&!r.auto?'Calvin Callahan':'',canCancel:r.status!=='cancelled'&&r.end>=new Date().toISOString().slice(0,10)});
+      if(r.emp==='m1') mine.push({id:r.id,polName:p.n,mode:'full',start:r.start,end:r.end,days:days,mh:days*8000,status:r.status,reason:r.reason,auto:r.auto,decidedBy:r.status==='approved'&&!r.auto?'Calvin Callahan':'',canCancel:r.status!=='cancelled'&&r.end>=new Date().toISOString().slice(0,10),adj:{canMadeUp:r.status==='approved',capLeftMh:days*8000,muPend:[],canBack:false,canChange:false}});
       if(r.status==='pending') pending.push({id:r.id,emp:r.emp,name:nameOf(r.emp),polName:p.n,mode:'full',start:r.start,end:r.end,days:days,mh:days*8000,reason:r.reason,canDecide:true,mine:false,leftMh:(80-days*8)*1000});
       if(r.status==='approved') off.push({id:r.id,emp:r.emp,name:nameOf(r.emp),polName:p.n,key:p.k,start:r.start,end:r.end,mode:'full'});
     });
