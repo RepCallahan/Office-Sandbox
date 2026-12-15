@@ -85,6 +85,7 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 8px
 </style></head><body>
 <div id="root"></div>
 <script src="../../shim.js"></script>
+<script src="pdf-lib.min.js"></script>
 <script src="sigpdf.js"></script>
 <script>
 /* SANDBOX: the Admin site, on fake data. Nothing here reaches the real office server, phones, email or boards. */
@@ -339,38 +340,47 @@ function render(){
 /* ---------- signed documents (practice copy: made-up signatures; the PDFs are really made in this browser) ---------- */
 var SIGDOCS=[['DOC-0042','Remote Work Guidelines',3],['DOC-0031','Office Code of Conduct',2],['DOC-0017','Device Use Policy',1]];
 var SIGROWS=null,SIGSNAP={};
-function sigSnap(d){return new TextEncoder().encode('Practice snapshot of "'+d[1]+'" version '+d[2]+'. In the real system this is the document file as it was when signed.');}
+var SIGORIG={};
+function sigOrig(d){   // practice stand-in for the Drive PDF: a real multi-page PDF, made once per document
+  var ck=d[0]+'v'+d[2];if(SIGORIG[ck])return Promise.resolve(SIGORIG[ck]);
+  return PDFLib.PDFDocument.create().then(function(doc){return doc.embedFont(PDFLib.StandardFonts.Helvetica).then(function(f){
+    for(var i=1;i<=1+(d[2]%3);i++){var pg=doc.addPage([612,792]);pg.drawText(d[1],{x:60,y:700,size:20,font:f});pg.drawText('Practice document, version '+d[2]+', page '+i+'. In the real system this is the Drive PDF.',{x:60,y:670,size:11,font:f});}
+    return doc.save();}).then(function(b){SIGORIG[ck]=b;return b;});});
+}
 function sigBuild(){
   if(SIGROWS)return Promise.resolve(SIGROWS);
   var people=STAFF.filter(function(m){return m.id!=='m1'&&S.staff[m.id]&&S.staff[m.id].access!=='revoked';}).slice(0,4);
   var times=['2026-12-14T21:12:00Z','2026-12-14T19:40:00Z','2026-12-11T15:05:00Z','2026-12-10T22:22:00Z','2026-11-30T17:18:00Z','2026-11-30T16:02:00Z'];
   var rows=[],i=0;
-  return Promise.all(SIGDOCS.map(function(d){return OfficeSig.sha256Hex(sigSnap(d)).then(function(h){SIGSNAP[d[0]]=h;});})).then(function(){
+  return Promise.all(SIGDOCS.map(function(d){return sigOrig(d).then(function(b){return OfficeSig.sha256Hex(b).then(function(h){SIGSNAP[d[0]]=h;});});})).then(function(){
     SIGDOCS.forEach(function(d,di){[0,1].forEach(function(k){var m=people[(di+k)%people.length];if(!m)return;
-      rows.push({sigId:'SIG-2026-'+('00000'+(187-i)).slice(-5),docId:d[0],title:d[1],version:d[2],name:m.name,email:S.staff[m.id].email||'staff@example.com',signedAt:times[i%times.length],ip:'203.0.113.'+(5+i),net:'Charter Communications',city:'Madison, WI',browser:i%2?'Chrome on Windows':'Safari on Mac',snapshotHash:SIGSNAP[d[0]],link:'https://docs.google.com/document/d/practice-'+d[0].toLowerCase()+'/edit'});i++;});});
+      rows.push({sigId:'SIG-2026-'+('00000'+(187-i)).slice(-5),docId:d[0],title:d[1],version:d[2],name:m.name,email:S.staff[m.id].email||'staff@example.com',signedAt:times[i%times.length],ip:'203.0.113.'+(5+i),net:'Charter Communications',city:'Madison, WI',browser:i%2?'Chrome on Windows':'Safari on Mac',snapshotHash:SIGSNAP[d[0]],link:'https://drive.google.com/file/d/practice-'+d[0].toLowerCase()+'/view?usp=sharing'});i++;});});
+    [['Jordan Ellis','2026-10-02T15:30:00Z'],['Maya Patel','2026-10-02T18:05:00Z']].forEach(function(o,k){var m=people.filter(function(x){return x.name===o[0];})[0]||people[k];
+      rows.push({sigId:'SIG-2026-'+('00000'+(120-k)).slice(-5),docId:'DOC-0042',title:'Remote Work Guidelines',version:2,old:1,name:m.name,email:S.staff[m.id].email||'staff@example.com',signedAt:o[1],ip:'203.0.113.'+(40+k),net:'Charter Communications',city:'Madison, WI',browser:'Chrome on Windows',snapshotHash:'',link:'https://drive.google.com/file/d/practice-doc-0042/view?usp=sharing'});});
     rows.sort(function(a,b){return a.signedAt<b.signedAt?1:-1;});SIGROWS=rows;return rows;});
 }
-function sigFileName(r){return (r.title+' - '+r.name+' - signature page.pdf').replace(/[^A-Za-z0-9 ._-]/g,'');}
-function sigPdf(r){r.snapshotName=r.title+' v'+r.version+' (snapshot).txt';return OfficeSig.certificate(r);}
+function sigFileName(r){return (r.title+' - signed by '+r.name+'.pdf').replace(/[^A-Za-z0-9 ._-]/g,'');}
+function sigPdf(r){var d=[r.docId,r.title,r.version];return sigOrig(d).then(function(o){return OfficeSig.signedPdf(o,r);}).then(function(x){return x.bytes;});}
 function sigSave(name,bytes,type){var b=new Blob([bytes],{type:type||'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
 function pgSigned(){
-  $('#pg').innerHTML='<h1 class="pt">Signed documents</h1><p class="sub">Practice copy with made-up signatures. In the real Administrator, every signature is saved here as a PDF signature page together with a snapshot copy of the document as it was when signed.</p><div class="card"><p class="sub" style="margin:0">Loading...</p></div>';
+  $('#pg').innerHTML='<h1 class="pt">Signed documents</h1><p class="sub">Practice copy with made-up signatures. In the real Administrator, every signed document is saved here as a copy of the PDF the person signed, with the signature page added at the end.</p><div class="card"><p class="sub" style="margin:0">Loading...</p></div>';
   sigBuild().then(function(rows){
-    var f=window.__sigf||{doc:'',who:''};
+    var f=window.__sigf||{doc:'',who:'',old:0};
     var docs=SIGDOCS.map(function(d){return d[1];}),who=[];rows.forEach(function(r){if(who.indexOf(r.name)<0)who.push(r.name);});
-    var h='<h1 class="pt">Signed documents</h1><p class="sub">Practice copy with made-up signatures. In the real Administrator, every signature is saved here as a PDF signature page together with a snapshot copy of the document as it was when signed. The PDFs below are really made in this browser.</p><div class="card">';
-    h+='<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><select id="sfd" style="width:auto"><option value="">All documents</option>'+docs.map(function(x){return'<option'+(f.doc===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select><select id="sfw" style="width:auto"><option value="">All people</option>'+who.map(function(x){return'<option'+(f.who===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select><button class="btn primary" id="sall" style="margin-left:auto">Download all (ZIP)</button></div>';
-    var vis=rows.filter(function(r){return(!f.doc||r.title===f.doc)&&(!f.who||r.name===f.who);});
+    var h='<h1 class="pt">Signed documents</h1><p class="sub">Practice copy with made-up signatures. In the real Administrator, every signed document is saved here as a copy of the PDF the person signed, with the signature page added at the end. The PDFs below are really made in this browser from practice documents.</p><div class="card">';
+    h+='<div class="row" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><select id="sfd" style="width:auto"><option value="">All documents</option>'+docs.map(function(x){return'<option'+(f.doc===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select><select id="sfw" style="width:auto"><option value="">All people</option>'+who.map(function(x){return'<option'+(f.who===x?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select><label style="font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center"><input type="checkbox" id="sold" style="width:auto"'+(f.old?' checked':'')+'> Show older versions</label><button class="btn primary" id="sall" style="margin-left:auto">Download all (ZIP)</button></div>';
+    var vis=rows.filter(function(r){return(f.old||!r.old)&&(!f.doc||r.title===f.doc)&&(!f.who||r.name===f.who);});
     h+='<table><thead><tr><th>Signed</th><th>Person</th><th>Document</th><th>Version</th><th>Fingerprint</th><th></th></tr></thead><tbody>';
     vis.forEach(function(r,i){var d=new Date(r.signedAt),t=d.toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-      h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
+      h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+(r.old?' <span class="pill">Replaced by version 3</span>':'')+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
     if(!vis.length)h+='<tr><td colspan="6">No signatures match.</td></tr>';
     h+='</tbody></table></div>';
     $('#pg').innerHTML=h;
-    $('#sfd').onchange=function(){window.__sigf={doc:this.value,who:$('#sfw').value};pgSigned();};
-    $('#sfw').onchange=function(){window.__sigf={doc:$('#sfd').value,who:this.value};pgSigned();};
+    $('#sfd').onchange=function(){window.__sigf={doc:this.value,who:$('#sfw').value,old:$('#sold').checked?1:0};pgSigned();};
+    $('#sold').onchange=function(){window.__sigf={doc:$('#sfd').value,who:$('#sfw').value,old:this.checked?1:0};pgSigned();};
+    $('#sfw').onchange=function(){window.__sigf={doc:$('#sfd').value,who:this.value,old:$('#sold').checked?1:0};pgSigned();};
     document.querySelectorAll('button[data-i]').forEach(function(b){b.onclick=function(){var r=vis[+b.dataset.i];sigPdf(r).then(function(pdf){sigSave(sigFileName(r),pdf);toast('Downloaded');});};});
-    $('#sall').onclick=function(){Promise.all(vis.map(function(r){return sigPdf(r).then(function(pdf){return[{name:sigFileName(r),bytes:pdf},{name:(r.title+' v'+r.version+' (snapshot).txt').replace(/[^A-Za-z0-9 ._()-]/g,''),bytes:sigSnap([r.docId,r.title,r.version])}];});})).then(function(a){var seen={},files=[];[].concat.apply([],a).forEach(function(x){if(seen[x.name])return;seen[x.name]=1;files.push(x);});sigSave('Signed documents.zip',OfficeSig.zip(files),'application/zip');toast('Downloaded '+vis.length+' signature pages');});};
+    $('#sall').onclick=function(){Promise.all(vis.map(function(r){return sigPdf(r).then(function(pdf){return{name:sigFileName(r),bytes:pdf};});})).then(function(files){var seen={},out=[];files.forEach(function(x){if(seen[x.name])return;seen[x.name]=1;out.push(x);});sigSave('Signed documents.zip',OfficeSig.zip(out),'application/zip');toast('Downloaded '+vis.length+' signed documents');});};
   });
 }
 

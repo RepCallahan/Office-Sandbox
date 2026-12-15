@@ -3,10 +3,11 @@
  * Plain JavaScript, no libraries, so the same file can run in the browser (sandbox now) and later inside the office server.
  *
  *   OfficeSig.certificate(rec) -> Promise<Uint8Array>   one US Letter page
+ *   OfficeSig.signedPdf(originalPdfBytes, rec) -> Promise<{bytes, snapshotHash, pages}>   the original PDF + the signature page (needs pdf-lib)
  *   OfficeSig.sha256Hex(bytesOrString) -> Promise<string>
  *   OfficeSig.zip([{name, bytes}]) -> Uint8Array         (stored, not compressed)
  *
- * rec: { title, version, docId, link, snapshotName, snapshotHash, name, email, signedAt (ISO), sigId, ip, net, city, browser }
+ * rec: { title, version, docId, link, snapshotName, snapshotHash (or pages, when merged), name, email, signedAt (ISO), sigId, ip, net, city, browser }
  * The page shows the typed name as a signature, the time in Central, the signing address, a fingerprint of the snapshot copy of the
  * document, and a fingerprint of the signature record itself. Any later change to either one no longer matches its fingerprint.
  * Fonts are the standard PDF fonts (Helvetica, Times-Italic), so nothing has to be embedded. Text is plain ASCII.
@@ -104,8 +105,8 @@
       var lk = wrap(rec.link || '(none)', 9, R - L - 110, 0.55);
       lk.forEach(function (ln, i) { p.text('F1', 9, L + 110, y - i * 12, ln); });
       y -= 18 + (lk.length - 1) * 12;
-      p.text('F2', 10, L, y, 'Snapshot copy', '0.35 0.4 0.47');
-      p.text('F1', 11, L + 110, y, rec.snapshotName || '(none)'); y -= 16;
+      p.text('F2', 10, L, y, rec.pages ? 'Signed document' : 'Snapshot copy', '0.35 0.4 0.47');
+      p.text('F1', 11, L + 110, y, rec.pages ? (rec.pages === 1 ? 'Page 1 of this file' : 'Pages 1 to ' + rec.pages + ' of this file') : (rec.snapshotName || '(none)')); y -= 16;
       p.text('F1', 8, L + 110, y, 'Fingerprint (SHA-256): ' + groups(rec.snapshotHash).slice(0, 80), '0.42 0.45 0.5'); y -= 11;
       p.text('F1', 8, L + 110, y, groups(rec.snapshotHash).slice(80), '0.42 0.45 0.5'); y -= 34;
 
@@ -124,10 +125,41 @@
       p.text('F1', 8, L + 14, yy, groups(recHash).slice(80) + '   (changes if this record is altered)', '0.42 0.45 0.5');
 
       var ny = top - boxH - 28;
-      wrap('This page records that the person named above read the document and signed it electronically in Office Hub. The time and address were recorded by the office server. The snapshot copy named above is the document as it was when signed; its fingerprint must match.', 9, R - L, 0.5)
+      wrap('This page records that the person named above read the document and signed it electronically in Office Hub. The time and address were recorded by the office server. ' + (rec.pages ? 'The document pages before this page are the document as it was when signed; their fingerprint must match the one above.' : 'The snapshot copy named above is the document as it was when signed; its fingerprint must match.'), 9, R - L, 0.5)
         .forEach(function (ln) { p.text('F1', 9, L, ny, ln, '0.35 0.4 0.47'); ny -= 12; });
-      p.text('F1', 8, L, 40, 'Page 1 of 1   |   Record ' + groups(recHash).slice(0, 19), '0.42 0.45 0.5');
+      if (!rec.pages) p.text('F1', 8, L, 40, 'Page 1 of 1   |   Record ' + groups(recHash).slice(0, 19), '0.42 0.45 0.5');
       return buildPdf([p]);
+    });
+  }
+
+
+  /* The signed copy: the original PDF exactly as it was, with the signature page added at the end and "Page X of Y" in the footer.
+     Needs pdf-lib (window.PDFLib in the browser; the Worker bundles it). rec has no snapshotHash: it is worked out here from the original bytes. */
+  function signedPdf(original, rec) {
+    var PL = root.PDFLib || (typeof require !== 'undefined' ? require('pdf-lib') : null);
+    if (!PL) return Promise.reject(new Error('pdf-lib is not loaded'));
+    return sha256Hex(original).then(function (hash) {
+      return PL.PDFDocument.load(original, { ignoreEncryption: true }).then(function (doc) {
+        var n = doc.getPageCount();
+        var r = {}; for (var k in rec) r[k] = rec[k];
+        r.snapshotHash = hash; r.pages = n;
+        return certificate(r).then(function (cert) {
+          return PL.PDFDocument.load(cert).then(function (cdoc) {
+            return doc.copyPages(cdoc, [0]).then(function (pg) {
+              doc.addPage(pg[0]);
+              return doc.embedFont(PL.StandardFonts.Helvetica).then(function (font) {
+                var pages = doc.getPages(), total = pages.length;
+                pages.forEach(function (p, i) {
+                  var w = p.getWidth();
+                  var t = 'Page ' + (i + 1) + ' of ' + total + '   |   Signed copy ' + rec.sigId;
+                  p.drawText(t, { x: Math.max(12, w - 12 - font.widthOfTextAtSize(t, 7)), y: 10, size: 7, font: font, color: PL.rgb(0.42, 0.45, 0.5) });
+                });
+                return doc.save().then(function (bytes) { return { bytes: bytes, snapshotHash: hash, pages: total }; });
+              });
+            });
+          });
+        });
+      });
     });
   }
 
@@ -163,7 +195,7 @@
     return out;
   }
 
-  var api = { certificate: certificate, sha256Hex: sha256Hex, zip: zip };
+  var api = { signedPdf: signedPdf, certificate: certificate, sha256Hex: sha256Hex, zip: zip };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.OfficeSig = api;
 })(typeof window !== 'undefined' ? window : globalThis);
