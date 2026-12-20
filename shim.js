@@ -96,6 +96,9 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
       var pl={}; try{pl=JSON.parse(String(body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
       var st=window.__office=window.__office||{}, out={ok:true,sandbox:true,v:1};
       if(pl.mode==='hubstaffemails'||pl.mode==='hubstaffemailsave'){ var em={}; window.__SBX_STAFF.forEach(function(m){em[m.id]=m.username+'@legis.wisconsin.gov';}); out={ok:true,emails:em}; }
+      else if(pl.a==='hub.v5'&&(pl.op==='to.attach'||pl.op==='to.file')){ var F=window.__SBX_FILES=window.__SBX_FILES||{};
+        if(pl.op==='to.attach'){ var fid='r2:to-'+Math.random().toString(16).slice(2).padEnd(32,'0').slice(0,32); var sz=Math.floor(String(pl.b64||'').length*3/4); F[fid]={e:pl.actorId,n:pl.name,t:pl.type,b64:pl.b64,s:sz}; out={ok:true,file:{id:fid,name:pl.name,type:pl.type,size:sz}}; }
+        else { var m=F[pl.id]; out=m?{ok:true,name:m.n,type:m.t,b64:m.b64}:{ok:false,code:'NOT_FOUND'}; } }
       else if(pl.a==='get'){ var r=st[pl.app]; out=r?{ok:true,has:true,rev:r.rev,body:r.body,staged:false}:{ok:true,has:false,rev:0}; }
       else if(pl.a==='put'){ var o=st[pl.app]; var rev=(o?o.rev:0)+1; st[pl.app]={rev:rev,body:pl.body}; out={ok:true,rev:rev}; }
       return Promise.resolve(new Response(JSON.stringify(out),{status:200,headers:{'Content-Type':'application/json'}}));
