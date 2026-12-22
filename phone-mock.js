@@ -42,15 +42,23 @@
       pending:pending,requests:mine,holidays:hol,comp:{canSend:true,mine:[],pending:[],polName:'Comp Time'},
       calendar:{holidays:hol,districtDays:[],off:off,staff:[]}};
   }
+  /* practice documents: pretend Dropbox links, answered below */
+  var DBX='https://www.dropbox.com/scl/fi/practice/', PRACTICE='https://dl.dropboxusercontent.com/scl/fi/practice/';
+  var docs=[
+    {id:'d1',title:'Practice Handbook (Dropbox)',category:'Policies',desc:'Six pages, opens in the app',url:DBX+'Practice-Handbook.pdf?rlkey=practice&dl=0',version:1,needsSign:true},
+    {id:'d2',title:'Limited document (Dropbox)',category:'Policies',desc:'Shared with certain people only',url:DBX+'Limited.pdf?rlkey=practice&dl=0',version:1},
+    {id:'d3',title:'Dropbox folder',category:'Forms',desc:'Not a single PDF, so it opens in Dropbox',url:'https://www.dropbox.com/scl/fo/practice/folder?rlkey=practice&dl=0',version:1}
+  ];
   function reply(p){
     switch(p.a){
       case 'pair': case 'unlock': return {ok:true,token:'sbx-token',s:'sbx-session',exp:Date.now()+8*3600000,keep:true,me:me};
-      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,week:[],me:me,whoToday:whoToday()},to:toView(),feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
+      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,documents:docs,week:[],me:me,whoToday:whoToday()},to:toView(),feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
       case 'to.view': return toView();
       case 'to.request': var q=p.req||{}; (window.__SBX_REQS=window.__SBX_REQS||[]).push({id:'ph'+Date.now(),emp:'m1',pol:q.pol,start:q.start,end:q.end,status:'pending',reason:q.reason||'',files:q.files}); return {ok:true,status:'pending'};
       case 'to.attach': var F=window.__SBX_FILES=window.__SBX_FILES||{}; var fid='r2:to-'+Math.random().toString(16).slice(2).padEnd(32,'0').slice(0,32); var sz=Math.floor(String(p.b64||'').length*3/4); F[fid]={n:p.name,t:p.type,b64:p.b64,s:sz}; return {ok:true,file:{id:fid,name:p.name,type:p.type,size:sz}};
       case 'to.file': var G=(window.__SBX_FILES||{})[p.id]; return G?{ok:true,name:G.n,type:G.t,b64:G.b64}:{ok:false,code:'NOT_FOUND'};
-      case 'hub': return {ok:true,announcements:anns,week:[],whoToday:whoToday(),me:me};
+      case 'doc.sign': docs.forEach(function(d){if(d.id===p.docId)d.needsSign=false;}); return {ok:true};
+      case 'hub': return {ok:true,announcements:anns,documents:docs,week:[],whoToday:whoToday(),me:me};
       case 'ann.ack': anns.forEach(function(a){if(a.id===p.id){a.acked=true;a.read=true;}}); return {ok:true};
       case 'ann.read': anns.forEach(function(a){if(p.ids.indexOf(a.id)>-1)a.read=true;}); return {ok:true};
       case 'ann.delete': anns=anns.filter(function(a){return a.id!==p.id;}); return {ok:true};
@@ -64,6 +72,7 @@
       (window.__mock=window.__mock||[]).push(p.a);
       return Promise.resolve(new Response(JSON.stringify(reply(p)),{status:200}));
     }
+    if(s.indexOf(PRACTICE)===0) return s.indexOf('Practice-Handbook')>-1 ? rf('../../practice-handbook.pdf') : Promise.resolve(new Response('Not allowed',{status:403}));
     return rf.apply(this,arguments);
   };
   try{ navigator.serviceWorker && (navigator.serviceWorker.register=function(){return Promise.reject(new Error('sandbox'));}); }catch(e){}
