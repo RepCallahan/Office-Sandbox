@@ -49,16 +49,26 @@
     {id:'d2',title:'Limited document (Dropbox)',category:'Policies',desc:'Shared with certain people only',url:DBX+'Limited.pdf?rlkey=practice&dl=0',version:1},
     {id:'d3',title:'Dropbox folder',category:'Forms',desc:'Not a single PDF, so it opens in Dropbox',url:'https://www.dropbox.com/scl/fo/practice/folder?rlkey=practice&dl=0',version:1}
   ];
+  /* practice signed copies: a whole document with its signature page, and an older record page */
+  var signed=[
+    {docId:'d1',title:'Practice Handbook (Dropbox)',v:1,at:'2026-12-22T02:47:51.108Z',current:true},
+    {docId:'d9',title:'Older record page',v:1,at:'2026-12-15T04:17:17.839Z',current:false}
+  ];
+  var RECORD='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signed record</title></head><body style="font-family:Arial,Helvetica,sans-serif;color:#1d1d1f;margin:48px;max-width:640px"><div style="font-size:12px;color:#6e6e73;letter-spacing:.04em;text-transform:uppercase">Office Hub \u00B7 Signed record</div><h1 style="font-size:22px;margin:8px 0 4px">Older record page</h1><div style="font-size:13px;color:#6e6e73;word-break:break-all">Document version 1 \u00B7 https://example.com/practice-document</div><p style="font-size:14px;margin:28px 0 8px">I have received, read, and understand this document.</p><div style="margin-top:24px;border-bottom:1px solid #1d1d1f;width:320px;height:96px"></div><div style="font-size:12px;color:#6e6e73;margin-top:4px">Signature</div></body></html>';
+  function signedFile(p){
+    if(p.docId==='d9') return Promise.resolve({ok:true,name:'Signed record.html',type:'text/html',b64:btoa(unescape(encodeURIComponent(RECORD)))});
+    return rf('../../practice-signed.pdf').then(function(r){return r.arrayBuffer();}).then(function(b){ var a=new Uint8Array(b),t=''; for(var i=0;i<a.length;i++)t+=String.fromCharCode(a[i]); return {ok:true,name:'Practice Handbook - signed.pdf',type:'application/pdf',b64:btoa(t)}; });
+  }
   function reply(p){
     switch(p.a){
       case 'pair': case 'unlock': return {ok:true,token:'sbx-token',s:'sbx-session',exp:Date.now()+8*3600000,keep:true,me:me};
-      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,documents:docs,week:[],me:me,whoToday:whoToday()},to:toView(),feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
+      case 'sync': return {ok:true,st:'sbx1',badge:1,hub:{ok:true,announcements:anns,documents:docs,mySigned:signed,week:[],me:me,whoToday:whoToday()},to:toView(),feed:{ok:true,days:[],today:null},v5:{},ddConnected:true};
       case 'to.view': return toView();
       case 'to.request': var q=p.req||{}; (window.__SBX_REQS=window.__SBX_REQS||[]).push({id:'ph'+Date.now(),emp:'m1',pol:q.pol,start:q.start,end:q.end,status:'pending',reason:q.reason||'',files:q.files}); return {ok:true,status:'pending'};
       case 'to.attach': var F=window.__SBX_FILES=window.__SBX_FILES||{}; var fid='r2:to-'+Math.random().toString(16).slice(2).padEnd(32,'0').slice(0,32); var sz=Math.floor(String(p.b64||'').length*3/4); F[fid]={n:p.name,t:p.type,b64:p.b64,s:sz}; return {ok:true,file:{id:fid,name:p.name,type:p.type,size:sz}};
       case 'to.file': var G=(window.__SBX_FILES||{})[p.id]; return G?{ok:true,name:G.n,type:G.t,b64:G.b64}:{ok:false,code:'NOT_FOUND'};
       case 'doc.sign': docs.forEach(function(d){if(d.id===p.docId)d.needsSign=false;}); return {ok:true};
-      case 'hub': return {ok:true,announcements:anns,documents:docs,week:[],whoToday:whoToday(),me:me};
+      case 'hub': return {ok:true,announcements:anns,documents:docs,mySigned:signed,week:[],whoToday:whoToday(),me:me};
       case 'ann.ack': anns.forEach(function(a){if(a.id===p.id){a.acked=true;a.read=true;}}); return {ok:true};
       case 'ann.read': anns.forEach(function(a){if(p.ids.indexOf(a.id)>-1)a.read=true;}); return {ok:true};
       case 'ann.delete': anns=anns.filter(function(a){return a.id!==p.id;}); return {ok:true};
@@ -70,6 +80,7 @@
     if(s.indexOf(W)>-1||s.indexOf('office.repcalvincallahan.com')>-1){
       var p={}; try{p=JSON.parse(String(o.body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
       (window.__mock=window.__mock||[]).push(p.a);
+      if(p.a==='doc.file') return signedFile(p).then(function(j){ return new Response(JSON.stringify(j),{status:200}); });
       return Promise.resolve(new Response(JSON.stringify(reply(p)),{status:200}));
     }
     if(s.indexOf(PRACTICE)===0) return s.indexOf('Practice-Handbook')>-1 ? rf('../../practice-handbook.pdf') : Promise.resolve(new Response('Not allowed',{status:403}));
