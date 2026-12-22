@@ -305,7 +305,7 @@ class MsgSrv {
 
 }
 var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
-function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
+function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
 var ALSB=false;
 function pgNotif(){pgNotif0();var pg=$('#pg'),a=document.createElement('div');a.id='alerts';pg.insertBefore(a,pg.children[2]||null);alertDraw();}
 function alertDraw(){var c=$('#alerts');if(!c)return;
@@ -362,6 +362,28 @@ function sigBuild(){
 function sigFileName(r){return (r.title+' - signed by '+r.name+'.pdf').replace(/[^A-Za-z0-9 ._-]/g,'');}
 function sigPdf(r){var d=[r.docId,r.title,r.version];return sigOrig(d).then(function(o){return OfficeSig.signedPdf(o,r);}).then(function(x){return x.bytes;});}
 function sigSave(name,bytes,type){var b=new Blob([bytes],{type:type||'application/pdf'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);}
+/* ---------- signed copies to Dropbox: the card below is the same code the real Administrator will use; dbxPretend stands in for the office server and Dropbox ---------- */
+function dbxPretend(a,b){var d=S.dbx||(S.dbx={on:false,saved:0,last:'',earlier:8});var bad=function(c){return{ok:false,code:c}};
+  if(a==='start'){if(!/^[a-z0-9]{10,24}$/.test(b.key||''))return bad('BAD_KEY');return{ok:true,url:'dropbox-practice.html'};}
+  if(a==='finish'){if(b.code!=='PRACTICE-CODE')return bad('BAD_CODE');d.on=true;logit('Connected Dropbox for signed copies');}
+  if(a==='off'){d.on=false;logit('Disconnected Dropbox for signed copies');}
+  if(a==='earlier'){d.saved+=d.earlier;d.earlier=0;d.last=new Date().toISOString();}
+  save();return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:d.saved,last:d.last,waiting:0,earlier:d.earlier,err:''};}
+var DBX=null;
+function dbxErr(c){return({BAD_KEY:"That does not look like a Dropbox app key. Copy it again from the app's Settings page.",BAD_CODE:"Dropbox did not accept that code. Get a new one with step 2.",START_AGAIN:"That took too long. Start again from step 1.",NO_WRITE:"Dropbox did not allow saving files. In the Dropbox app, open Permissions, tick files.content.write, press Submit, then start again.",NO_REACH:"Could not reach Dropbox. Try again in a minute."})[c]||"Something went wrong. Try again."}
+function dbxWhen(t){return new Date(t).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
+function dbxLoad(){post("/adm/dbx-status").then(function(j){DBX=j;dbxDraw()},function(){DBX={ok:false};dbxDraw()})}
+function dbxDraw(){var c=$("#dbxc");if(!c)return;if(!DBX){c.innerHTML='<h3 style="margin:0">Dropbox</h3><p class="sub" style="margin:6px 0 0">Loading...</p>';dbxLoad();return}
+var d=DBX,copies=function(n){return n+(n===1?" copy":" copies")},pill=!d.ok?'<span class="pill bad">Could not load</span>':d.bad?'<span class="pill bad">Connect again</span>':d.on?'<span class="pill ok">Connected</span>':'<span class="pill">Not connected</span>';
+var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Dropbox</h3>'+pill+(d.on?'<button class="btn sm" id="dbxoff" style="margin-left:auto">Disconnect</button>':'')+'</div><p class="sub" style="margin:6px 0 12px">Each signed PDF is also saved to your private Dropbox folder, usually within a few minutes. The copy kept here stays as it is.</p>';
+if(d.ok&&d.on&&!d.bad){h+='<div>'+(d.email?'Account: <b>'+esc(d.email)+'</b><br>':'')+'Saved: <b>'+d.saved+'</b>'+(d.last?' (last one '+esc(dbxWhen(d.last))+')':'')+'<br>Waiting: <b>'+d.waiting+'</b>'+(d.waiting&&d.err?' <span class="pill warn">'+esc(d.err)+'. Trying again by itself.</span>':'')+'</div>';if(d.earlier)h+='<p style="margin:12px 0 0"><button class="btn sm" id="dbxold">Also save the '+copies(d.earlier)+' signed before</button></p>'}
+else if(d.ok){if(d.bad)h+='<p style="margin:0 0 12px"><b>Dropbox stopped accepting the connection.</b> '+copies(d.waiting)+' waiting. Nothing is lost. Connect again below.</p>';
+h+='<label for="dbxk">1. Dropbox app key</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px"><input type="text" id="dbxk" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn" id="dbxgo">Next</button></div><div id="dbx2" hidden><p style="margin:0 0 12px">2. <a id="dbxl" target="_blank" rel="noopener noreferrer">Open Dropbox</a>, press Allow, and copy the code it shows.</p><label for="dbxcode">3. Paste the code here</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><input type="text" id="dbxcode" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn primary" id="dbxfin">Connect</button></div></div><p id="dbxe" role="alert" style="color:var(--red);margin:10px 0 0"></p>'}
+c.innerHTML=h;var on=function(id,f){var e=$(id);if(e)e.onclick=function(){f(e)}},say=function(t){$("#dbxe").textContent=t};
+on("#dbxgo",function(b){b.disabled=true;say("");post("/adm/dbx-start",{key:$("#dbxk").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(dbxErr(j.code));$("#dbxl").href=j.url;$("#dbx2").hidden=false},function(){b.disabled=false;say(dbxErr())})});
+on("#dbxfin",function(b){b.disabled=true;say("");post("/adm/dbx-finish",{code:$("#dbxcode").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(dbxErr(j.code));DBX=j;dbxDraw();toast("Dropbox is connected")},function(){b.disabled=false;say(dbxErr())})});
+on("#dbxoff",function(b){if(!confirm("Stop saving signed copies to Dropbox? Files already in Dropbox stay there."))return;b.disabled=true;post("/adm/dbx-off").then(function(j){DBX=j;dbxDraw()},function(){b.disabled=false;toast("Could not disconnect. Try again.")})});
+on("#dbxold",function(b){b.disabled=true;post("/adm/dbx-earlier").then(function(j){DBX=j;dbxDraw();toast("They will be saved over the next few minutes")},function(){b.disabled=false;toast("Could not start. Try again.")})})}
 function pgSigned(){
   $('#pg').innerHTML='<h1 class="pt">Signed documents</h1><p class="sub">Practice copy with made-up signatures. In the real Administrator, every signed document is saved here as a copy of the PDF the person signed, with the signature page added at the end.</p><div class="card"><p class="sub" style="margin:0">Loading...</p></div>';
   sigBuild().then(function(rows){
@@ -374,8 +396,8 @@ function pgSigned(){
     vis.forEach(function(r,i){var d=new Date(r.signedAt),t=d.toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+(r.old?' <span class="pill">Replaced by version 3</span>':'')+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-sview="'+i+'">View</button> <button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
     if(!vis.length)h+='<tr><td colspan="6">No signatures match.</td></tr>';
-    h+='</tbody></table></div>';
-    $('#pg').innerHTML=h;
+    h+='</tbody></table></div><div class="card" id="dbxc"></div>';
+    $('#pg').innerHTML=h;dbxDraw();
     $('#sfd').onchange=function(){window.__sigf={doc:this.value,who:$('#sfw').value,old:$('#sold').checked?1:0};pgSigned();};
     $('#sold').onchange=function(){window.__sigf={doc:$('#sfd').value,who:$('#sfw').value,old:this.checked?1:0};pgSigned();};
     $('#sfw').onchange=function(){window.__sigf={doc:$('#sfd').value,who:this.value,old:$('#sold').checked?1:0};pgSigned();};
