@@ -1817,11 +1817,11 @@
   }
 
   /* ---------- v28.7: photos from the phone to the office Dropbox folder ----------
-     Each photo goes to the office server by itself (op photo.up) and the server saves it in the Mobile Uploads folder.
+     Each photo goes to the office server by itself (address /photo, op photo.up) and the server saves it in the Mobile Uploads folder.
      Full quality: the photo is not made smaller. Sending carries on while the sheet is closed; a photo that did not
-     arrive stays in the list for Try again. Each photo keeps one nonce, so a repeated try is never saved twice. */
+     arrive stays in the list for Try again. The server knows a photo by its fingerprint, so a repeated try is not saved twice. */
   var PHO = { max: 20, bytes: 25 * 1024 * 1024, list: [], note: '', busy: false, sent: 0, warn: '' };
-  var PHO_ERR = { TOO_BIG: 'too big (25 MB at most)', BAD_TYPE: 'not a photo', NOT_CONNECTED: 'Dropbox isn’t connected yet. Tell an admin', FULL: 'Dropbox is full. Tell an admin', OFFLINE: 'no connection', TIMEOUT: 'the connection was too slow', LOCKED: 'the app was locked' };
+  var PHO_ERR = { TOO_BIG: 'too big (25 MB at most)', BAD_TYPE: 'not a photo', NOT_CONNECTED: 'Dropbox isn’t connected yet. Tell an admin', FULL: 'Dropbox is full. Tell an admin', NO_FOLDER: 'the Dropbox folder can’t be reached. Tell an admin', NO_WRITE: 'Dropbox isn’t allowing it. Tell an admin', TRY_LATER: 'Dropbox didn’t answer', UPDATING: 'the office system is being updated', OFFLINE: 'no connection', TIMEOUT: 'the connection was too slow', LOCKED: 'the app was locked' };
   function phoN(n) { return n + (n === 1 ? ' photo' : ' photos'); }
   function phoLeft() { return PHO.list.filter(function (p) { return p.st !== 'sent'; }); }
   function phoCardHtml() {
@@ -1848,7 +1848,7 @@
     $('#pho-note').disabled = PHO.busy;
     $('#pho-list').innerHTML = PHO.list.map(function (p, i) {
       return '<div class="np-thumbwrap"><div class="np-thumb"><img src="' + esc(p.url) + '" alt="Photo ' + (i + 1) + '" decoding="async">' + (p.st ? '<span class="np-by">' + (p.st === 'sent' ? 'Sent ✓' : p.st === 'going' ? 'Sending…' : p.st === 'bad' ? 'Not sent' : 'Waiting') + '</span>' : '') + '</div>' +
-        (PHO.busy || p.st === 'sent' ? '' : '<button type="button" class="np-remove" data-act="pho-rm" data-id="' + p.nonce + '" aria-label="Remove photo ' + (i + 1) + '">Remove</button>') + '</div>';
+        (PHO.busy || p.st === 'sent' ? '' : '<button type="button" class="np-remove" data-act="pho-rm" data-id="' + p.id + '" aria-label="Remove photo ' + (i + 1) + '">Remove</button>') + '</div>';
     }).join('');
     $('#pho-err').textContent = PHO.warn || (bad.length && !PHO.busy ? phoN(bad.length) + ' not sent: ' + (PHO_ERR[bad[0].why] || 'something went wrong') + '.' : '');
     go.hidden = !left.length; go.disabled = PHO.busy;
@@ -1860,7 +1860,7 @@
       if (!/^image\//.test(f.type)) { PHO.warn = '“' + f.name + '” isn’t a photo.'; return; }
       if (f.size > PHO.bytes) { PHO.warn = '“' + f.name + '” is too big (25 MB at most).'; return; }
       if (PHO.list.length >= PHO.max) { PHO.warn = 'You can send ' + PHO.max + ' photos at a time. Send these, then add the rest.'; return; }
-      PHO.list.push({ blob: f, url: URL.createObjectURL(f), st: '', nonce: Math.random().toString(36).slice(2, 12) + Date.now().toString(36) });
+      PHO.list.push({ blob: f, url: URL.createObjectURL(f), st: '', id: Math.random().toString(36).slice(2, 12) + Date.now().toString(36) });
     });
     phoDraw();
   }
@@ -1873,9 +1873,7 @@
       return c.then(function () {
         if (stop) { p.st = 'bad'; p.why = stop; return; }
         p.st = 'going'; phoDraw();
-        return attRead(p.blob).then(function (b64) {   // one at a time, so the phone never holds more than one in memory
-          return A.call({ a: 'photo.up', type: p.blob.type, b64: b64, note: note, taken: p.blob.lastModified || 0, nonce: p.nonce }, { timeout: 120000 });
-        }).then(function () { p.st = 'sent'; PHO.sent++; }, function (e) {
+        return A.call({ a: 'photo.up', note: note }, { path: '/photo', blob: p.blob, timeout: 180000 }).then(function () { p.st = 'sent'; PHO.sent++; }, function (e) {
           p.st = 'bad'; p.why = (e && e.code) || 'ERROR';
           if (p.why !== 'TOO_BIG' && p.why !== 'BAD_TYPE' && p.why !== 'ERROR') stop = p.why;   // the rest would fail the same way
         }).then(phoDraw);
@@ -1892,7 +1890,7 @@
     if (act === 'pho-open') phoOpen();
     else if (act === 'pho-pick') $('#pho-file').click();
     else if (act === 'pho-go') phoSend();
-    else if (act === 'pho-rm' && !PHO.busy) { PHO.list = PHO.list.filter(function (p) { if (p.nonce !== id) return true; URL.revokeObjectURL(p.url); return false; }); PHO.warn = ''; phoDraw(); }
+    else if (act === 'pho-rm' && !PHO.busy) { PHO.list = PHO.list.filter(function (p) { if (p.id !== id) return true; URL.revokeObjectURL(p.url); return false; }); PHO.warn = ''; phoDraw(); }
   }
   document.addEventListener('change', function (e) { if (e.target && e.target.id === 'pho-file') { phoAdd(e.target.files); e.target.value = ''; } });
 

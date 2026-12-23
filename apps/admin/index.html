@@ -305,7 +305,7 @@ class MsgSrv {
 
 }
 var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
-function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
+function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else if(u.indexOf('/adm/pho-')===0)r=phoPretend(u.slice(9),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
 var ALSB=false;
 function pgNotif(){pgNotif0();var pg=$('#pg'),a=document.createElement('div');a.id='alerts';pg.insertBefore(a,pg.children[2]||null);alertDraw();}
 function alertDraw(){var c=$('#alerts');if(!c)return;
@@ -369,6 +369,25 @@ function dbxPretend(a,b){var d=S.dbx||(S.dbx={on:false,saved:0,last:'',earlier:8
   if(a==='off'){d.on=false;logit('Disconnected Dropbox for signed copies');}
   if(a==='earlier'){d.saved+=d.earlier;d.earlier=0;d.last=new Date().toISOString();}
   save();return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:d.saved,last:d.last,waiting:0,earlier:d.earlier,err:''};}
+/* ---------- photos from phones: same card code as the real Administrator; phoPretend stands in for the office server and Dropbox ---------- */
+function phoPretend(a,b){var d=S.pho||(S.pho={on:false});var bad=function(c){return{ok:false,code:c}};
+  if(a==='start'){if(!/^[a-z0-9]{10,24}$/.test(b.key||''))return bad('BAD_KEY');return{ok:true,url:'dropbox-practice.html'};}
+  if(a==='finish'){if(b.code!=='PRACTICE-CODE')return bad('BAD_CODE');d.on=true;logit('Connected Dropbox for photos');}
+  if(a==='off'){d.on=false;logit('Disconnected Dropbox for photos');}
+  return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:0,last:''};}
+var PHOC=null;
+function phoErr(c){return({SAME_APP:"That is the key for signed copies. Photos need their own Dropbox app.",NO_FOLDER:"That Dropbox account cannot save in Office Team Folder, Photos, Mobile Uploads. In the Dropbox app, check that the access type is Full Dropbox, and that you are signed in to the office account."})[c]||dbxErr(c)}
+function phoLoad(){post("/adm/pho-status").then(function(j){PHOC=j;phoDraw()},function(){PHOC={ok:false};phoDraw()})}
+function phoDraw(){var c=$("#phoc");if(!c)return;if(!PHOC){c.innerHTML='<h3 style="margin:0">Photos from phones</h3><p class="sub" style="margin:6px 0 0">Loading...</p>';phoLoad();return}
+var d=PHOC,pill=!d.ok?'<span class="pill bad">Could not load</span>':d.bad?'<span class="pill bad">Connect again</span>':d.on?'<span class="pill ok">Connected</span>':'<span class="pill">Not connected</span>';
+var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Photos from phones</h3>'+pill+(d.on?'<button class="btn sm" id="phooff" style="margin-left:auto">Disconnect</button>':'')+'</div><p class="sub" style="margin:6px 0 12px">Photos that staff send from the phone app are saved in Office Team Folder, Photos, Mobile Uploads.</p>';
+if(d.ok&&d.on&&!d.bad)h+='<div>'+(d.email?'Account: <b>'+esc(d.email)+'</b><br>':'')+'Photos saved: <b>'+d.saved+'</b>'+(d.last?' (last one '+esc(dbxWhen(d.last))+')':'')+'</div>';
+else if(d.ok){if(d.bad)h+='<p style="margin:0 0 12px"><b>Dropbox stopped accepting the connection.</b> Staff cannot send photos until you connect again below.</p>';
+h+='<label for="phok">1. Dropbox app key</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px"><input type="text" id="phok" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn" id="phogo">Next</button></div><div id="pho2" hidden><p style="margin:0 0 12px">2. <a id="phol" target="_blank" rel="noopener noreferrer">Open Dropbox</a>, press Allow, and copy the code it shows.</p><label for="phocode">3. Paste the code here</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><input type="text" id="phocode" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn primary" id="phofin">Connect</button></div></div><p id="phoe" role="alert" style="color:var(--red);margin:10px 0 0"></p>'}
+c.innerHTML=h;var on=function(id,f){var e=$(id);if(e)e.onclick=function(){f(e)}},say=function(t){$("#phoe").textContent=t};
+on("#phogo",function(b){b.disabled=true;say("");post("/adm/pho-start",{key:$("#phok").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(phoErr(j.code));$("#phol").href=j.url;$("#pho2").hidden=false},function(){b.disabled=false;say(phoErr())})});
+on("#phofin",function(b){b.disabled=true;say("");post("/adm/pho-finish",{code:$("#phocode").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(phoErr(j.code));PHOC=j;phoDraw();toast("Photos are connected")},function(){b.disabled=false;say(phoErr())})});
+on("#phooff",function(b){if(!confirm("Stop saving photos from phones to Dropbox? Photos already in Dropbox stay there."))return;b.disabled=true;post("/adm/pho-off").then(function(j){PHOC=j;phoDraw()},function(){b.disabled=false;toast("Could not disconnect. Try again.")})})}
 var DBX=null;
 function dbxErr(c){return({BAD_KEY:"That does not look like a Dropbox app key. Copy it again from the app's Settings page.",BAD_CODE:"Dropbox did not accept that code. Get a new one with step 2.",START_AGAIN:"That took too long. Start again from step 1.",NO_WRITE:"Dropbox did not allow saving files. In the Dropbox app, open Permissions, tick files.content.write, press Submit, then start again.",NO_REACH:"Could not reach Dropbox. Try again in a minute."})[c]||"Something went wrong. Try again."}
 function dbxWhen(t){return new Date(t).toLocaleString("en-US",{timeZone:"America/Chicago",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}
@@ -396,8 +415,8 @@ function pgSigned(){
     vis.forEach(function(r,i){var d=new Date(r.signedAt),t=d.toLocaleString('en-US',{timeZone:'America/Chicago',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
       h+='<tr><td>'+esc(t)+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.title)+'</td><td>'+r.version+(r.old?' <span class="pill">Replaced by version 3</span>':'')+'</td><td><span class="pill ok">Matches</span></td><td><button class="btn sm" data-sview="'+i+'">View</button> <button class="btn sm" data-i="'+i+'">Download PDF</button></td></tr>';});
     if(!vis.length)h+='<tr><td colspan="6">No signatures match.</td></tr>';
-    h+='</tbody></table></div><div class="card" id="dbxc"></div>';
-    $('#pg').innerHTML=h;dbxDraw();
+    h+='</tbody></table></div><div class="card" id="dbxc"></div><div class="card" id="phoc"></div>';
+    $('#pg').innerHTML=h;dbxDraw();phoDraw();
     $('#sfd').onchange=function(){window.__sigf={doc:this.value,who:$('#sfw').value,old:$('#sold').checked?1:0};pgSigned();};
     $('#sold').onchange=function(){window.__sigf={doc:$('#sfd').value,who:$('#sfw').value,old:this.checked?1:0};pgSigned();};
     $('#sfw').onchange=function(){window.__sigf={doc:$('#sfd').value,who:this.value,old:$('#sold').checked?1:0};pgSigned();};
