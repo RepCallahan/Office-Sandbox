@@ -370,23 +370,20 @@ function dbxPretend(a,b){var d=S.dbx||(S.dbx={on:false,saved:0,last:'',earlier:8
   if(a==='earlier'){d.saved+=d.earlier;d.earlier=0;d.last=new Date().toISOString();}
   save();return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:d.saved,last:d.last,waiting:0,earlier:d.earlier,err:''};}
 /* ---------- photos from phones: same card code as the real Administrator; phoPretend stands in for the office server and Dropbox ---------- */
-function phoPretend(a,b){var d=S.pho||(S.pho={on:false});var bad=function(c){return{ok:false,code:c}};
-  if(a==='start'){if(!/^[a-z0-9]{10,24}$/.test(b.key||''))return bad('BAD_KEY');return{ok:true,url:'dropbox-practice.html'};}
-  if(a==='finish'){if(b.code!=='PRACTICE-CODE')return bad('BAD_CODE');d.on=true;logit('Connected Dropbox for photos');}
-  if(a==='off'){d.on=false;logit('Disconnected Dropbox for photos');}
-  return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:0,last:''};}
+function phoPretend(a){var d=S.pho||(S.pho={on:false}),st=function(){return{ok:true,ready:true,on:!!d.on,bad:false,email:d.on?"office@example.com":"",saved:0,last:""}};
+if(a==='start'){d.on=true;logit('Connected Dropbox for photos');return{ok:true,pretend:st()}}if(a==='off'){d.on=false;logit('Disconnected Dropbox for photos')}return st()}
 var PHOC=null;
-function phoErr(c){return({SAME_APP:"That is the key for signed copies. Photos need their own Dropbox app.",NO_FOLDER:"That Dropbox account cannot save in Office Team Folder, Photos, Mobile Uploads. In the Dropbox app, check that the access type is Full Dropbox, and that you are signed in to the office account."})[c]||dbxErr(c)}
+function phoErr(c){return c==="NOT_READY"?"The Dropbox side is not set up yet.":dbxErr(c)}
 function phoLoad(){post("/adm/pho-status").then(function(j){PHOC=j;phoDraw()},function(){PHOC={ok:false};phoDraw()})}
 function phoDraw(){var c=$("#phoc");if(!c)return;if(!PHOC){c.innerHTML='<h3 style="margin:0">Photos from phones</h3><p class="sub" style="margin:6px 0 0">Loading...</p>';phoLoad();return}
 var d=PHOC,pill=!d.ok?'<span class="pill bad">Could not load</span>':d.bad?'<span class="pill bad">Connect again</span>':d.on?'<span class="pill ok">Connected</span>':'<span class="pill">Not connected</span>';
 var h='<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">Photos from phones</h3>'+pill+(d.on?'<button class="btn sm" id="phooff" style="margin-left:auto">Disconnect</button>':'')+'</div><p class="sub" style="margin:6px 0 12px">Photos that staff send from the phone app are saved in Office Team Folder, Photos, Mobile Uploads.</p>';
 if(d.ok&&d.on&&!d.bad)h+='<div>'+(d.email?'Account: <b>'+esc(d.email)+'</b><br>':'')+'Photos saved: <b>'+d.saved+'</b>'+(d.last?' (last one '+esc(dbxWhen(d.last))+')':'')+'</div>';
+else if(d.ok&&!d.ready)h+='<p style="margin:0">Not set up yet. There is nothing to do here for now.</p>';
 else if(d.ok){if(d.bad)h+='<p style="margin:0 0 12px"><b>Dropbox stopped accepting the connection.</b> Staff cannot send photos until you connect again below.</p>';
-h+='<label for="phok">1. Dropbox app key</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 12px"><input type="text" id="phok" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn" id="phogo">Next</button></div><div id="pho2" hidden><p style="margin:0 0 12px">2. <a id="phol" target="_blank" rel="noopener noreferrer">Open Dropbox</a>, press Allow, and copy the code it shows.</p><label for="phocode">3. Paste the code here</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 0"><input type="text" id="phocode" autocomplete="off" spellcheck="false" style="width:240px"><button class="btn primary" id="phofin">Connect</button></div></div><p id="phoe" role="alert" style="color:var(--red);margin:10px 0 0"></p>'}
+h+='<p style="margin:0 0 12px">Dropbox opens. Press Allow there, and that is all.</p><button class="btn primary" id="phogo">Connect Dropbox</button><p id="phoe" role="alert" style="color:var(--red);margin:10px 0 0"></p>'}
 c.innerHTML=h;var on=function(id,f){var e=$(id);if(e)e.onclick=function(){f(e)}},say=function(t){$("#phoe").textContent=t};
-on("#phogo",function(b){b.disabled=true;say("");post("/adm/pho-start",{key:$("#phok").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(phoErr(j.code));$("#phol").href=j.url;$("#pho2").hidden=false},function(){b.disabled=false;say(phoErr())})});
-on("#phofin",function(b){b.disabled=true;say("");post("/adm/pho-finish",{code:$("#phocode").value.trim()}).then(function(j){b.disabled=false;if(!j.ok)return say(phoErr(j.code));PHOC=j;phoDraw();toast("Photos are connected")},function(){b.disabled=false;say(phoErr())})});
+on("#phogo",function(b){b.disabled=true;say("");post("/adm/pho-start").then(function(j){if(!j.ok){b.disabled=false;return say(phoErr(j.code))}PHOC=j.pretend;phoDraw();toast("Pretend: Dropbox would open here for Allow")},function(){b.disabled=false;say(phoErr())})});
 on("#phooff",function(b){if(!confirm("Stop saving photos from phones to Dropbox? Photos already in Dropbox stay there."))return;b.disabled=true;post("/adm/pho-off").then(function(j){PHOC=j;phoDraw()},function(){b.disabled=false;toast("Could not disconnect. Try again.")})})}
 var DBX=null;
 function dbxErr(c){return({BAD_KEY:"That does not look like a Dropbox app key. Copy it again from the app's Settings page.",BAD_CODE:"Dropbox did not accept that code. Get a new one with step 2.",START_AGAIN:"That took too long. Start again from step 1.",NO_WRITE:"Dropbox did not allow saving files. In the Dropbox app, open Permissions, tick files.content.write, press Submit, then start again.",NO_REACH:"Could not reach Dropbox. Try again in a minute."})[c]||"Something went wrong. Try again."}
