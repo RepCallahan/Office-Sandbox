@@ -67,7 +67,7 @@
       case 'to.request': var q=p.req||{}; (window.__SBX_REQS=window.__SBX_REQS||[]).push({id:'ph'+Date.now(),emp:'m1',pol:q.pol,start:q.start,end:q.end,status:'pending',reason:q.reason||'',files:q.files}); return {ok:true,status:'pending'};
       case 'to.attach': var F=window.__SBX_FILES=window.__SBX_FILES||{}; var fid='r2:to-'+Math.random().toString(16).slice(2).padEnd(32,'0').slice(0,32); var sz=Math.floor(String(p.b64||'').length*3/4); F[fid]={n:p.name,t:p.type,b64:p.b64,s:sz}; return {ok:true,file:{id:fid,name:p.name,type:p.type,size:sz}};
       case 'to.file': var G=(window.__SBX_FILES||{})[p.id]; return G?{ok:true,name:G.n,type:G.t,b64:G.b64}:{ok:false,code:'NOT_FOUND'};
-      case 'photo.up': /* pretend: nothing leaves this page, no Dropbox */ return /^image\//.test(p.type||'')&&p.b64?{ok:true}:{ok:false,code:'BAD_TYPE'};
+      case 'photo.up': /* pretend: nothing leaves this page, no Dropbox */ return {ok:true};
       case 'doc.sign': docs.forEach(function(d){if(d.id===p.docId)d.needsSign=false;}); return {ok:true};
       case 'hub': return {ok:true,announcements:anns,documents:docs,mySigned:signed,week:[],whoToday:whoToday(),me:me};
       case 'ann.ack': anns.forEach(function(a){if(a.id===p.id){a.acked=true;a.read=true;}}); return {ok:true};
@@ -79,6 +79,7 @@
   window.fetch=function(u,o){
     var s=String(u&&u.url||u);
     if(s.indexOf(W)>-1||s.indexOf('office.repcalvincallahan.com')>-1){
+      if(o&&o.body instanceof Blob) return o.body.slice(0,4096).text().then(function(t){ var q={}; try{q=JSON.parse(t.split('\n')[0].replace(/^[A-Z0-9]+:/,''));}catch(e){} (window.__mock=window.__mock||[]).push(q.a); return new Response(JSON.stringify(reply(q)),{status:200}); });
       var p={}; try{p=JSON.parse(String(o.body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
       (window.__mock=window.__mock||[]).push(p.a);
       if(p.a==='doc.file') return signedFile(p).then(function(j){ return new Response(JSON.stringify(j),{status:200}); });

@@ -60,7 +60,7 @@
   function call1(payload, opts) {
     var base = url();
     if (!base) return Promise.reject(err('NO_URL'));
-    var target = base;   // v28: the Callahan Office server   // v25: pairing (it passes the link typed or the built-in one) is also sent to Cloudflare when that link is the built-in office link (pick() only redirects the built-in link)
+    var target = base + (opts.path || '');   // v28: the Callahan Office server   // v25: pairing (it passes the link typed or the built-in one) is also sent to Cloudflare when that link is the built-in office link (pick() only redirects the built-in link)
     if (!opts.noAuth) {
       var s = getSession();
       if (!s && pend) {
@@ -79,7 +79,8 @@
     var init = {
       method: 'POST', redirect: 'follow', credentials: 'omit', cache: 'no-store',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: PREFIX + JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
+      body: opts.blob ? new Blob([PREFIX + JSON.stringify(payload) + '\n', opts.blob], { type: 'text/plain;charset=utf-8' }) : PREFIX + JSON.stringify(payload),   // v28.7: a photo goes as its own bytes after the first line
+      signal: ctrl ? ctrl.signal : undefined
     };
     return fetch(target, init).then(function (res) { return res.text(); }, function (e) {
       if (timer) clearTimeout(timer);
