@@ -96,6 +96,7 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
       var pl={}; try{pl=JSON.parse(String(body).replace(/^[A-Z0-9]+:/,''));}catch(e){}
       var st=window.__office=window.__office||{}, out={ok:true,sandbox:true,v:1};
       if(pl.mode==='hubstaffemails'||pl.mode==='hubstaffemailsave'){ var em={}; window.__SBX_STAFF.forEach(function(m){em[m.id]=m.username+'@legis.wisconsin.gov';}); out={ok:true,emails:em}; }
+      else if(pl.a==='hub.v5'&&String(body).indexOf('OFFICEPHONE1:')!==0) return Promise.resolve(new Response('OK',{status:200}));   /* like the real server: without this start it is taken for a Budget email */
       else if(pl.a==='hub.v5'&&(pl.op==='to.attach'||pl.op==='to.file')){ var F=window.__SBX_FILES=window.__SBX_FILES||{};
         if(pl.op==='to.attach'){ var fid='r2:to-'+Math.random().toString(16).slice(2).padEnd(32,'0').slice(0,32); var sz=Math.floor(String(pl.b64||'').length*3/4); F[fid]={e:pl.actorId,n:pl.name,t:pl.type,b64:pl.b64,s:sz}; out={ok:true,file:{id:fid,name:pl.name,type:pl.type,size:sz}}; }
         else { var m=F[pl.id]; out=m?{ok:true,name:m.n,type:m.t,b64:m.b64}:{ok:false,code:'NOT_FOUND'}; } }
