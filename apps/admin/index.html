@@ -162,7 +162,7 @@ function renderLoading(next){
   setTimeout(next,1700);
 }
 /* ---------- shell ---------- */
-var NAV=[['staff','Staff'],['signed','Signed documents'],['notif','Notifications'],['health','System health']];
+var NAV=[['staff','Staff'],['signed','Signed documents'],['notif','Notifications'],['forms','Website forms'],['health','System health']];
 var STOPEN='',LOGALL={};
 var ROUTES=[['office@repcalvincallahan.com','m1'],['la@repcalvincallahan.com','m3'],['cof@repcalvincallahan.com','m2']];
 
@@ -305,7 +305,7 @@ class MsgSrv {
 
 }
 var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
-function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else if(u.indexOf('/adm/pho-')===0)r=phoPretend(u.slice(9),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
+function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else if(u.indexOf('/adm/pho-')===0)r=phoPretend(u.slice(9),b);else if(u.indexOf('/adm/form')===0)r=formPretend(u.slice(5),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
 var ALSB=false;
 function pgNotif(){pgNotif0();var pg=$('#pg'),a=document.createElement('div');a.id='alerts';pg.insertBefore(a,pg.children[2]||null);alertDraw();}
 function alertDraw(){var c=$('#alerts');if(!c)return;
@@ -334,7 +334,7 @@ function render(){
   $('#root').innerHTML=h;
   document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
-  ({staff:pgStaff,signed:pgSigned,notif:pgNotif,health:pgHealth})[view]();
+  ({forms:pgForms,staff:pgStaff,signed:pgSigned,notif:pgNotif,health:pgHealth})[view]();
 }
 
 /* ---------- signed documents (practice copy: made-up signatures; the PDFs are really made in this browser) ---------- */
@@ -369,6 +369,13 @@ function dbxPretend(a,b){var d=S.dbx||(S.dbx={on:false,saved:0,last:'',earlier:8
   if(a==='off'){d.on=false;logit('Disconnected Dropbox for signed copies');}
   if(a==='earlier'){d.saved+=d.earlier;d.earlier=0;d.last=new Date().toISOString();}
   save();return{ok:true,on:d.on,bad:false,email:d.on?'office@example.com':'',saved:d.saved,last:d.last,waiting:0,earlier:d.earlier,err:''};}
+/* ---------- website forms: same page code as the real Administrator; formPretend stands in for the office server. "See the page" always opens the practice "off" page ---------- */
+function formPretend(a,b){var d=S.forms||(S.forms={on:true,at:''});if(a==='form-set'&&d.on!==b.on){d.on=!!b.on;d.at=new Date().toISOString();logit('Turned the Intern application form '+(d.on?'ON':'OFF'));save()}return{ok:true,forms:[{id:'intern',name:'Intern application',url:'form-off-practice.html',on:d.on,at:d.at}]}}
+var WFORMS=null;
+function pgForms(){$("#pg").innerHTML='<h1 class="pt">Website forms</h1><p class="sub">Turn a form on your website on or off. The change shows right away.</p><div id="frm"><div class="card"><p class="sub" style="margin:0">Loading...</p></div></div>';post("/adm/forms").then(function(j){WFORMS=j;frmDraw()})}
+function frmDraw(){var c=$("#frm");if(!c)return;if(!WFORMS||!WFORMS.ok){c.innerHTML='<div class="card"><p style="margin:0 0 12px">Could not load the forms.</p><button class="btn" id="frmr">Try again</button></div>';$("#frmr").onclick=pgForms;return}
+c.innerHTML=WFORMS.forms.map(function(f){return'<div class="card"><div style="display:flex;gap:16px;align-items:center"><div style="flex:1;min-width:0"><h2 style="margin:0 0 6px">'+esc(f.name)+' <span class="pill '+(f.on?'ok':'')+'" style="margin-left:6px">'+(f.on?'On':'Off')+'</span></h2><p class="sub" style="margin:0">'+(f.on?'People can fill out and send this form.':'People see a page that thanks them, says you are not accepting applications at this time, and asks them to check back.')+(f.at?' Changed '+esc(clock(f.at))+'.':'')+'</p><p style="margin:8px 0 0"><a href="'+esc(f.url)+'" target="_blank" rel="noopener" style="color:var(--navy)">See the page</a></p></div><button role="switch" aria-checked="'+f.on+'" aria-label="'+esc(f.name)+' form" data-frm="'+esc(f.id)+'" style="flex:none;position:relative;width:56px;height:32px;border:0;border-radius:16px;padding:0;background:'+(f.on?'var(--navy)':'#8f99a8')+'"><span style="position:absolute;top:3px;left:'+(f.on?27:3)+'px;width:26px;height:26px;border-radius:13px;background:#fff"></span></button></div></div>'}).join("");
+[].forEach.call(c.querySelectorAll("[data-frm]"),function(b){b.onclick=function(){var id=b.getAttribute("data-frm"),on=b.getAttribute("aria-checked")!=="true";b.disabled=true;b.style.opacity=.5;post("/adm/form-set",{id:id,on:on}).then(function(j){if(!j.ok){b.disabled=false;b.style.opacity=1;return toast("Could not change it. Try again.")}WFORMS=j;frmDraw();toast(on?"The form is on":"The form is off")})}})}
 /* ---------- photos from phones: same card code as the real Administrator; phoPretend stands in for the office server and Dropbox ---------- */
 function phoPretend(a){var d=S.pho||(S.pho={on:false}),st=function(){return{ok:true,ready:true,on:!!d.on,bad:false,email:d.on?"office@example.com":"",saved:0,last:""}};
 if(a==='start'){d.on=true;logit('Connected Dropbox for photos');return{ok:true,pretend:st()}}if(a==='off'){d.on=false;logit('Disconnected Dropbox for photos')}return st()}
