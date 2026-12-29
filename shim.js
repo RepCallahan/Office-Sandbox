@@ -19,11 +19,39 @@ window.__SBX_STAFF=[{"id": "m1", "name": "Calvin Callahan", "fullName": "Calvin 
     rq('m5','p1',wk(22),wk(24),'approved','Winter break'),
     rq('m3','p3',wk(6),wk(6),'approved','Working from home'),
     rq('m1','p1',wk(30),wk(32),'approved','Winter trip'),
-    rq('m1','p2',wk(-20),wk(-20),'approved','Sick day',{auto:true})
+    rq('m1','p2',wk(-20),wk(-20),'approved','Sick day',{auto:true}),
+    /* Dana Whitfield (m9) left the office: off the board, but with time off still ahead */
+    rq('m9','p1',wk(-30),wk(-28),'approved','Family visit'),
+    rq('m9','p1',wk(9),wk(11),'approved','Weekend away'),
+    rq('m9','p3',wk(16),wk(16),'approved','Working from home'),
+    rq('m9','p1',wk(25),wk(26),'pending','Concert')
   ];
   window.__SBX_REQS=reqs;
-  var names={}; S.forEach(function(m){names[m.id]=m.name;});
+  var names={m9:'Dana Whitfield'}; S.forEach(function(m){names[m.id]=m.name;}); window.__SBX_NAMES=names;
   var timeoff={v:12,requests:reqs,names:names,approverIds:['m1'],memberIds:S.map(function(m){return m.id;}),avatars:{}};
+  /* Left the office: the same code as the real office server. What was cleared in the practice Administrator is cleared in the other practice apps too (when they are opened or reloaded). */
+  var LW={
+  leftWork(st, emp, today, by, now, go) {
+      const out = [], pols = {};
+      (st.policies || []).forEach((p) => { if (p) pols[p.id] = p.name; });
+      (Array.isArray(st.requests) ? st.requests : []).forEach((r) => {
+        if (!r || r.emp !== emp || (r.status !== "approved" && r.status !== "pending") || !(String(r.end) > today)) return;
+        const cut = r.status === "approved" && r.start <= today;
+        out.push({ start: r.start, end: r.end, pol: pols[r.pol] || "Time off", status: r.status, cut });
+        if (!go) return;
+        const before = { start: r.start, end: r.end, endT: r.endT || "", mode: r.mode, from: r.from || "", to: r.to || "", hrs: r.hrs || 0, reason: r.reason || "", status: r.status, at: r.at || null };
+        r.edits = (Array.isArray(r.edits) ? r.edits : []).concat([cut ? { by, at: now, before } : { by, at: now, del: 1, before }]).slice(-20);
+        if (cut) { r.end = today; delete r.endT; r.edAt = now; r.edBy = by; }
+        else { r.del = { by, at: now, was: r.status }; r.status = "cancelled"; r.at = now; }
+        ["earlyReturns", "madeUp", "reqChanges"].forEach((k) => (Array.isArray(st[k]) ? st[k] : []).forEach((x) => {
+          if (x && x.req === r.id && x.status === "pending" && (!cut || k === "reqChanges")) { x.status = "cancelled"; x.at = now; }
+        }));
+      });
+      return out.sort((a, b) => a.start < b.start ? -1 : a.start > b.start ? 1 : 0);
+    }
+  };
+  window.__SBX_LEFT=function(emp,go){ var p={policies:[{id:'p1',name:'Vacation'},{id:'p2',name:'Sick Day'},{id:'p3',name:'Work From Home Request'},{id:'p4',name:'Comp Time'}],requests:reqs}; var n=LW.leftWork(p,emp,d(0),'m1',new Date().toISOString(),go); if(go&&window.__SBX_OFFICE)window.__SBX_OFFICE.timeoff.body=JSON.stringify(timeoff); return n; };
+  try{ JSON.parse(localStorage.getItem('sbx.left')||'[]').forEach(function(e){window.__SBX_LEFT(e,1);}); }catch(e){}
   var recs=[
     ['b','sb1','Office closed Friday','The office is closed Friday for the holiday. Please finish time sheets by Thursday.','',d(0),1,'m1','Calvin Callahan',iso(0,8),'',0],
     ['b','sb2','New parking passes','Parking passes for the new session are at the front desk. See Avery to pick yours up.','',d(-2),1,'m2','Avery Brooks',iso(-2,10),'',0],

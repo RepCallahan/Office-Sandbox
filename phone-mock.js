@@ -26,7 +26,7 @@
 
   function dayCount(a,b){ var n=0,x=new Date(a+'T12:00:00'),y=new Date(b+'T12:00:00'); while(x<=y){var w=x.getDay(); if(w&&w<6)n++; x.setDate(x.getDate()+1);} return n||1; }
   var POL={p1:{n:'Vacation',k:'vac'},p2:{n:'Sick Day',k:'sick'},p3:{n:'Work From Home Request',k:'wfh'},p4:{n:'Comp Time',k:'comp'}};
-  function nameOf(id){ var m=STAFF.filter(function(x){return x.id===id;})[0]; return m?m.name:'Staff'; }
+  function nameOf(id){ var m=STAFF.filter(function(x){return x.id===id;})[0]; return m?m.name:(window.__SBX_NAMES||{})[id]||'Staff'; }
   function toView(){
     var R=window.__SBX_REQS||[], mine=[], pending=[], off=[];
     R.forEach(function(r){
