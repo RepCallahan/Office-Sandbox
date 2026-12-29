@@ -305,7 +305,7 @@ class MsgSrv {
 
 }
 var MSGSRV=new MsgSrv();(function(){var store={};try{store=JSON.parse(sessionStorage.getItem('sbx.admin.msg')||'{}')}catch(e){}MSGSRV.meta=function(k,d){return store[k]===undefined?d:store[k]};MSGSRV.setMeta=function(k,v){store[k]=v;try{sessionStorage.setItem('sbx.admin.msg',JSON.stringify(store))}catch(e){}};MSGSRV.admLog=function(){};})();
-function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else if(u.indexOf('/adm/pho-')===0)r=phoPretend(u.slice(9),b);else if(u.indexOf('/adm/form')===0)r=formPretend(u.slice(5),b);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
+function post(u,b){b=b||{};var r;if(u==='/adm/msg-get')r=MSGSRV.admMsgGet();else if(u==='/adm/msg-set')r=MSGSRV.admMsgSet(b);else if(u==='/adm/msg-reset')r=MSGSRV.admMsgReset(b.id);else if(u.indexOf('/adm/dbx-')===0)r=dbxPretend(u.slice(9),b);else if(u.indexOf('/adm/pho-')===0)r=phoPretend(u.slice(9),b);else if(u.indexOf('/adm/form')===0)r=formPretend(u.slice(5),b);else if(u==='/adm/left')r=leftPretend();else if(u==='/adm/left-go')r=leftPretend(b.emp);else r={ok:false,code:'NOT_IN_SANDBOX'};return Promise.resolve(JSON.parse(JSON.stringify(r)));}
 var ALSB=false;
 function pgNotif(){pgNotif0();var pg=$('#pg'),a=document.createElement('div');a.id='alerts';pg.insertBefore(a,pg.children[2]||null);alertDraw();}
 function alertDraw(){var c=$('#alerts');if(!c)return;
@@ -430,6 +430,30 @@ function pgSigned(){
   });
 }
 
+/* ---------- left the office: same page code as the real Administrator; leftPretend stands in for the office server ---------- */
+function who(id){return mem(id)}
+function reload(){render()}
+function leftPretend(emp){var N=window.__SBX_NAMES||{};if(!emp)return{ok:true,people:Object.keys(N).map(function(k){return{emp:k,name:N[k],on:!!mem(k),items:window.__SBX_LEFT(k,0)}})};
+  var s=S.staff[emp],n=window.__SBX_LEFT(emp,1).length,moved=0;
+  if(s&&s.access!=='revoked'){s.access='revoked';s.revokedAt=now();s.revokedBy=mem(me).name;s.reason='Left the office';s.pair=null;if(s.phone){s.phone.signed=false;s.phone.push=false}logit('Revoked access for '+N[emp]+' (Left the office)')}
+  ROUTES.forEach(function(r){if(r[1]===emp){r[1]='m1';moved++}});
+  try{var L=JSON.parse(localStorage.getItem('sbx.left')||'[]');if(L.indexOf(emp)<0)L.push(emp);localStorage.setItem('sbx.left',JSON.stringify(L))}catch(e){}
+  logit('Left the office: '+N[emp]+'; cleared '+n+' upcoming time off request'+(n===1?'':'s'));return{ok:true,name:N[emp],n:n,moved:moved,stuck:0}}
+var LEFT=null,LEFTB=false;
+function leftLoad(){if(LEFTB)return;LEFTB=true;post("/adm/left").then(function(j){LEFTB=false;LEFT=j;leftDraw()},function(){LEFTB=false;LEFT={ok:false};leftDraw()})}
+function leftDay(d){var a=String(d).split("-");return new Date(+a[0],a[1]-1,+a[2]).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"})}
+function leftItems(l){return'<ul style="margin:6px 0 12px 18px;padding:0">'+l.slice(0,8).map(function(x){return"<li>"+esc(leftDay(x.start))+(x.end!==x.start?" to "+esc(leftDay(x.end)):"")+": "+esc(x.pol)+(x.status==="pending"?" (waiting for approval)":"")+(x.cut?" (days after today only)":"")+"</li>"}).join("")+(l.length>8?"<li>and "+(l.length-8)+" more</li>":"")+"</ul>"}
+function leftDraw(){var c=$("#left");if(!c)return;if(!LEFT)return leftLoad();if(!LEFT.ok){c.innerHTML='<div class="card"><p style="margin:0 0 12px">Could not check for former staff.</p><button class="btn sm" id="leftr">Try again</button></div>';$("#leftr").onclick=function(){LEFT=null;leftDraw()};return}
+var l=(LEFT.people||[]).filter(function(p){return!p.on&&p.items.length});if(!l.length){c.innerHTML="";return}
+c.innerHTML='<div class="card" style="border-color:#e0b04a;background:#fff8e6"><h2 style="color:#8a5a00">Former staff with time off still on the calendar</h2><p class="sub" style="margin:0 0 6px">These people are no longer on the Trello board.</p>'+l.map(function(p,i){return'<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:'+(i?"1px solid #eadcb4":"0")+'"><div style="flex:1;min-width:180px"><b>'+esc(p.name)+'</b><div style="font-size:13px;color:#5b6675">'+p.items.length+" upcoming time off request"+(p.items.length===1?"":"s")+'</div></div><button class="btn sm" data-left="'+esc(p.emp)+'">Clear time off</button></div>'}).join("")+"</div>";
+[].forEach.call(c.querySelectorAll("[data-left]"),function(b){b.onclick=function(){leftAsk(b.getAttribute("data-left"))}})}
+function leftAsk(id){post("/adm/left").then(function(j){LEFT=j;var p=j.ok&&(j.people||[]).filter(function(x){return x.emp===id})[0];if(!j.ok)return toast("Could not load their time off. Try again.");if(!p)p={emp:id,name:(who(id)||{}).name||"this person",on:true,items:[]};
+var keep="<p>Past time off stays in the Office Hub history. The cleared requests stay there too, marked Deleted. No email is sent.</p>",up=p.items.length?"<p><b>Time off that will be cleared:</b></p>"+leftItems(p.items):"<p>They have no time off coming up.</p>";
+var o=dlg((p.on?"<h3>Has "+esc(p.name)+" left the office?</h3><p>This takes effect right away:</p><ul><li>Their access is revoked and their phone is signed out</li><li>Emails from the office stop going to them</li><li>Role addresses that go to them will go to you</li><li>Their future time off comes off every calendar</li></ul>"+up+keep+"<p>Also remove them from the Trello board and workspace. This page cannot do that for you.</p><label for=\"tn\">Type "+esc(p.name)+' to confirm</label><input id="tn" type="text" autocomplete="off">':"<h3>Clear time off for "+esc(p.name)+"?</h3>"+up+keep)+'<div class="err" id="le"></div><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok" style="background:#b3261e;border-color:#b3261e"'+(p.on?" disabled":"")+">"+(p.on?"Left the office":"Clear time off")+"</button></div>");
+var ok=o.querySelector("#ok"),tn=o.querySelector("#tn");if(tn)tn.oninput=function(){ok.disabled=tn.value.trim().toLowerCase()!==p.name.toLowerCase()};o.querySelector("#c").onclick=function(){o.remove()};
+function bad(t){ok.disabled=false;o.querySelector("#le").textContent=t}
+ok.onclick=function(){ok.disabled=true;post("/adm/left-go",{emp:p.emp}).then(function(r){if(!r.ok)return bad((r.revoked?"Their access is revoked, but their time off was not cleared. ":"")+"Please try again ("+(r.code||"error")+").");o.remove();LEFT=null;toast("Done: "+r.n+" time off request"+(r.n===1?"":"s")+" cleared"+(r.moved?", "+r.moved+" role address"+(r.moved===1?"":"es")+" moved to you":"")+(r.stuck?". Check the role addresses, "+r.stuck+" could not be moved":""));reload()},function(){bad("Could not reach the office server. Please try again.")})}},function(){toast("Could not reach the office server. Please try again.")})}
+
 /* ---------- staff ---------- */
 function status(k){var s=S.staff[k];if(s.access==='revoked')return'<span class="pill bad">Access revoked</span>';if(s.pair)return'<span class="pill warn">Waiting to pair</span>';if(s.phone&&s.phone.signed)return'<span class="pill ok">Signed in on phone</span>';return'<span class="pill">Signed out</span>';}
 function pgStaff(){
@@ -446,21 +470,21 @@ function pgStaff(){
       else if(s.wiped||!p)h+='<p class="sub" style="margin:4px 0">Not paired yet'+(s.pair?' (code waiting, expires '+clock(s.pair.exp)+')':'')+'.</p>';
       else h+='<p class="sub" style="margin:4px 0">'+esc(p.device)+' · App '+p.app+(parseFloat(p.app)<28?' · update available':'')+' · '+(p.signed?'signed in':'signed out')+' · last seen '+rel(p.seen)+' · notifications '+(p.push?'on':'off')+'</p>';
       h+='<div class="tools" style="margin-top:8px">';
-      if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
+      if(rv)h+='<button class="btn sm" data-a="restore" data-id="'+m.id+'">Restore access</button><button class="btn sm danger" data-a="left" data-id="'+m.id+'">Left the office</button><button class="btn sm danger" data-a="wipe" data-id="'+m.id+'">Remove data</button>';
       else{h+='<button class="btn sm" data-a="email" data-id="'+m.id+'">Change email</button><button class="btn sm" data-a="pair" data-id="'+m.id+'">New pairing code</button>';
         if(s.phone&&s.phone.signed)h+='<button class="btn sm" data-a="signout" data-id="'+m.id+'">Sign out phone</button>';
-        if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button>';}
+        if(!ADMINS[m.id])h+='<button class="btn sm danger" data-a="revoke" data-id="'+m.id+'">Revoke access</button><button class="btn sm danger" data-a="left" data-id="'+m.id+'">Left the office</button>';}
       h+='</div></div></td></tr>';}
   });
-  h+='</tbody></table></div><p class="sub">Only you can sign in to this site, so you cannot be revoked here.</p>';
-  $('#pg').innerHTML=h;$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};
+  h+='</tbody></table></div><p class="sub">Only you can sign in to this site, so you cannot be revoked here.</p><div id="left"></div>';
+  $('#pg').innerHTML=h;leftDraw();$('#q').oninput=function(){q=this.value;var p=this.selectionStart;pgStaff();var i=$('#q');i.focus();i.setSelectionRange(p,p);};
   document.querySelectorAll('[data-tg]').forEach(function(r){r.onclick=function(){STOPEN=STOPEN===r.dataset.tg?'':r.dataset.tg;pgStaff();};});
   document.querySelectorAll('[data-rr]').forEach(function(b){b.onclick=function(){var a=b.dataset.rr;ROUTES=ROUTES.filter(function(r){return r[0]!==a;});logit('Removed role address '+a);toast('Removed');pgStaff();};});
   document.querySelectorAll('[data-ra]').forEach(function(b){b.onclick=function(){var v=($('#ra').value||'').trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){toast('Enter a valid address');return;}ROUTES.push([v,b.dataset.ra]);logit('Added role address '+v+' for '+mem(b.dataset.ra).name);toast('Added');pgStaff();};});
   bindActs();
 }
 function bindActs(){document.querySelectorAll('[data-a]').forEach(function(b){b.onclick=function(){act(b.dataset.a,b.dataset.id);};});}
-function act(a,id){var m=mem(id),s=S.staff[id];
+function act(a,id){if(a==='left'){leftAsk(id);return;}var m=mem(id),s=S.staff[id];
   if(a==='email'){var o=dlg('<h3>Change office email</h3><p>'+esc(m.name)+' gets Office Hub and time off emails at this address. Their phone stays signed in.</p><label for="ne">New email</label><input id="ne" type="email" value="'+esc(s.email)+'"><div class="err" id="ee"></div><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn primary" id="ok">Save email</button></div>');
     o.querySelector('#c').onclick=function(){o.remove();};o.querySelector('#ok').onclick=function(){var v=o.querySelector('#ne').value.trim();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){o.querySelector('#ee').textContent='Enter a valid email address.';return;}var old=s.email;s.email=v;s.ver=null;logit('Changed the email for '+m.name+' from '+old+' to '+v);o.remove();toast('Email changed for '+m.name);render();};}
   if(a==='pair'){var c=pcode();var o2=dlg('<h3>New pairing code</h3><p>Give this code to '+esc(m.name)+'. It works once, on one phone, and expires in 24 hours. Any older code for them stops working.</p><div class="code">'+c+'</div><p>They open the Office Hub app, choose a PIN, and type the code.</p><div class="acts"><button class="btn" id="cp">Copy code</button><button class="btn primary" id="d">Done</button></div>');
