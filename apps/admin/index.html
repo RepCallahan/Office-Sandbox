@@ -474,8 +474,19 @@ class NewSrv {
   newView() {
     const dom = this.admDomain().toLowerCase();
     let links = {};
-    try { links = JSON.parse(this.meta("newLinks", "") || "{}") || {}; } catch (e) {}
+    try { links = this.newOld(); } catch (e) {}
     return { ok: true, domain: dom, links, people: this.newRows().map((r) => ({ id: r.id, name: r.name, email: r.email, address: r.alias + "@" + dom, at: r.at, verified: !!r.j.verified, alias: !!r.j.rule, mail: !!r.j.mail, invited: !!r.j.invited, joined: !!r.j.emp, linked: !!r.j.linked, dropbox: !!r.j.dropbox, signal: !!r.j.signal, claude: !!r.j.claude, byLink: { claude: !!(r.j.links || {}).claude, trello: !!(r.j.links || {}).trello, dropbox: !!(r.j.links || {}).dropbox, signal: !!(r.j.links || {}).signal }, use: !!r.j.use, from: r.j.from || "", err: r.j.err || "" })) };
+  }
+  // The saved links, with the day the Claude link was first saved (claudeAt). Claude's invite links stop working after 90 days.
+  newOld() {
+    const l = JSON.parse(this.meta("newLinks", "") || "{}") || {};
+    if (l.claude && !l.claudeAt) { l.claudeAt = Date.now(); this.setMeta("newLinks", JSON.stringify(l)); }
+    return l;
+  }
+  newKeep(links) {
+    let o = {};
+    try { o = this.newOld(); } catch (e) {}
+    this.setMeta("newLinks", JSON.stringify(Object.assign({}, links, links.claude ? { claudeAt: o.claude === links.claude ? o.claudeAt : Date.now() } : {})));
   }
   // The join links for the welcome email. Kept in meta newLinks so they are filled in next time; never written to the log.
   newLinks(b) {
@@ -489,6 +500,9 @@ class NewSrv {
       if (!u || u.protocol !== "https:" || u.username || v.length > 600 || /[\s<>"]/.test(v) || !OK[k].test(u.hostname.toLowerCase()) || k === "claude" && (u.pathname.length < 2 || /chrome/i.test(u.pathname))) return { ok: false, code: "BAD_LINK_" + k.toUpperCase() };
       out[k] = v;
     }
+    let o = {};
+    try { o = this.newOld(); } catch (e) {}
+    if (out.claude && out.claude === o.claude && Date.now() - o.claudeAt >= 7776e6) return { ok: false, code: "OLD_LINK_CLAUDE" };
     return { ok: true, links: out };
   }
   newMail(r, links) {
@@ -544,7 +558,7 @@ class NewSrv {
     if (!a.ok) return a;
     const id = this.admRandom(12, "abcdefghijkmnpqrstuvwxyz23456789");
     this.sql.exec("INSERT INTO adm_new (id, name, email, alias, at, j) VALUES (?, ?, ?, ?, ?, ?)", id, c.name, c.email, c.alias, Date.now(), JSON.stringify(Object.assign({ links: c.links }, c.use ? { use: 1 } : {})));
-    this.setMeta("newLinks", JSON.stringify(c.links));
+    this.newKeep(c.links);
     this.admLog("Add staff: started " + c.name + " (" + c.email + ")");
     await this.newTick(true);
     return this.newView();
@@ -713,7 +727,7 @@ class NewSrv {
       if (!r.j.links || !!r.j.links.trello === !!l.links.trello || r.j.emp) r.j.links = l.links;
       else return { ok: false, code: "KEEP_TRELLO" };
       this.newSave(r, true);
-      this.setMeta("newLinks", JSON.stringify(l.links));
+      this.newKeep(l.links);
       this.mail.queue([this.newMail(r, l.links)], "administrator add staff");
       this.ctx.waitUntil(this.mail.process(true));
       this.admLog("Add staff: sent the welcome email to " + r.name + " again");
@@ -762,7 +776,7 @@ v.call=async function(u,b){P.staff=(await v.admPeople()).staff;return u==='/adm/
 var NEWS=null,NEWB=false,NEWT=0;
 function newLoad(){if(NEWB)return;NEWB=true;post("/adm/new").then(function(j){NEWB=false;var was=JSON.stringify(NEWS&&NEWS.people||[]);NEWS=j;if(j.ok&&was!==JSON.stringify(j.people)&&view==="staff"&&!document.querySelector(".ov"))newFresh();else newDraw()},function(){NEWB=false;NEWS={ok:false};newDraw()})}
 function newFresh(){try{RT=null}catch(e){}return reload()}
-function newMsg(c){return({BAD_NAME:"Enter their first and last name.",BAD_EMAIL:"Enter their state email address.",BAD_ALIAS:"For the alias use 2 to 39 letters, numbers, dots or dashes.",EMAIL_IN_USE:"Someone on the staff list, or being set up, already has that state email.",EXISTS:"That alias is already made. Choose it under Use one I already have, or type another one.",NO_ALIAS:"Choose an alias from the list.",ALIAS_BUSY:"That alias is already being set up for someone else.",PROTECTED:"office@ cannot be given to one person here.",NO_TOKEN:"The office server cannot reach the email settings right now.",CLOUDFLARE:"The email service did not answer. Please try again in a minute.",DONE:"They have already confirmed their state email.",BAD_LINK_TRELLO:"The Trello link should start with https://trello.com.",BAD_LINK_DROPBOX:"The Dropbox link should start with https://www.dropbox.com.",BAD_LINK_SIGNAL:"The Signal link should start with https://signal.me or https://signal.group.",BAD_LINK_CLAUDE:"Paste the invite link from Claude here. It starts with https://claude.ai. The Chrome extension link is already in the email.",KEEP_TRELLO:"A Trello link cannot be added or taken out once setup has started. Change it to another Trello link, or leave it as it was.",BUSY:"Still working on the last step. Please try again in a minute."})[c]||"Could not do that ("+(c||"error")+"). Please try again."}
+function newMsg(c){return({BAD_NAME:"Enter their first and last name.",BAD_EMAIL:"Enter their state email address.",BAD_ALIAS:"For the alias use 2 to 39 letters, numbers, dots or dashes.",EMAIL_IN_USE:"Someone on the staff list, or being set up, already has that state email.",EXISTS:"That alias is already made. Choose it under Use one I already have, or type another one.",NO_ALIAS:"Choose an alias from the list.",ALIAS_BUSY:"That alias is already being set up for someone else.",PROTECTED:"office@ cannot be given to one person here.",NO_TOKEN:"The office server cannot reach the email settings right now.",CLOUDFLARE:"The email service did not answer. Please try again in a minute.",DONE:"They have already confirmed their state email.",BAD_LINK_TRELLO:"The Trello link should start with https://trello.com.",BAD_LINK_DROPBOX:"The Dropbox link should start with https://www.dropbox.com.",BAD_LINK_SIGNAL:"The Signal link should start with https://signal.me or https://signal.group.",OLD_LINK_CLAUDE:"That Claude link has expired. Paste a new one from Claude, or leave it blank and invite them yourself.",BAD_LINK_CLAUDE:"Paste the invite link from Claude here. It starts with https://claude.ai. The Chrome extension link is already in the email.",KEEP_TRELLO:"A Trello link cannot be added or taken out once setup has started. Change it to another Trello link, or leave it as it was.",BUSY:"Still working on the last step. Please try again in a minute."})[c]||"Could not do that ("+(c||"error")+"). Please try again."}
 function newWhy(e){return e==="NO_TRELLO"||e==="TRELLO_401"?"Trello is not connected. Open Office Hub from the left menu and allow Trello, then press Check now.":e==="ALIAS_TAKEN"?"That alias now goes to someone else. Stop this setup and start again with another alias.":e.indexOf("TRELLO")===0?"Trello did not accept the invitation. It is tried again by itself. If this stays, invite their alias from Trello.":"The last step did not work yet. It is tried again by itself."}
 function newStepRow(done,now,t,sub){return'<li style="display:flex;gap:10px;padding:7px 0;align-items:flex-start"><span aria-hidden="true" style="flex:none;width:20px;height:20px;border-radius:50%;box-sizing:border-box;text-align:center;font-size:12px;line-height:'+(done?20:16)+'px;'+(done?"background:#1b365d;color:#fff":"border:2px solid "+(now?"#1b365d":"#c5cdd8"))+'">'+(done?"&#10003;":"")+'</span><span style="flex:1;min-width:0;'+(done||now?"":"color:#5b6675")+'">'+(now?"<b>"+t+"</b>":t)+'<span style="position:absolute;left:-9999px">'+(done?" (done)":now?" (in progress)":" (not started)")+"</span>"+(sub?'<span style="display:block;font-size:13px;color:#5b6675;margin-top:2px;overflow-wrap:anywhere">'+sub+"</span>":"")+"</span></li>"}
 function newCard(p){var id=esc(p.id),ad=esc(p.address),f=esc(p.name.split(" ")[0]),b=function(a,t,c){return'<button class="btn sm'+(c||"")+'" data-nd="'+a+'" data-ni="'+id+'">'+t+"</button>"};
@@ -784,7 +798,10 @@ c.innerHTML=(NEWS.people||[]).map(newCard).join("");
 clearTimeout(NEWT);if((NEWS.people||[]).some(function(p){return!p.linked}))NEWT=setTimeout(function(){if($("#news")&&!document.querySelector(".ov"))newLoad()},3e4)}
 function newDo(a,id,fn,x){post("/adm/new-do",Object.assign({id:id,"do":a},x||{})).then(function(j){if(j.ok){NEWS=j;newDraw()}fn(j)},function(){fn({ok:false,code:"no answer"})})}
 function newTall(o){var d=o.querySelector(".dlg");d.style.maxHeight="92vh";d.style.overflow="auto";[].forEach.call(d.querySelectorAll("p.sub"),function(x){x.style.fontSize="13px"});return o}
-function newLinkBox(pre){var L=NEWS&&NEWS.links||{};return'<label style="margin-top:14px">Join links for the welcome email</label><p class="sub" style="margin:0 0 6px">Paste each link here. They are saved for the next new person. A Claude link works for 90 days, then paste a new one.</p>'+[["trello","Trello workspace","Leave blank and Trello sends its own invitation"],["dropbox","Dropbox","Leave blank if you will invite them yourself"],["signal","Signal","Leave blank to leave Signal out"],["claude","Claude","Leave blank if you will invite them yourself"]].map(function(x){return'<label for="k'+x[0]+'" style="font-weight:400;margin:8px 0 4px">'+x[1]+'</label><input id="k'+x[0]+'" type="text" inputmode="url" autocomplete="off" autocapitalize="none" placeholder="'+x[2]+'" value="'+esc(L[x[0]]||"")+'">'}).join("")}
+function newAge(L){return L.claude&&L.claudeAt?Math.floor((Date.now()-L.claudeAt)/864e5):-1}
+function newAged(L){var n=newAge(L),p=function(t,c){return' <span class="pill" style="'+c+'">'+t+"</span>"};return n<0?"":n>=90?p("Expired","background:#fbe9e7;color:#8c1d18"):n>=75?p("Expires soon","background:#fff4dc;color:#7a4f00"):""}
+function newAgeNote(L){var n=newAge(L);return n<0?"":'<p class="sub" style="margin:4px 0 0">'+(n>=90?"The saved link stopped working. Make a new one in Claude and paste it here.":"This link stops working by "+new Date(L.claudeAt+7776e6).toLocaleDateString("en-US",{month:"long",day:"numeric"})+".")+"</p>"}
+function newLinkBox(pre){var L=NEWS&&NEWS.links||{},old=newAge(L)>=90;return'<label style="margin-top:14px">Join links for the welcome email</label><p class="sub" style="margin:0 0 6px">Paste each link here. They are saved for the next new person.</p>'+[["trello","Trello workspace","Leave blank and Trello sends its own invitation"],["dropbox","Dropbox","Leave blank if you will invite them yourself"],["signal","Signal","Leave blank to leave Signal out"],["claude","Claude","Leave blank if you will invite them yourself"]].map(function(x){return'<label for="k'+x[0]+'" style="font-weight:400;margin:8px 0 4px">'+x[1]+(x[0]==="claude"?newAged(L):"")+'</label><input id="k'+x[0]+'" type="text" inputmode="url" autocomplete="off" autocapitalize="none" placeholder="'+(old&&x[0]==="claude"?"Expired. Paste a new link":x[2])+'"'+(old&&x[0]==="claude"?' style="background:#eceff3" value=""':' value="'+esc(L[x[0]]||"")+'"')+">"+(x[0]==="claude"?newAgeNote(L):"")}).join("")}
 function newLinkGet(o){var r={};["trello","dropbox","signal","claude"].forEach(function(k){r[k]=o.querySelector("#k"+k).value});return r}
 function newShow(o,v){o.querySelector("#le").textContent="";return post("/adm/new-preview",v).then(function(j){if(!j.ok){o.querySelector("#le").textContent=newMsg(j.code);return}var n=o.querySelector("#nv");n.innerHTML='<div class="sub" style="margin:12px 0 6px">Subject: <b>'+esc(j.subject)+'</b></div><iframe title="Welcome email" sandbox="" style="width:100%;height:340px;border:1px solid #dde3ea;border-radius:8px;background:#fff"></iframe>';n.querySelector("iframe").srcdoc=j.html;n.scrollIntoView({block:"nearest"})},function(){o.querySelector("#le").textContent=newMsg("no answer")})}
 function newResend(p){var o=newTall(dlg("<h3>Send the welcome email again?</h3><p>It goes to "+esc(p.email)+".</p>"+newLinkBox()+'<div class="err" id="le"></div><div id="nv"></div><div class="acts"><button class="btn" id="c">Cancel</button><button class="btn" id="pv">See the email</button><button class="btn primary" id="ok">Send</button></div>'));o.querySelector("#c").onclick=function(){o.remove()};o.querySelector("#pv").onclick=function(){newShow(o,Object.assign({name:p.name,email:p.email,alias:p.address.split("@")[0]},newLinkGet(o)))};o.querySelector("#ok").onclick=function(){var k=this;k.disabled=true;newDo("mail",p.id,function(j){if(!j.ok){k.disabled=false;o.querySelector("#le").textContent=newMsg(j.code);return}o.remove();toast("Welcome email sent again")},newLinkGet(o))}}
