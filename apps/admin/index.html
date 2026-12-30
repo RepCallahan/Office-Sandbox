@@ -162,7 +162,7 @@ function renderLoading(next){
   setTimeout(next,1700);
 }
 /* ---------- shell ---------- */
-var NAV=[['staff','Staff'],['signed','Signed documents'],['notif','Notifications'],['forms','Website forms'],['health','System health']];
+var NAV=[['staff','Staff'],['signed','Signed documents'],['notif','Notifications'],['forms','Website forms'],['health','System health'],['air','Claude AI Review']];
 var STOPEN='',LOGALL={};
 var ROUTES=[['office@repcalvincallahan.com','m1'],['la@repcalvincallahan.com','m3'],['cof@repcalvincallahan.com','m2']];
 
@@ -329,10 +329,10 @@ function render(){
   if(view==='audit')view='health';if(view==='phones')view='staff';
   var revoked=Object.keys(S.staff).filter(function(k){return S.staff[k].access==='revoked';}).length;
   var h='<div class="sandbox">Sandbox: practice site on made-up data. Nothing here is real.</div><div class="app" style="height:calc(100% - 28px)"><nav class="side"><div class="brand"><span class="seal">ADMINISTRATOR</span><b>Callahan Office Administrator</b><small>Rep. Calvin Callahan</small></div>';
-  NAV.forEach(function(n){var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
+  NAV.forEach(function(n){if(n[0]==='air'){h+='<a class="nav" href="ai-review-practice.html" target="_blank" rel="noopener noreferrer" style="text-decoration:none">'+n[1]+' <span style="margin-left:auto;font-size:12px">&#8599;</span></a>';return}var badge=n[0]==='health'&&S.outbox.length?'<span class="n">'+S.outbox.length+'</span>':'';h+='<button class="nav'+(view===n[0]?' on':'')+'" data-v="'+n[0]+'">'+n[1]+badge+'</button>';});
   h+='<div class="who"><b>'+esc(mem(me).name)+'</b>Admin<br><button class="btn sm" id="out" style="margin-top:8px">Sign out</button></div></nav><main class="main"><div class="wrap" id="pg"></div></main></div>';
   $('#root').innerHTML=h;
-  document.querySelectorAll('.nav').forEach(function(b){b.onclick=function(){view=b.dataset.v;render();};});
+  document.querySelectorAll('.nav').forEach(function(b){if(b.tagName==='A')return;b.onclick=function(){view=b.dataset.v;render();};});
   $('#out').onclick=function(){try{sessionStorage.removeItem('sbx.admin.me');}catch(e){}me=null;renderLogin();};
   ({forms:pgForms,staff:pgStaff,signed:pgSigned,notif:pgNotif,health:pgHealth})[view]();
 }
