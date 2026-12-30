@@ -56,9 +56,7 @@
            font-family: Arial, Helvetica, sans-serif; cursor: pointer; border-radius: 2px; }
   button:hover { background: #162b47; }
   .foot { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: var(--muted); margin-top: 18px; }
-  .checks.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
   .checks.line { display: flex; flex-wrap: wrap; gap: 0 26px; }
-  @media (max-width: 600px) { .checks.two { grid-template-columns: 1fr; } }
   .group { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
   .group > legend { font: bold 14px Arial, Helvetica, sans-serif; color: var(--ink); border: 0; padding: 0; margin: 0 0 2px; }
   .note { font-family: Arial, Helvetica, sans-serif; font-size: 15px; background: var(--soft); border-left: 3px solid var(--navy); padding: 12px 14px; margin: 0 0 28px; }
@@ -93,39 +91,20 @@
           <input type="text" id="last_name" name="last_name" autocomplete="family-name" maxlength="80" required>
         </div>
       </div>
-      <label for="role">I am <span class="req">*</span></label>
-      <select id="role" name="role" required>
-        <option value="">Select one</option>
-        <option value="Staff">A staff member</option>
-        <option value="Intern">An intern</option>
-      </select>
       <div class="row">
         <div>
-          <label for="start_date">First day in the office</label>
-          <input type="date" id="start_date" name="start_date">
+          <label for="role">I am <span class="req">*</span></label>
+          <select id="role" name="role" required>
+            <option value="">Select one</option>
+            <option value="Staff">A staff member</option>
+            <option value="Intern">An intern</option>
+          </select>
         </div>
         <div>
           <label for="last_day">Last day in the office <span class="req">*</span></label>
           <input type="date" id="last_day" name="last_day" required>
         </div>
       </div>
-    </fieldset>
-
-    <fieldset>
-      <legend>Why You Are Leaving</legend>
-      <p class="hint" id="reasons_h">Check all that apply.</p>
-      <div class="checks two" role="group" aria-label="Why you are leaving" aria-describedby="reasons_h">
-        <label><input type="checkbox" name="reasons" value="My internship or term is ending"> My internship or term is ending</label>
-        <label><input type="checkbox" name="reasons" value="A new job"> A new job</label>
-        <label><input type="checkbox" name="reasons" value="School"> School</label>
-        <label><input type="checkbox" name="reasons" value="Moving"> Moving</label>
-        <label><input type="checkbox" name="reasons" value="Family or personal reasons"> Family or personal reasons</label>
-        <label><input type="checkbox" name="reasons" value="Retiring"> Retiring</label>
-        <label><input type="checkbox" name="reasons" value="Something about the job or the office"> Something about the job or the office</label>
-        <label><input type="checkbox" name="reasons" value="Another reason"> Another reason</label>
-      </div>
-      <label for="reason_notes">Tell us more about your reasons</label>
-      <textarea id="reason_notes" name="reason_notes" maxlength="5000"></textarea>
     </fieldset>
 
     <fieldset>
@@ -177,15 +156,6 @@
       <textarea id="other" name="other" maxlength="5000"></textarea>
     </fieldset>
 
-    <fieldset>
-      <legend>Staying in Touch</legend>
-      <div class="checks">
-        <label><input type="checkbox" id="talk" name="talk" value="yes"> I would like Representative Callahan to contact me about this.</label>
-      </div>
-      <label for="contact">Phone number or personal email <span class="req" id="contactReq" hidden>*</span></label>
-      <input type="text" id="contact" name="contact" maxlength="200">
-    </fieldset>
-
     <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this blank</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
 
     <div class="error" id="formError" role="alert"></div>
@@ -200,12 +170,12 @@
 // Exit interview: the questions, the checks and the PDF. Also used as is by the practice copy in Office-Sandbox (there "PL" is the browser build of pdf-lib).
 const RATES = [["training", "Training and getting started"], ["support", "Support and guidance"], ["communication", "Communication"], ["workload", "Workload"], ["teamwork", "Teamwork"], ["tools", "Equipment and tools"], ["overall", "Experience overall"]];
 const LEVELS = ["Excellent", "Good", "Fair", "Poor"];
-const TEXTS = ["reason_notes", "good", "bad", "change", "help", "respect_notes", "recommend_notes", "other"];
+const TEXTS = ["good", "bad", "change", "help", "respect_notes", "recommend_notes", "other"];
 const TEXT_MAX = 5000;
 
 function readAnswers(form) {
   const s = (k) => { const v = form.get(k); return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : ""; };
-  const a = { first: s("first_name"), last: s("last_name"), role: s("role"), start: s("start_date"), lastDay: s("last_day"), reasons: form.getAll("reasons").map(String).slice(0, 12), respect: s("respect"), recommend: s("recommend"), talk: s("talk") === "yes", contact: s("contact"), rates: {} };
+  const a = { first: s("first_name"), last: s("last_name"), role: s("role"), lastDay: s("last_day"), respect: s("respect"), recommend: s("recommend"), rates: {} };
   for (const k of TEXTS) a[k] = s(k);
   for (const [k] of RATES) { const v = s("rate_" + k); if (LEVELS.includes(v)) a.rates[k] = v; }
   return a;
@@ -218,13 +188,10 @@ function checkAnswers(a) {
   if (!a.last) missing.push("last name");
   if (a.role !== "Staff" && a.role !== "Intern") missing.push("staff member or intern");
   if (!date(a.lastDay)) missing.push("last day in the office");
-  if (a.talk && !a.contact) missing.push("a phone number or email, so you can be contacted");
   if (missing.length) return "Please add: " + missing.join(", ") + ".";
-  if (a.start && !date(a.start)) return "Please check your first day in the office.";
-  if (a.start && a.lastDay < a.start) return "Your last day must be on or after your first day.";
   if (TEXTS.some((k) => a[k].length > TEXT_MAX)) return "One of your answers is too long. Please keep each one under 5,000 characters.";
-  if ([a.first, a.last, a.contact, a.respect, a.recommend, ...a.reasons].some((v) => v.length > 200)) return "One of your answers is too long.";
-  if (!a.reasons.length && !a.respect && !a.recommend && !Object.keys(a.rates).length && !TEXTS.some((k) => a[k])) return "Please answer at least one question before you submit.";
+  if ([a.first, a.last, a.respect, a.recommend].some((v) => v.length > 200)) return "One of your answers is too long.";
+  if (!a.respect && !a.recommend && !Object.keys(a.rates).length && !TEXTS.some((k) => a[k])) return "Please answer at least one question before you submit.";
   return "";
 }
 
@@ -286,14 +253,7 @@ async function buildPdf(PL, a, now, invited) {
   row("Name", a.first + " " + a.last);
   if (invited) row("Invitation sent to", invited);
   row("Staff or intern", a.role);
-  row("First day in the office", longDate(a.start) || "Left blank");
   row("Last day in the office", longDate(a.lastDay));
-  row("Wants to be contacted", a.talk ? "Yes" : "No");
-  if (a.contact) row("Phone or email", a.contact);
-
-  heading("Why They Are Leaving");
-  answer("Reasons checked", a.reasons.join("\n"));
-  answer("More about the reasons", a.reason_notes);
 
   const rowH = 21, cols = [L, L + 208, L + 282, L + 356, L + 430, R];
   room(60 + rowH * (RATES.length + 1)); heading("How Things Were");
@@ -344,19 +304,14 @@ window.fetch = async function (u, o) {
 <script>
 (function () {
   var form = document.getElementById('exitForm'), err = document.getElementById('formError'), btn = form.querySelector('button[type=submit]');
-  var $ = function (id) { return document.getElementById(id); };
   function say(t) { err.textContent = t; err.classList.toggle('show', !!t); }
-  $('talk').addEventListener('change', function () { $('contact').required = this.checked; $('contactReq').hidden = !this.checked; });
-  $('contact').required = $('talk').checked; $('contactReq').hidden = !$('talk').checked;
   function answered() {
-    if (form.querySelector('input[type=radio]:checked, input[name=reasons]:checked')) return true;
+    if (form.querySelector('input[type=radio]:checked')) return true;
     return [].some.call(form.querySelectorAll('textarea'), function (t) { return t.value.trim(); });
   }
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     say('');
-    var s = $('start_date').value, l = $('last_day').value;
-    $('last_day').setCustomValidity(s && l && l < s ? 'Must be on or after your first day.' : '');
     if (!form.checkValidity()) { say('Please fix the items marked above.'); form.reportValidity(); return; }
     if (!answered()) { say('Please answer at least one question before you submit.'); return; }
     btn.disabled = true; btn.textContent = 'Sending...';
