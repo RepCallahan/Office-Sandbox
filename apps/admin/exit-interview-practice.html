@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Exit Interview | Office of Representative Calvin Callahan</title>
+<style>
+  :root {
+    --navy: #1f3a5f;
+    --ink: #1a1a1a;
+    --muted: #5a5f66;
+    --line: #c9ced6;
+    --bg: #ffffff;
+    --soft: #f4f6f9;
+    --warn: #b3261e; /* red: warnings and errors only */
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--soft); color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif; line-height: 1.5;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 32px 20px 56px; }
+  header { border-bottom: 3px solid var(--navy); padding-bottom: 14px; margin-bottom: 24px; }
+  header .office { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--navy); margin: 0; }
+  header h1 { font-size: 30px; margin: 4px 0 6px; color: var(--navy); font-weight: normal; }
+  header p { margin: 0; color: var(--muted); font-family: Arial, Helvetica, sans-serif; font-size: 15px; }
+  form { background: var(--bg); border: 1px solid var(--line); padding: 28px; }
+  fieldset { border: 0; padding: 0; margin: 0 0 30px; }
+  legend { font-size: 20px; color: var(--navy); padding: 0; margin-bottom: 4px; width: 100%;
+           border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  .hint { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: var(--muted); margin: 6px 0 14px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 600px) { .row { grid-template-columns: 1fr; } form { padding: 20px; } }
+  label { display: block; font-family: Arial, Helvetica, sans-serif; font-size: 14px; font-weight: bold; margin: 14px 0 6px; }
+  .req { color: var(--navy); }
+  input[type=text], input[type=email], input[type=tel], input[type=date], input[type=number], select, textarea {
+    width: 100%; padding: 10px 12px; font-size: 15px; font-family: Arial, Helvetica, sans-serif;
+    border: 1px solid var(--line); border-radius: 2px; background: #fff; color: var(--ink);
+  }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
+  textarea { min-height: 110px; resize: vertical; }
+  table.avail { width: 100%; border-collapse: collapse; font-family: Arial, Helvetica, sans-serif; font-size: 14px; margin-top: 8px; }
+  table.avail th, table.avail td { border: 1px solid var(--line); padding: 8px; text-align: center; }
+  table.avail th { background: var(--soft); color: var(--navy); font-weight: bold; }
+  table.avail td:first-child, table.avail th:first-child { text-align: left; }
+  table.avail input { width: 20px; height: 20px; }
+  @media (max-width: 600px) { table.avail { font-size: 12px; } table.avail th, table.avail td { padding: 8px 3px; } table.avail td:first-child, table.avail th:first-child { padding-left: 6px; font-size: 13px; } }
+  .checks { font-family: Arial, Helvetica, sans-serif; font-size: 15px; }
+  .checks label { font-weight: normal; display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+  .checks input { margin-top: 4px; }
+  .error { color: var(--warn); font-family: Arial, Helvetica, sans-serif; font-size: 13px; margin-top: 6px; display: none; }
+  .error.show { display: block; }
+  #formError { font-size: 15px; margin: 0 0 14px; }
+  button { background: var(--navy); color: #fff; border: 0; padding: 13px 28px; font-size: 16px;
+           font-family: Arial, Helvetica, sans-serif; cursor: pointer; border-radius: 2px; }
+  button:hover { background: #162b47; }
+  .foot { font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: var(--muted); margin-top: 18px; }
+  .checks.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+  .checks.line { display: flex; flex-wrap: wrap; gap: 0 26px; }
+  @media (max-width: 600px) { .checks.two { grid-template-columns: 1fr; } }
+  .group { border: 0; padding: 0; margin: 22px 0 0; min-width: 0; }
+  .group > legend { font: bold 14px Arial, Helvetica, sans-serif; color: var(--ink); border: 0; padding: 0; margin: 0 0 2px; }
+  .note { font-family: Arial, Helvetica, sans-serif; font-size: 15px; background: var(--soft); border-left: 3px solid var(--navy); padding: 12px 14px; margin: 0 0 28px; }
+  button[disabled] { opacity: .6; cursor: default; }
+  .done { background: var(--bg); border: 1px solid var(--line); padding: 28px; font-family: Arial, Helvetica, sans-serif; }
+  .done h2 { font: normal 24px Georgia, "Times New Roman", serif; color: var(--navy); margin: 0 0 10px; }
+  .done h2:focus { outline: none; } .done a { color: var(--navy); }
+</style>
+</head>
+<body>
+<p style="margin:0;padding:10px 20px;background:#1f3a5f;color:#fff;font:15px Arial,Helvetica,sans-serif;text-align:center">Practice copy. Nothing is sent or saved. Use made-up answers.</p>
+<div class="wrap">
+  <header>
+    <p class="office">Office of Representative Calvin Callahan &middot; 35th Assembly District</p>
+    <h1>Exit Interview</h1>
+    <p>For staff and interns who are leaving the office. Fields marked <span class="req">*</span> are required.</p>
+  </header>
+
+  <form id="exitForm" action="/send" method="POST" enctype="multipart/form-data" novalidate>
+    <input type="hidden" name="code" value="">
+    <p class="note">Thank you for your time in our office. Please be open and honest, about the good and the bad. Answer as much or as little as you like. Your answers are saved to a private folder for Representative Callahan. They are not emailed, and they are not kept with the shared office files.</p>
+
+    <fieldset>
+      <legend>About You</legend>
+      <div class="row">
+        <div>
+          <label for="first_name">First name <span class="req">*</span></label>
+          <input type="text" id="first_name" name="first_name" autocomplete="given-name" maxlength="80" required>
+        </div>
+        <div>
+          <label for="last_name">Last name <span class="req">*</span></label>
+          <input type="text" id="last_name" name="last_name" autocomplete="family-name" maxlength="80" required>
+        </div>
+      </div>
+      <label for="role">I am <span class="req">*</span></label>
+      <select id="role" name="role" required>
+        <option value="">Select one</option>
+        <option value="Staff">A staff member</option>
+        <option value="Intern">An intern</option>
+      </select>
+      <div class="row">
+        <div>
+          <label for="start_date">First day in the office</label>
+          <input type="date" id="start_date" name="start_date">
+        </div>
+        <div>
+          <label for="last_day">Last day in the office <span class="req">*</span></label>
+          <input type="date" id="last_day" name="last_day" required>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Why You Are Leaving</legend>
+      <p class="hint" id="reasons_h">Check all that apply.</p>
+      <div class="checks two" role="group" aria-label="Why you are leaving" aria-describedby="reasons_h">
+        <label><input type="checkbox" name="reasons" value="My internship or term is ending"> My internship or term is ending</label>
+        <label><input type="checkbox" name="reasons" value="A new job"> A new job</label>
+        <label><input type="checkbox" name="reasons" value="School"> School</label>
+        <label><input type="checkbox" name="reasons" value="Moving"> Moving</label>
+        <label><input type="checkbox" name="reasons" value="Family or personal reasons"> Family or personal reasons</label>
+        <label><input type="checkbox" name="reasons" value="Retiring"> Retiring</label>
+        <label><input type="checkbox" name="reasons" value="Something about the job or the office"> Something about the job or the office</label>
+        <label><input type="checkbox" name="reasons" value="Another reason"> Another reason</label>
+      </div>
+      <label for="reason_notes">Tell us more about your reasons</label>
+      <textarea id="reason_notes" name="reason_notes" maxlength="5000"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>How Things Were</legend>
+      <p class="hint">Rate each one. Skip any that do not apply.</p>
+      <table class="avail">
+        <thead>
+          <tr><th scope="col">&nbsp;</th><th scope="col">Excellent</th><th scope="col">Good</th><th scope="col">Fair</th><th scope="col">Poor</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Training and getting started</td><td><input type="radio" name="rate_training" value="Excellent" aria-label="Training and getting started: Excellent"></td><td><input type="radio" name="rate_training" value="Good" aria-label="Training and getting started: Good"></td><td><input type="radio" name="rate_training" value="Fair" aria-label="Training and getting started: Fair"></td><td><input type="radio" name="rate_training" value="Poor" aria-label="Training and getting started: Poor"></td></tr>
+          <tr><td>Support and guidance</td><td><input type="radio" name="rate_support" value="Excellent" aria-label="Support and guidance: Excellent"></td><td><input type="radio" name="rate_support" value="Good" aria-label="Support and guidance: Good"></td><td><input type="radio" name="rate_support" value="Fair" aria-label="Support and guidance: Fair"></td><td><input type="radio" name="rate_support" value="Poor" aria-label="Support and guidance: Poor"></td></tr>
+          <tr><td>Communication</td><td><input type="radio" name="rate_communication" value="Excellent" aria-label="Communication: Excellent"></td><td><input type="radio" name="rate_communication" value="Good" aria-label="Communication: Good"></td><td><input type="radio" name="rate_communication" value="Fair" aria-label="Communication: Fair"></td><td><input type="radio" name="rate_communication" value="Poor" aria-label="Communication: Poor"></td></tr>
+          <tr><td>Workload</td><td><input type="radio" name="rate_workload" value="Excellent" aria-label="Workload: Excellent"></td><td><input type="radio" name="rate_workload" value="Good" aria-label="Workload: Good"></td><td><input type="radio" name="rate_workload" value="Fair" aria-label="Workload: Fair"></td><td><input type="radio" name="rate_workload" value="Poor" aria-label="Workload: Poor"></td></tr>
+          <tr><td>Teamwork</td><td><input type="radio" name="rate_teamwork" value="Excellent" aria-label="Teamwork: Excellent"></td><td><input type="radio" name="rate_teamwork" value="Good" aria-label="Teamwork: Good"></td><td><input type="radio" name="rate_teamwork" value="Fair" aria-label="Teamwork: Fair"></td><td><input type="radio" name="rate_teamwork" value="Poor" aria-label="Teamwork: Poor"></td></tr>
+          <tr><td>Equipment and tools</td><td><input type="radio" name="rate_tools" value="Excellent" aria-label="Equipment and tools: Excellent"></td><td><input type="radio" name="rate_tools" value="Good" aria-label="Equipment and tools: Good"></td><td><input type="radio" name="rate_tools" value="Fair" aria-label="Equipment and tools: Fair"></td><td><input type="radio" name="rate_tools" value="Poor" aria-label="Equipment and tools: Poor"></td></tr>
+          <tr><td>Your experience overall</td><td><input type="radio" name="rate_overall" value="Excellent" aria-label="Your experience overall: Excellent"></td><td><input type="radio" name="rate_overall" value="Good" aria-label="Your experience overall: Good"></td><td><input type="radio" name="rate_overall" value="Fair" aria-label="Your experience overall: Fair"></td><td><input type="radio" name="rate_overall" value="Poor" aria-label="Your experience overall: Poor"></td></tr>
+        </tbody>
+      </table>
+    </fieldset>
+
+    <fieldset>
+      <legend>In Your Own Words</legend>
+      <label for="good">What was good?</label>
+      <p class="hint" id="good_h">What worked well, what you enjoyed, and what we should keep doing.</p>
+      <textarea id="good" name="good" maxlength="5000" aria-describedby="good_h"></textarea>
+      <label for="bad">What was bad?</label>
+      <p class="hint" id="bad_h">What did not work well, what was frustrating, or what made your work harder.</p>
+      <textarea id="bad" name="bad" maxlength="5000" aria-describedby="bad_h"></textarea>
+      <label for="change">What should be changed, and why?</label>
+      <textarea id="change" name="change" maxlength="5000"></textarea>
+      <label for="help">What could we have done to make your time here better?</label>
+      <textarea id="help" name="help" maxlength="5000"></textarea>
+      <fieldset class="group"><legend>Did you feel respected and treated fairly?</legend><div class="checks line">
+        <label><input type="radio" name="respect" value="Yes"> Yes</label>
+        <label><input type="radio" name="respect" value="Most of the time"> Most of the time</label>
+        <label><input type="radio" name="respect" value="No"> No</label>
+      </div></fieldset>
+      <label for="respect_notes">Tell us more, if you would like</label>
+      <textarea id="respect_notes" name="respect_notes" maxlength="5000"></textarea>
+      <fieldset class="group"><legend>Would you recommend working or interning here?</legend><div class="checks line">
+        <label><input type="radio" name="recommend" value="Yes"> Yes</label>
+        <label><input type="radio" name="recommend" value="Maybe"> Maybe</label>
+        <label><input type="radio" name="recommend" value="No"> No</label>
+      </div></fieldset>
+      <label for="recommend_notes">Why or why not?</label>
+      <textarea id="recommend_notes" name="recommend_notes" maxlength="5000"></textarea>
+      <label for="other">Anything else you want us to know?</label>
+      <textarea id="other" name="other" maxlength="5000"></textarea>
+    </fieldset>
+
+    <fieldset>
+      <legend>Staying in Touch</legend>
+      <div class="checks">
+        <label><input type="checkbox" id="talk" name="talk" value="yes"> I would like Representative Callahan to contact me about this.</label>
+      </div>
+      <label for="contact">Phone number or personal email <span class="req" id="contactReq" hidden>*</span></label>
+      <input type="text" id="contact" name="contact" maxlength="200">
+    </fieldset>
+
+    <div style="position:absolute;left:-9999px" aria-hidden="true"><label for="website">Leave this blank</label><input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></div>
+
+    <div class="error" id="formError" role="alert"></div>
+    <button type="submit">Submit</button>
+    <p class="foot">Questions? Call (608) 266-7694 or email Rep.Callahan@legis.wisconsin.gov.</p>
+  </form>
+</div>
+
+<script src="pdf-lib.min.js"></script>
+<script>
+/* Practice copy, made from the real form by sandbox.py. The PDF is made right here in the browser and goes nowhere. */
+// Exit interview: the questions, the checks and the PDF. Also used as is by the practice copy in Office-Sandbox (there "PL" is the browser build of pdf-lib).
+const RATES = [["training", "Training and getting started"], ["support", "Support and guidance"], ["communication", "Communication"], ["workload", "Workload"], ["teamwork", "Teamwork"], ["tools", "Equipment and tools"], ["overall", "Experience overall"]];
+const LEVELS = ["Excellent", "Good", "Fair", "Poor"];
+const TEXTS = ["reason_notes", "good", "bad", "change", "help", "respect_notes", "recommend_notes", "other"];
+const TEXT_MAX = 5000;
+
+function readAnswers(form) {
+  const s = (k) => { const v = form.get(k); return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : ""; };
+  const a = { first: s("first_name"), last: s("last_name"), role: s("role"), start: s("start_date"), lastDay: s("last_day"), reasons: form.getAll("reasons").map(String).slice(0, 12), respect: s("respect"), recommend: s("recommend"), talk: s("talk") === "yes", contact: s("contact"), rates: {} };
+  for (const k of TEXTS) a[k] = s(k);
+  for (const [k] of RATES) { const v = s("rate_" + k); if (LEVELS.includes(v)) a.rates[k] = v; }
+  return a;
+}
+
+// What is wrong with the answers, in words for the person, or "" when they can be saved. Nothing is ever cut off silently.
+function checkAnswers(a) {
+  const date = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d), missing = [];
+  if (!a.first) missing.push("first name");
+  if (!a.last) missing.push("last name");
+  if (a.role !== "Staff" && a.role !== "Intern") missing.push("staff member or intern");
+  if (!date(a.lastDay)) missing.push("last day in the office");
+  if (a.talk && !a.contact) missing.push("a phone number or email, so you can be contacted");
+  if (missing.length) return "Please add: " + missing.join(", ") + ".";
+  if (a.start && !date(a.start)) return "Please check your first day in the office.";
+  if (a.start && a.lastDay < a.start) return "Your last day must be on or after your first day.";
+  if (TEXTS.some((k) => a[k].length > TEXT_MAX)) return "One of your answers is too long. Please keep each one under 5,000 characters.";
+  if ([a.first, a.last, a.contact, a.respect, a.recommend, ...a.reasons].some((v) => v.length > 200)) return "One of your answers is too long.";
+  if (!a.reasons.length && !a.respect && !a.recommend && !Object.keys(a.rates).length && !TEXTS.some((k) => a[k])) return "Please answer at least one question before you submit.";
+  return "";
+}
+
+// The built-in PDF fonts cover Western letters and normal punctuation. Other letters lose their accent, and anything else shows as "?" so it is plain that something was there.
+const KEEP = /[\x20-\x7e\xa1-\xff\u20ac\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u017d\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u017e\u0178]/;
+function pdfText(s) {
+  let out = "";
+  for (const ch of String(s == null ? "" : s).replace(/[\u0141\u0142\u0110\u0111]/g, (c) => ({ "\u0141": "L", "\u0142": "l", "\u0110": "D", "\u0111": "d" })[c]).normalize("NFC").replace(/[\t\u00a0\u2000-\u200a\u202f]/g, " ").replace(/[\u200b-\u200f\u2060\ufe00-\ufe0f\ufeff\u00ad]|\p{Emoji_Modifier}/gu, "")) {
+    if (ch === "\n" || KEEP.test(ch)) { out += ch; continue; }
+    if (ch < " " || ch === "\x7f") continue;
+    const d = [...ch.normalize("NFKD")].filter((c) => KEEP.test(c)).join("");
+    out += d || "?";
+  }
+  return out;
+}
+
+function longDate(iso) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+  return m ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+m[2] - 1] + " " + +m[3] + ", " + m[1] : "";
+}
+
+async function buildPdf(PL, a, now, invited) {
+  const { PDFDocument, StandardFonts, rgb } = PL;
+  const NAVY = rgb(0.122, 0.227, 0.373), GREY = rgb(0.35, 0.37, 0.4), LINE = rgb(0.79, 0.81, 0.84), BLACK = rgb(0, 0, 0);
+  const doc = await PDFDocument.create(), font = await doc.embedFont(StandardFonts.Helvetica), bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const who = pdfText(a.first + " " + a.last), L = 54, R = 558, BOTTOM = 64;
+  doc.setTitle("Exit Interview - " + who); doc.setAuthor("Office of Representative Calvin Callahan");
+  let page = doc.addPage([612, 792]), y = 738;
+  const put = (s, x, yy, size = 11, f = font, color = BLACK) => page.drawText(pdfText(s), { x, y: yy, size, font: f, color });
+  const room = (h) => { if (y - h < BOTTOM) { page = doc.addPage([612, 792]); y = 738; } };
+  const wrap = (s, f, size, width) => {
+    const out = [];
+    for (const para of pdfText(s).split("\n")) {
+      let line = "";
+      for (let word of para.split(" ")) {
+        const t = line ? line + " " + word : word;
+        if (f.widthOfTextAtSize(t, size) <= width) { line = t; continue; }
+        if (line) out.push(line);
+        while (f.widthOfTextAtSize(word, size) > width) { let n = word.length - 1; while (n > 1 && f.widthOfTextAtSize(word.slice(0, n), size) > width) n--; out.push(word.slice(0, n)); word = word.slice(n); }
+        line = word;
+      }
+      out.push(line);
+    }
+    return out;
+  };
+  const heading = (s) => { room(70); y -= 14; put(s, L, y, 14, bold, NAVY); y -= 8; page.drawLine({ start: { x: L, y }, end: { x: R, y }, thickness: 0.75, color: LINE }); y -= 20; };
+  const answer = (q, v) => {
+    room(44); put(q, L, y, 10.5, bold, GREY); y -= 17;
+    if (!v) put("Left blank", L, y, 11, font, GREY), y -= 15;
+    else for (const line of wrap(v, font, 11, R - L)) { room(12); put(line, L, y); y -= 15; }
+    y -= 11;
+  };
+
+  put("OFFICE OF REPRESENTATIVE CALVIN CALLAHAN", L, y, 9, bold, NAVY); y -= 26;
+  put("Exit Interview", L, y, 22, font, NAVY); y -= 12;
+  page.drawLine({ start: { x: L, y }, end: { x: R, y }, thickness: 2, color: NAVY }); y -= 18;
+  put("Received " + now.toLocaleString("en-US", { timeZone: "America/Chicago", dateStyle: "long", timeStyle: "short" }), L, y, 9, font, GREY); y -= 28;
+  const row = (k, v) => { const ls = wrap(v, font, 11, R - L - 170); room(ls.length * 15); put(k, L, y, 10, bold, GREY); for (const l of ls) { put(l, L + 170, y); y -= 15; } y -= 5; };
+  row("Name", a.first + " " + a.last);
+  if (invited) row("Invitation sent to", invited);
+  row("Staff or intern", a.role);
+  row("First day in the office", longDate(a.start) || "Left blank");
+  row("Last day in the office", longDate(a.lastDay));
+  row("Wants to be contacted", a.talk ? "Yes" : "No");
+  if (a.contact) row("Phone or email", a.contact);
+
+  heading("Why They Are Leaving");
+  answer("Reasons checked", a.reasons.join("\n"));
+  answer("More about the reasons", a.reason_notes);
+
+  const rowH = 21, cols = [L, L + 208, L + 282, L + 356, L + 430, R];
+  room(60 + rowH * (RATES.length + 1)); heading("How Things Were");
+  const top = y + 14;
+  LEVELS.forEach((h, i) => put(h, cols[i + 1] + (74 - bold.widthOfTextAtSize(h, 10)) / 2, y, 10, bold, NAVY)); y -= rowH;
+  for (const [k, label] of RATES) {
+    put(label, L + 8, y, 10.5);
+    const i = LEVELS.indexOf(a.rates[k]);
+    if (i >= 0) put("X", cols[i + 1] + 33, y, 12, bold);
+    y -= rowH;
+  }
+  for (let r = 0; r <= RATES.length + 1; r++) page.drawLine({ start: { x: L, y: top - r * rowH }, end: { x: R, y: top - r * rowH }, thickness: 0.75, color: LINE });
+  for (const x of cols) page.drawLine({ start: { x, y: top }, end: { x, y: top - (RATES.length + 1) * rowH }, thickness: 0.75, color: LINE });
+  y -= 8;
+
+  heading("In Their Own Words");
+  answer("What was good?", a.good);
+  answer("What was bad?", a.bad);
+  answer("What should be changed, and why?", a.change);
+  answer("What could we have done to make your time here better?", a.help);
+  answer("Did you feel respected and treated fairly?", [a.respect, a.respect_notes].filter(Boolean).join("\n"));
+  answer("Would you recommend working or interning here?", [a.recommend, a.recommend_notes].filter(Boolean).join("\n"));
+  answer("Anything else you want us to know?", a.other);
+
+  const all = doc.getPages();
+  all.forEach((p, i) => { page = p; put("Exit Interview - " + who.slice(0, 70), L, 34, 8.5, font, GREY); const t = "Page " + (i + 1) + " of " + all.length; put(t, R - font.widthOfTextAtSize(t, 8.5), 34, 8.5, font, GREY); });
+  return doc.save();
+}
+
+// "2026-12-30 - Jordan Sample - Intern - 1a2b3c4d.pdf". The code at the end comes from the answers, so pressing Submit twice never makes two files and never replaces another one.
+async function fileName(a, now) {
+  const p = {};
+  new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now).forEach((x) => { p[x.type] = x.value; });
+  const who = (a.first + " " + a.last).replace(/[\\\/:*?"<>|\u0000-\u001f\u007f]/g, " ").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim().slice(0, 80).trim() || "Name";
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(a))))].map((x) => x.toString(16).padStart(2, "0")).join("");
+  return p.year + "-" + p.month + "-" + p.day + " - " + who + " - " + a.role + " - " + h.slice(0, 8) + ".pdf";
+}
+
+
+window.fetch = async function (u, o) {
+  var a = readAnswers(o.body), wrong = checkAnswers(a), now = new Date(), say = function (j) { return new Response(JSON.stringify(j)); };
+  if (wrong) return say({ ok: false, message: wrong });
+  var href = URL.createObjectURL(new Blob([await buildPdf(PDFLib, a, now)], { type: 'application/pdf' })), name = await fileName(a, now);
+  setTimeout(function () { var p = document.createElement('p'), l = document.createElement('a'); l.href = href; l.target = '_blank'; l.textContent = 'See the practice PDF'; p.appendChild(l); p.appendChild(document.createTextNode(' (it would be saved as ' + name + ')')); document.querySelector('.done').appendChild(p); }, 300);
+  return say({ ok: true, title: 'Thank you', message: 'Your exit interview was received. Thank you for your time in our office, and we wish you all the best.' });
+};
+</script>
+<script>
+(function () {
+  var form = document.getElementById('exitForm'), err = document.getElementById('formError'), btn = form.querySelector('button[type=submit]');
+  var $ = function (id) { return document.getElementById(id); };
+  function say(t) { err.textContent = t; err.classList.toggle('show', !!t); }
+  $('talk').addEventListener('change', function () { $('contact').required = this.checked; $('contactReq').hidden = !this.checked; });
+  $('contact').required = $('talk').checked; $('contactReq').hidden = !$('talk').checked;
+  function answered() {
+    if (form.querySelector('input[type=radio]:checked, input[name=reasons]:checked')) return true;
+    return [].some.call(form.querySelectorAll('textarea'), function (t) { return t.value.trim(); });
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    say('');
+    var s = $('start_date').value, l = $('last_day').value;
+    $('last_day').setCustomValidity(s && l && l < s ? 'Must be on or after your first day.' : '');
+    if (!form.checkValidity()) { say('Please fix the items marked above.'); form.reportValidity(); return; }
+    if (!answered()) { say('Please answer at least one question before you submit.'); return; }
+    btn.disabled = true; btn.textContent = 'Sending...';
+    // The answers stay on the page until the office server says the PDF is saved.
+    fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'x-exit-form': '1' } }).then(function (r) { return r.json(); }).catch(function () {
+      return { ok: false, message: 'Your answers were not sent. Check your internet connection and press Submit again.' };
+    }).then(function (j) {
+      if (!j.ok) { btn.disabled = false; btn.textContent = 'Submit'; say(j.message); return; }
+      var d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'), a = document.createElement('a');
+      d.className = 'done'; h.tabIndex = -1; h.textContent = j.title; p.textContent = j.message;
+      a.href = 'https://www.repcalvincallahan.com'; a.textContent = 'Return to RepCalvinCallahan.com';
+      d.appendChild(h); d.appendChild(p); d.appendChild(a);
+      form.reset(); form.parentNode.replaceChild(d, form); window.scrollTo(0, 0); h.focus();
+    });
+  });
+})();
+</script>
+</body>
+</html>
