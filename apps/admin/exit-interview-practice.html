@@ -91,20 +91,12 @@
           <input type="text" id="last_name" name="last_name" autocomplete="family-name" maxlength="80" required>
         </div>
       </div>
-      <div class="row">
-        <div>
-          <label for="role">I am <span class="req">*</span></label>
-          <select id="role" name="role" required>
-            <option value="">Select one</option>
-            <option value="Staff">A staff member</option>
-            <option value="Intern">An intern</option>
-          </select>
-        </div>
-        <div>
-          <label for="last_day">Last day in the office <span class="req">*</span></label>
-          <input type="date" id="last_day" name="last_day" required>
-        </div>
-      </div>
+      <label for="role">I am <span class="req">*</span></label>
+      <select id="role" name="role" required>
+        <option value="">Select one</option>
+        <option value="Staff">A staff member</option>
+        <option value="Intern">An intern</option>
+      </select>
     </fieldset>
 
     <fieldset>
@@ -175,7 +167,7 @@ const TEXT_MAX = 5000;
 
 function readAnswers(form) {
   const s = (k) => { const v = form.get(k); return typeof v === "string" ? v.replace(/\r\n?/g, "\n").trim() : ""; };
-  const a = { first: s("first_name"), last: s("last_name"), role: s("role"), lastDay: s("last_day"), respect: s("respect"), recommend: s("recommend"), rates: {} };
+  const a = { first: s("first_name"), last: s("last_name"), role: s("role"), respect: s("respect"), recommend: s("recommend"), rates: {} };
   for (const k of TEXTS) a[k] = s(k);
   for (const [k] of RATES) { const v = s("rate_" + k); if (LEVELS.includes(v)) a.rates[k] = v; }
   return a;
@@ -183,11 +175,10 @@ function readAnswers(form) {
 
 // What is wrong with the answers, in words for the person, or "" when they can be saved. Nothing is ever cut off silently.
 function checkAnswers(a) {
-  const date = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d), missing = [];
+  const missing = [];
   if (!a.first) missing.push("first name");
   if (!a.last) missing.push("last name");
   if (a.role !== "Staff" && a.role !== "Intern") missing.push("staff member or intern");
-  if (!date(a.lastDay)) missing.push("last day in the office");
   if (missing.length) return "Please add: " + missing.join(", ") + ".";
   if (TEXTS.some((k) => a[k].length > TEXT_MAX)) return "One of your answers is too long. Please keep each one under 5,000 characters.";
   if ([a.first, a.last, a.respect, a.recommend].some((v) => v.length > 200)) return "One of your answers is too long.";
@@ -206,11 +197,6 @@ function pdfText(s) {
     out += d || "?";
   }
   return out;
-}
-
-function longDate(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-  return m ? ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+m[2] - 1] + " " + +m[3] + ", " + m[1] : "";
 }
 
 async function buildPdf(PL, a, now, invited) {
@@ -253,7 +239,6 @@ async function buildPdf(PL, a, now, invited) {
   row("Name", a.first + " " + a.last);
   if (invited) row("Invitation sent to", invited);
   row("Staff or intern", a.role);
-  row("Last day in the office", longDate(a.lastDay));
 
   const rowH = 21, cols = [L, L + 208, L + 282, L + 356, L + 430, R];
   room(60 + rowH * (RATES.length + 1)); heading("How Things Were");
