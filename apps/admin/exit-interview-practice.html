@@ -307,7 +307,7 @@ window.fetch = async function (u, o) {
       if (!j.ok) { btn.disabled = false; btn.textContent = 'Submit'; say(j.message); return; }
       var d = document.createElement('div'), h = document.createElement('h2'), p = document.createElement('p'), a = document.createElement('a');
       d.className = 'done'; h.tabIndex = -1; h.textContent = j.title; p.textContent = j.message;
-      a.href = 'https://www.repcalvincallahan.com'; a.textContent = 'Return to RepCalvinCallahan.com';
+      a.href = 'https://www.RepCalvinCallahan.com'; a.textContent = 'Return to www.RepCalvinCallahan.com';
       d.appendChild(h); d.appendChild(p); d.appendChild(a);
       form.reset(); form.parentNode.replaceChild(d, form); window.scrollTo(0, 0); h.focus();
     });
